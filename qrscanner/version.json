@@ -1,1 +1,1 @@
-{"versionCode": 39, "versionName": "3.10.1", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Fix the PIN/lock loop, tabs survive a full close, firmer scroll restore (3.10.1)"}
+{"versionCode": 40, "versionName": "3.10.2", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "No page flash when reopening, camera on/off button (3.10.2)"}
