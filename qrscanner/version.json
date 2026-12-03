@@ -1,1 +1,1 @@
-{"versionCode": 37, "versionName": "3.9.16", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Update PinDialog.kt"}
+{"versionCode": 37, "versionName": "3.9.16", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Refactor PIN handling methods in PinDialog"}
