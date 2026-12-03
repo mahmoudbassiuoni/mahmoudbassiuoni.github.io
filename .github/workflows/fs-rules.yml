@@ -1,0 +1,41 @@
+# Publishes firebase/firestore.rules to the Daftari Firebase project (uses secret FCM_SA)
+name: Deploy Firestore rules
+on:
+  push:
+    branches: [main]
+    paths: [firebase/firestore.rules, .github/workflows/fs-rules.yml]
+  workflow_dispatch:
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          FCM_SA: ${{ secrets.FCM_SA }}
+        run: |
+          pip install -q google-auth requests
+          python3 - <<'PY'
+          import json, os, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          sa = json.loads(os.environ['FCM_SA']); p = sa['project_id']
+          c = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/cloud-platform'])
+          c.refresh(Request()); H = {'Authorization': 'Bearer ' + c.token}
+          B = 'https://firebaserules.googleapis.com/v1/projects/%s' % p
+          r = requests.get(B + '/releases/cloud.firestore', headers=H); print('current release:', r.status_code)
+          if r.ok:
+              rs = requests.get('https://firebaserules.googleapis.com/v1/' + r.json()['rulesetName'], headers=H).json()
+              src = rs['source']['files'][0]['content']; print('current has admins rule:', 'admins' in src)
+          src = open('firebase/firestore.rules').read()
+          r = requests.post(B + '/rulesets', headers=H, json={'source': {'files': [{'name': 'firestore.rules', 'content': src}]}})
+          print('create ruleset:', r.status_code, r.text[:300]); r.raise_for_status()
+          name = r.json()['name']; rel = 'projects/%s/releases/cloud.firestore' % p
+          r = requests.patch('https://firebaserules.googleapis.com/v1/' + rel, headers=H, json={'release': {'name': rel, 'rulesetName': name}})
+          if r.status_code == 404:
+              r = requests.post(B + '/releases', headers=H, json={'name': rel, 'rulesetName': name})
+          print('release:', r.status_code, r.text[:200]); r.raise_for_status()
+          D = 'https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/' % p
+          for col in ('users', 'admins'):
+              q = requests.get(D + col + '?pageSize=300&mask.fieldPaths=ver', headers=H)
+              print(col, q.status_code, len(q.json().get('documents', [])) if q.ok else q.text[:200])
+          PY
