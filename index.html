@@ -357,7 +357,7 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='٣ ديسمبر - ٢';
+const VER='٣ ديسمبر - ٣';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -1163,13 +1163,13 @@ function renderSheet(){
  if(k==='transfer'){
   c.innerHTML=head('تحويل بين المحافظ')+`<form class="form" id="fT"><label>من</label>${wsel(open.from||'visa',false,'from')}<label>إلى</label>${wsel(open.to||'cash',false,'to')}
    <p class="muted" style="margin:-4px 0 10px">مثلاً: سحبت كاش من الفيزا، أو جمّدت فلوس على جنب.</p>
-   <label>المبلغ</label><input id="trAmt" type="text" autocomplete="off" placeholder="ممكن تكتب 50+30" inputmode="decimal" min="0" step="any" value="${open.amt||''}"><div style="height:10px"></div>
+   <div id="trBody"><label>المبلغ</label><input id="trAmt" type="text" autocomplete="off" placeholder="ممكن تكتب 50+30" inputmode="decimal" min="0" step="any" value="${open.amt||''}"><div style="height:10px"></div>
    <div id="trBlk" hidden style="color:var(--minus);font-size:13px;font-weight:600;margin:-2px 0 10px"></div><div id="depN" hidden class="muted" style="font-size:13px;margin:-2px 0 10px">إيداع: من غير أي عمولة</div><div id="atmBox" hidden><label id="atmL">سحبتها من ماكينة</label><div class="wsel" data-wsel="atm" id="atmSel"><button type="button" data-w="own" class="on" id="atmOwn">بنك الكارت (من غير رسوم)</button><button type="button" data-w="other">بنك تاني</button></div>
     <div id="atmFW" hidden><label>رسوم السحب</label><input id="atmF" type="text" inputmode="decimal" value="${S.atmFee||5}" autocomplete="off"></div><div class="muted" id="atmInfo" style="font-size:13px;margin:-2px 0 10px"></div></div>
    <div id="trFeeW"><label>اللي وصل للمحفظة التانية (اختياري)</label><input id="trRecv" type="text" inputmode="decimal" placeholder="لو مختلف عن اللي اتحوّل" autocomplete="off">
    ${feeBox(open.fee!=null?open.fee:!!S.trFee,S.trFeeR||1)}</div>${refIn('trRef')}<div style="height:10px"></div>
    <label>التاريخ</label><input id="trDate" type="date" value="${dayV||today()}">
-   <div class="btns" style="margin-top:12px"><button class="btn">حوّل</button></div></form>`;
+   <div class="btns" style="margin-top:12px"><button class="btn">حوّل</button></div></div></form>`;
   fundsHint(c,'trAmt',()=>{const a=pn($('trAmt').value)||0,w=getW(c,'from');if(isDep()||(inCash(w)&&inCash(getW(c,'to'))))return {w,need:a,fee:0};if(isAtm()){const fa=isEW()?ewFee(a):getW(c,'atm')==='other'?pn($('atmF').value)||0:0;return {w,need:a+fa,fee:fa}}const rv=pn($('trRecv').value)||0,f=rv>0?0:feeOf(a,feeVal());return {w,need:a+f,fee:f}});
   $('fT').onsubmit=e=>{e.preventDefault();const amt=pn($('trAmt').value);if(!(amt>0))return toast('اكتب المبلغ صح');const w=getW(c,'from'),to=getW(c,'to');if(w===to)return toast('اختار محفظتين مختلفين');if(isBlk())return toast(blkMsg());
    const dt=$('trDate').value||today();
@@ -1178,9 +1178,9 @@ function renderSheet(){
    if(isDep()||(inCash(w)&&inCash(to))){if(noFunds(w,amt))return;snap();doTransfer(w,to,amt,dt,0,isDep()?'إيداع':'',0);{const rf=$('trRef').value.trim(),lm=S.mv[S.mv.length-1];if(rf&&lm&&lm.k==='tr')lm.ref=rf}save();close();render();return toast(isDep()?`اتودع ${fmt(amt)} في ${wn(to)} من غير عمولة`:`اتحوّل ${fmt(amt)} لـ ${wn(to)}`,true)}
    const rv=pn($('trRecv').value)||0;if(rv>amt)return toast('اللي وصل أكبر من اللي اتحوّل؟');if(noFunds(w,rv>0?amt:amt+feeOf(amt,feeVal())))return;snap();const f=doTransfer(w,to,amt,dt,feeVal(),'',rv);{const rf=$('trRef').value.trim(),lm=S.mv[S.mv.length-1];if(rf&&lm&&lm.k==='tr')lm.ref=rf}save();close();render();toast(`اتحوّل ${fmt(rv>0?rv:amt)} لـ ${wn(to)}${f?' (عمولة '+fmt(f)+' اتخصمت من '+wn(w)+')':''}`,true)};feeBind('trAmt');
   const wObj=id=>S.wallets.find(x=>x.id===id)||{},inCash=id=>id==='cash'||wObj(id).parent==='cash';
-  const isAtm=()=>{const f=wObj(getW(c,'from'));return (f.t==='bank'||f.t==='ew')&&inCash(getW(c,'to'))},isEW=()=>wObj(getW(c,'from')).t==='ew',blkMsg=()=>{const f=wObj(getW(c,'from')),to=getW(c,'to');if((f.t==='ew'||f.t==='bank')&&to==='silver')return 'الماكينة مش بتطلّع فضة، اختار المجمد';if(f.t==='ew'&&!inCash(to))return 'من المحفظة تقدر تسحب كاش بس (للمجمد)';if(getW(c,'from')==='silver'&&!inCash(to))return 'الفضة تتحوّل للمجمد بس';return ''},isBlk=()=>!!blkMsg(),
-   isDep=()=>inCash(getW(c,'from'))&&!isBlk()&&['bank','ew','app'].includes(wObj(getW(c,'to')).t);
-  const atmUp=()=>{const blk=isBlk();$('trBlk').hidden=!blk;$('trBlk').textContent=blkMsg();$('depN').hidden=!isDep();c.querySelector('#fT .btn').style.opacity=blk?.45:'';const on=isAtm()&&!blk;$('atmBox').hidden=!on;$('trFeeW').hidden=on||blk||isDep()||(inCash(getW(c,'from'))&&inCash(getW(c,'to')));if(!on)return;const f=wObj(getW(c,'from')),EW=isEW();$('atmSel').style.display=EW?'none':'';$('atmL').textContent=EW?'سحب من المحفظة: عمولة ١٪ (أقل حاجة ٤ ج)':'سحبتها من ماكينة';$('atmOwn').textContent=(f.bank?'ماكينة '+f.bank:'بنك الكارت')+' (من غير رسوم)';const other=!EW&&getW(c,'atm')==='other';$('atmFW').hidden=!other;
+  const isAtm=()=>{const f=wObj(getW(c,'from'));return (f.t==='bank'||f.t==='ew')&&inCash(getW(c,'to'))},isEW=()=>wObj(getW(c,'from')).t==='ew',blkMsg=()=>{const f=wObj(getW(c,'from')),to=getW(c,'to');if(getW(c,'from')===to)return 'اختار محفظة مختلفة';if(inCash(getW(c,'from'))&&wObj(to).t==='app')return 'مينفعش تحوّل كاش لباي بيت';if((f.t==='ew'||f.t==='bank')&&to==='silver')return 'الماكينة مش بتطلّع فضة، اختار المجمد';if(f.t==='ew'&&!inCash(to))return 'من المحفظة تقدر تسحب كاش بس (للمجمد)';if(getW(c,'from')==='silver'&&!inCash(to))return 'الفضة تتحوّل للمجمد بس';return ''},isBlk=()=>!!blkMsg(),
+   isDep=()=>inCash(getW(c,'from'))&&!isBlk()&&['bank','ew'].includes(wObj(getW(c,'to')).t);
+  const atmUp=()=>{const blk=isBlk();$('trBlk').hidden=!blk;$('trBody').hidden=blk;$('trBlk').textContent=blkMsg();$('depN').hidden=!isDep();c.querySelector('#fT .btn').style.opacity=blk?.45:'';const on=isAtm()&&!blk;$('atmBox').hidden=!on;$('trFeeW').hidden=on||blk||isDep()||(inCash(getW(c,'from'))&&inCash(getW(c,'to')));if(!on)return;const f=wObj(getW(c,'from')),EW=isEW();$('atmSel').style.display=EW?'none':'';$('atmL').textContent=EW?'سحب من المحفظة: عمولة ١٪ (أقل حاجة ٤ ج)':'سحبتها من ماكينة';$('atmOwn').textContent=(f.bank?'ماكينة '+f.bank:'بنك الكارت')+' (من غير رسوم)';const other=!EW&&getW(c,'atm')==='other';$('atmFW').hidden=!other;
    const a=pn($('trAmt').value)||0,fa=EW?(a>0?ewFee(a):0):other?pn($('atmF').value)||0:0;$('atmInfo').innerHTML=a>0?`هتاخد في إيدك <b>${fmt(a)}</b>`+(fa?` · هيتخصم من ${esc(wn(f.id))} <b>${fmt(a+fa)}</b>`:''):''};
   c.querySelectorAll('[data-wsel]').forEach(g=>g.addEventListener('click',()=>setTimeout(atmUp)));['trAmt','atmF'].forEach(i=>$(i).addEventListener('input',atmUp));atmUp();return}
 
