@@ -1,1 +1,1 @@
-{"versionCode": 46, "versionName": "3.11.3", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Blob videos download properly, small download pill under the top bar (3.11.3)"}
+{"versionCode": 48, "versionName": "3.11.5", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "More reliable downloads: redirects, Android downloader fallback, clear errors (3.11.5)"}
