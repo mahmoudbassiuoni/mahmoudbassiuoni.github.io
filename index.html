@@ -357,7 +357,7 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='٢٧ نوفمبر - ١';
+const VER='٣ ديسمبر - ١';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -540,7 +540,7 @@ const walletsSet=()=>S.mv.length>0;
 const spentOn=d=>S.exp.filter(e=>e.date===d).reduce((a,e)=>a+e.amt,0);
 const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const dayLabel=d=>d===today()?'النهارده':d===addDays(today(),-1)?'امبارح':new Date(d+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
-const wsel=(cur,none,name)=>{const ids=S.wallets.filter(w=>!kids(w.id).length).map(w=>w.id).concat(none?['none']:[]);const k0=kids(cur).find(x=>ids.includes(x.id));const c=ids.includes(cur)?cur:k0?k0.id:ids[0];return `<div class="wsel" data-wsel="${name||'w'}">${ids.map(w=>`<button type="button" data-w="${w}" class="${c===w?'on':''}">${esc(w==='none'?wn(w):wlabel(S.wallets.find(x=>x.id===w)))}</button>`).join('')}</div>`};
+const wsel=(cur,none,name)=>{const ids=S.wallets.filter(w=>!kids(w.id).length).map(w=>w.id).concat(none?['none']:[]);{const a=ids.indexOf('silver'),b=ids.indexOf('frozen');if(a>=0&&b>a){ids.splice(b,1);ids.splice(a,0,'frozen')}}const k0=ids.map(i=>kids(cur).find(x=>x.id===i)).find(Boolean);const c=ids.includes(cur)?cur:k0?k0.id:ids[0];return `<div class="wsel" data-wsel="${name||'w'}">${ids.map(w=>`<button type="button" data-w="${w}" class="${c===w?'on':''}">${esc(w==='none'?wn(w):wlabel(S.wallets.find(x=>x.id===w)))}</button>`).join('')}</div>`};
 const getW=(root,name)=>root.querySelector(`[data-wsel="${name||'w'}"] .on`)?.dataset.w||S.wallets[0].id;
 const SKINS=[['auto','تلقائي',['#f1f2ee','#0f1211']],['light','فاتح',['#f1f2ee','#ffffff']],['slate','رمادي فاتح',['#dce1e2','#eef1f1']],['sand','رملي',['#ece3d4','#faf5ec']],['dim','رمادي غامق',['#2a2f32','#343a3d']],['dark','داكن',['#0f1211','#191d1b']],['navy','كحلي',['#0b1220','#131c2e']],['mint','نعناعي',['#dff1ea','#f4fbf8']],['sky','سماوي',['#dcebf7','#f3f8fd']],['rose','وردي',['#f6e3e6','#fdf4f5']],['lav','لافندر',['#e8e4f3','#f7f5fc']],['peach','مشمشي',['#fbe5d6','#fff6f0']],['olive','زيتوني غامق',['#1d2318','#272f21']],['coffee','قهوة',['#241b16','#30251f']],['amoled','أسود خالص',['#000000','#0d0d0d']],['dots','نقط',['#f1f2ee','#dfe3dc']],['grid','مربعات',['#f6f6f1','#e3e6df']]];
 function applySkin(){const r=document.documentElement;if(skin==='auto')delete r.dataset.skin;else r.dataset.skin=skin}
@@ -705,33 +705,42 @@ function parseBank(o){let t=String(o.text||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤
  let who=pm?pm[1].replace(/(?:^|\s)(يوم|بتاريخ|on|في|بنجاح|successfully|was|is|has|الرقم|رقم مرجعي|Ref|reference|رقم|card|بطاقة|عبر|via|using|من|from|الرصيد|Avail|رسوم|عمولة|fees?|بمبلغ|مبلغ).*$/i,'').trim():'';if(/^(حساب|بطاقة|البطاقة|الحساب|كارت|card|account|تحويل)/i.test(who))who='';
  const d=new Date(o.t||Date.now()),date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const rfm=t.match(/(?:الرقم المرجعي|رقم مرجعي|الرقم المرجع|مرجعي|مرجع|رقم العملي[ةه]|رقم المعامل[ةه]|رقم الحرك[ةه]|Ref(?:erence)?\.?(?:\s*(?:No|Number|ID|#)\.?)?|Trx\.?\s*(?:ID|No)|Txn\.?\s*(?:ID|No)?|Transaction\s*(?:ID|No|Number))\s*[:.#-]?\s*([A-Za-z0-9][A-Za-z0-9-]{3,34})/i),bill=/(فاتورة|شحن|باقة|bill|recharge|top.?up)/i.test(t),atm=dir==='out'&&!tr&&/(ATM|ماكينة|ماكينه|صراف|سحب نقد|سحب كاش|cash withdraw)/i.test(t),insta=/instapay/i.test(o.pkg||'')||/insta ?pay|انستا ?باي|إنستا ?باي/i.test(o.from||'');
- return {ref:rfm?rfm[1]:'',bill,atm,insta,tm:+o.t||Date.now(),id:o.id,amt:Math.round(amt*100)/100,fee:Math.round(fee*100)/100,dir,tr,l4:l4m?l4m[1]:'',who:who.slice(0,30),date,src:(o.from||'').slice(0,40),pkg:o.pkg||'',text:String(o.text||'').slice(0,400)}}
+ const ctype=/(مسبق[ةه] الدفع|المدفوع[ةه] مقدما)\s*\/\s*(المرتبات|مرتبات)|(المرتبات|مرتبات)\s*\/\s*مسبق/i.test(t)?'amb':/(المرتبات|مرتبات|payroll|salary card)/i.test(t)?'sal':/(مسبق[ةه] الدفع|المدفوع[ةه] مقدما|الدفع المقدم|prepaid)/i.test(t)?'pre':'';
+ return {ctype,ref:rfm?rfm[1]:'',bill,atm,insta,tm:+o.t||Date.now(),id:o.id,amt:Math.round(amt*100)/100,fee:Math.round(fee*100)/100,dir,tr,l4:l4m?l4m[1]:'',who:who.slice(0,30),date,src:(o.from||'').slice(0,40),pkg:o.pkg||'',text:String(o.text||'').slice(0,400)}}
 // only SMS apps and bank / wallet / InstaPay apps — never chat apps, Claude, WhatsApp, etc.
 const BANK_PKG=/(mms|messag|\bsms|bank|nbe|cib|misr|instapay|wallet|cash|\bpay|fawry|telda|valu|ahly|alex|qnb|aaib|hsbc|banque|faisal|adib|adcb|emirates|mashreq|agri|saib|baraka|ebank|aibank|midbank|creditagricole|attijari|vodafone|etisalat|orange|myfawry|khazna|axis|\.bm\b|\babe\b)/i;
 const BANK_NO=/(anthropic|claude|whatsapp|telegram|facebook|instagram|messenger|gmail|chatgpt|openai|gemini|discord|snapchat|tiktok|twitter|viber|signal|imo|botim|skype|teams|slack|zoom)/i;
 const bankPkgOk=pk=>!pk||(!BANK_NO.test(pk)&&BANK_PKG.test(pk));
-const bankKey=x=>x.l4?'#'+x.l4:'@'+(x.src||x.pkg);
-const bankWallet=x=>{const k=bankKey(x);const w=S.wallets.find(w=>(w.bk||[]).includes(k)||(x.l4&&((w.vc&&w.vc.l4===x.l4)||w.l4===x.l4)));return w&&!kids(w.id).length?w.id:''};
-const BKG=[['الأهلي المصري','الاهلي المصري','NBE','National Bank of Egypt','البنك الأهلي'],['بنك مصر','Banque Misr','BM','Misr','BMISR'],['القاهرة','Banque du Caire','BdC','BDC'],['CIB','COMMERCIAL INTERNATIONAL','التجاري الدولي'],['QNB'],['الإسكندرية','الاسكندرية','AlexBank','Alex Bank'],['قناة السويس','SCB'],['الزراعي','ABE','Agricultural'],['التعمير','HDB'],['العربي الأفريقي','AAIB'],['NBK','الكويت الوطني'],['الإمارات دبي','Emirates NBD','ENBD'],['FAB','أبوظبي الأول'],['ADCB','أبوظبي التجاري'],['ADIB','أبوظبي الإسلامي'],['فيصل','Faisal'],['البركة','Baraka'],['HSBC'],['كريدي','Credit Agricole'],['EG Bank','المصري الخليجي'],['المشرق','Mashreq'],['aiBANK','الاستثمار العربي'],['SAIB','الشركة المصرفية'],['ABK','الأهلي الكويتي'],['Attijari','التجاري وفا'],['Audi','عودة'],['المتحد','United Bank'],['ميد','MIDBANK'],['ABC']];
+const SMS_PKG=/(mms|messag|\bsms)/i,BANK_SRC=/(bank|ahly|nbe|cib|misr|qnb|agri|insta|wallet|cash|fawry|valu|telda|khazna|axis|alex|aaib|hsbc|faisal|adib|adcb|emirates|enbd|mashreq|saib|baraka|aibank|midbank|attijari|البنك|بنك|محفظ|كاش|فوري|انستا|إنستا)/i;
+const bankMsgOk=o=>bankPkgOk(o.pkg)&&(!SMS_PKG.test(o.pkg||'')||BANK_SRC.test(o.from||''));
+const bankKey=x=>x.l4?'#'+x.l4:'@'+(x.src||x.pkg)+(x.ctype?'|'+x.ctype:'');
+const isSalW=w=>w.mz==='salary'||/مرتب/.test((w.acc||'')+' '+(w.name||''));
+const bankWallet=x=>{const k=bankKey(x);const w=S.wallets.find(w=>(w.bk||[]).includes(k)||(x.l4&&((w.vc&&w.vc.l4===x.l4)||w.l4===x.l4)));if(w&&!kids(w.id).length)return w.id;
+ // same bank, two cards: «مسبقة الدفع» = the regular card, «المرتبات» = the salary card
+ if(x.ctype==='pre'||x.ctype==='sal'){const g=bkGrp((x.src||'')+' '+(x.pkg||''));if(g<0)return '';const C=S.wallets.filter(v=>v.t==='bank'&&!kids(v.id).length&&bkGrp((v.bank||'')+' '+(v.name||''))===g&&(x.ctype==='sal')===isSalW(v));
+  if(C.length===1){if(x.l4&&!C[0].l4&&!(C[0].vc&&C[0].vc.l4))C[0].l4=x.l4;return C[0].id}}return ''};
+const BKG=[['الأهلي المصري','الاهلي المصري','NBE','National Bank of Egypt','البنك الأهلي','AlAhly','Al Ahly','Ahly'],['بنك مصر','Banque Misr','BM','Misr','BMISR'],['القاهرة','Banque du Caire','BdC','BDC'],['CIB','COMMERCIAL INTERNATIONAL','التجاري الدولي'],['QNB'],['الإسكندرية','الاسكندرية','AlexBank','Alex Bank'],['قناة السويس','SCB'],['الزراعي','ABE','Agricultural','AgriBank'],['التعمير','HDB'],['العربي الأفريقي','AAIB'],['NBK','الكويت الوطني'],['الإمارات دبي','Emirates NBD','ENBD'],['FAB','أبوظبي الأول'],['ADCB','أبوظبي التجاري'],['ADIB','أبوظبي الإسلامي'],['فيصل','Faisal'],['البركة','Baraka'],['HSBC'],['كريدي','Credit Agricole'],['EG Bank','المصري الخليجي'],['المشرق','Mashreq'],['aiBANK','الاستثمار العربي'],['SAIB','الشركة المصرفية'],['ABK','الأهلي الكويتي'],['Attijari','التجاري وفا'],['Audi','عودة'],['المتحد','United Bank'],['ميد','MIDBANK'],['ABC']];
 const bkRe=a=>new RegExp(/^[A-Za-z ]+$/.test(a)?'\\b'+a+'\\b':a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
 const bkGrp=n=>BKG.findIndex(g=>g.some(a=>bkRe(a).test(n||'')));
 // ATM name sits next to the word ATM (e.g. «NBE ATM» = own bank, «BM ATM» = another bank → 5 EGP)
 function atmFeeFor(x,w){if(x.fee>0)return x.fee;const W=S.wallets.find(z=>z.id===w)||{},own=bkGrp((W.bank||'')+' '+W.name);const t=x.text.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
  const k=t.search(/ATM|ماكين[ةه]|صراف/i);if(k<0)return 0;const seg=t.slice(Math.max(0,k-30),k+45);
  const hit=BKG.map((g,i)=>g.some(a=>bkRe(a).test(seg))?i:-1).filter(i=>i>=0);if(own>=0&&hit.includes(own))return 0;return S.atmFee||5}
-const cashLeaf=()=>{if(S.atmTo&&S.wallets.some(w=>w.id===S.atmTo&&!kids(w.id).length))return S.atmTo;const K=kids('cash').filter(w=>!w.frozen&&w.id!=='silver');return K[0]?K[0].id:'cash'};
+const ewFee=a=>Math.max(4,Math.round(a)/100);
+const cashLeaf=()=>{if(S.atmTo&&S.wallets.some(w=>w.id===S.atmTo&&!kids(w.id).length))return S.atmTo;if(S.wallets.some(w=>w.id==='frozen'&&!kids(w.id).length))return 'frozen';const K=kids('cash').filter(w=>!w.frozen&&w.id!=='silver');return K[0]?K[0].id:'cash'};
 function bankRecord(x,w){const note=x.dir==='in'?(x.who?'من '+x.who:'فلوس دخلت'):x.tr?('تحويل'+(x.who?' لـ '+x.who:'')):(x.who||(x.bill?'فاتورة / شحن':'مشتريات بالكارت'));
  const rf=x.ref?{ref:x.ref}:{};if(x.dir==='in'){S.mv.push({id:uid(),k:'in',w,amt:x.amt,date:x.date,note,auto:1,tm:x.tm,...rf});return}
  if(!x.amt&&x.fee>0){const last=[...S.exp,...S.tx,...S.mv].filter(r=>r.auto&&r.w===w&&r.date===x.date).sort((a,b)=>b.id.localeCompare(a.id))[0];if(last){setFee(last,feeSum(last.id)+x.fee);return}S.exp.push({id:uid(),fid:'',amt:x.fee,date:x.date,note:'عمولة',w,fee:1,auto:1});return}
- if(x.atm){const m={id:uid(),k:'tr',w,to:cashLeaf(),amt:x.amt,date:x.date,note:'سحب من ماكينة',auto:1,tm:x.tm,...rf};S.mv.push(m);const f=atmFeeFor(x,w);if(f>0)setFee(m,f,'رسوم سحب من ماكينة بنك تاني');return}
+ const EW=(S.wallets.find(z=>z.id===w)||{}).t==='ew',wd=EW&&!x.tr&&/(سحب|withdraw|cash ?out)/i.test(x.text);
+ if(x.atm||wd){const m={id:uid(),k:'tr',w,to:cashLeaf(),amt:x.amt,date:x.date,note:EW?'سحب من المحفظة':'سحب من ماكينة',auto:1,tm:x.tm,...rf};S.mv.push(m);const f=EW?(x.fee>0?x.fee:ewFee(x.amt)):atmFeeFor(x,w);if(f>0)setFee(m,f,EW?'عمولة سحب من المحفظة':'رسوم سحب من ماكينة بنك تاني');return}
  const e={id:uid(),fid:'',amt:x.amt,date:x.date,note,w,auto:1,tm:x.tm,...rf};S.exp.push(e);const f=x.fee>0?x.fee:x.tr?feeOf(x.amt,S.trFeeR||1):0;if(f>0)setFee(e,f)}
 // own-card to own-card transfer: an outgoing transfer + an incoming of the same amount on another card → one transfer
 function bankPair(){let ch=0;const T=Date.now()-3*864e5;const outs=S.exp.filter(e=>e.auto&&/^تحويل/.test(e.note||'')&&idT(e.id)>T),ins=S.mv.filter(m=>m.auto&&m.k==='in'&&idT(m.id)>T);
- for(const o of outs){const i=ins.find(m=>m.w!==o.w&&Math.abs(m.amt-o.amt)<0.01&&Math.abs((m.tm||idT(m.id))-(o.tm||idT(o.id)))<6*36e5&&S.mv.includes(m));if(!i)continue;
+ for(const o of outs){const i=ins.find(m=>m.w!==o.w&&S.mv.includes(m)&&((o.ref&&m.ref===o.ref)||(Math.abs(m.amt-o.amt)<0.01&&Math.abs((m.tm||idT(m.id))-(o.tm||idT(o.id)))<6*36e5)));if(!i)continue;
   const f=feeSum(o.id),m={id:uid(),k:'tr',w:o.w,to:i.w,amt:o.amt,date:o.date,note:'تحويل بين كروتك',auto:1,tm:o.tm||i.tm,...((o.ref||i.ref)?{ref:o.ref||i.ref}:{})};S.exp=S.exp.filter(e=>e.id!==o.id&&e.of!==o.id);S.mv=S.mv.filter(x=>x!==i);S.mv.push(m);if(f>0)setFee(m,f);ch=1}return ch}
 window.__bankPull=()=>{if(bankSt()!=='on')return;let raw=[];try{raw=JSON.parse(NAT.bankTake()||'[]')}catch(e){}
  const q=bankQ();let hold=LS.get('daftar_bankhold');if(!Array.isArray(hold))hold=[];let n=0,ch=0;snap();
- const X=raw.filter(o=>bankPkgOk(o.pkg)).map(parseBank).filter(x=>x.dir&&(x.amt>0||x.fee>0));
+ const X=raw.filter(bankMsgOk).map(parseBank).filter(x=>x.dir&&(x.amt>0||x.fee>0));
  const same=(a,b)=>a.dir===b.dir&&Math.abs(a.amt-b.amt)<0.01&&Math.abs(a.tm-b.tm)<6*36e5;
  // InstaPay app notifications don't say which account → wait for the bank's own message
  for(const x of X.filter(x=>x.insta&&!x.l4)){const rec=[...S.exp,...S.mv].some(r=>r.auto&&r.tm&&Math.abs(r.amt-x.amt)<0.01&&Math.abs(r.tm-x.tm)<6*36e5);if(!rec&&!hold.some(h=>same(h,x)))hold.push(x)}
@@ -1155,22 +1164,22 @@ function renderSheet(){
   c.innerHTML=head('تحويل بين المحافظ')+`<form class="form" id="fT"><label>من</label>${wsel(open.from||'visa',false,'from')}<label>إلى</label>${wsel(open.to||'cash',false,'to')}
    <p class="muted" style="margin:-4px 0 10px">مثلاً: سحبت كاش من الفيزا، أو جمّدت فلوس على جنب.</p>
    <label>المبلغ</label><input id="trAmt" type="text" autocomplete="off" placeholder="ممكن تكتب 50+30" inputmode="decimal" min="0" step="any" value="${open.amt||''}"><div style="height:10px"></div>
-   <div id="atmBox" hidden><label>سحبتها من ماكينة</label><div class="wsel" data-wsel="atm"><button type="button" data-w="own" class="on" id="atmOwn">بنك الكارت (من غير رسوم)</button><button type="button" data-w="other">بنك تاني</button></div>
+   <div id="trBlk" hidden style="color:var(--minus);font-size:13px;font-weight:600;margin:-2px 0 10px">مينفعش تحوّل من محفظة موبايل لفيزا</div><div id="atmBox" hidden><label id="atmL">سحبتها من ماكينة</label><div class="wsel" data-wsel="atm" id="atmSel"><button type="button" data-w="own" class="on" id="atmOwn">بنك الكارت (من غير رسوم)</button><button type="button" data-w="other">بنك تاني</button></div>
     <div id="atmFW" hidden><label>رسوم السحب</label><input id="atmF" type="text" inputmode="decimal" value="${S.atmFee||5}" autocomplete="off"></div><div class="muted" id="atmInfo" style="font-size:13px;margin:-2px 0 10px"></div></div>
    <div id="trFeeW"><label>اللي وصل للمحفظة التانية (اختياري)</label><input id="trRecv" type="text" inputmode="decimal" placeholder="لو مختلف عن اللي اتحوّل" autocomplete="off">
    ${feeBox(open.fee!=null?open.fee:!!S.trFee,S.trFeeR||1)}</div>${refIn('trRef')}<div style="height:10px"></div>
    <label>التاريخ</label><input id="trDate" type="date" value="${dayV||today()}">
    <div class="btns" style="margin-top:12px"><button class="btn">حوّل</button></div></form>`;
-  fundsHint(c,'trAmt',()=>{const a=pn($('trAmt').value)||0,w=getW(c,'from');if(isAtm()){const fa=getW(c,'atm')==='other'?pn($('atmF').value)||0:0;return {w,need:a+fa,fee:fa}}const rv=pn($('trRecv').value)||0,f=rv>0?0:feeOf(a,feeVal());return {w,need:a+f,fee:f}});
-  $('fT').onsubmit=e=>{e.preventDefault();const amt=pn($('trAmt').value);if(!(amt>0))return toast('اكتب المبلغ صح');const w=getW(c,'from'),to=getW(c,'to');if(w===to)return toast('اختار محفظتين مختلفين');
+  fundsHint(c,'trAmt',()=>{const a=pn($('trAmt').value)||0,w=getW(c,'from');if(isAtm()){const fa=isEW()?ewFee(a):getW(c,'atm')==='other'?pn($('atmF').value)||0:0;return {w,need:a+fa,fee:fa}}const rv=pn($('trRecv').value)||0,f=rv>0?0:feeOf(a,feeVal());return {w,need:a+f,fee:f}});
+  $('fT').onsubmit=e=>{e.preventDefault();const amt=pn($('trAmt').value);if(!(amt>0))return toast('اكتب المبلغ صح');const w=getW(c,'from'),to=getW(c,'to');if(w===to)return toast('اختار محفظتين مختلفين');if(isBlk())return toast('مينفعش تحوّل من محفظة موبايل لفيزا');
    const dt=$('trDate').value||today();
-   if(isAtm()){const other=getW(c,'atm')==='other',fa=other?pn($('atmF').value)||0:0;if(noFunds(w,amt+fa))return;snap();if(other&&fa>0)S.atmFee=fa;const m={id:uid(),k:'tr',w,to,amt,date:dt,note:'سحب من ماكينة'};{const rf=$('trRef').value.trim();if(rf)m.ref=rf}S.mv.push(m);if(fa>0)setFee(m,fa,'رسوم سحب من ماكينة بنك تاني');
+   if(isAtm()){const EW=isEW(),other=!EW&&getW(c,'atm')==='other',fa=EW?ewFee(amt):other?pn($('atmF').value)||0:0;if(noFunds(w,amt+fa))return;snap();if(other&&fa>0)S.atmFee=fa;const m={id:uid(),k:'tr',w,to,amt,date:dt,note:EW?'سحب من المحفظة':'سحب من ماكينة'};{const rf=$('trRef').value.trim();if(rf)m.ref=rf}S.mv.push(m);if(fa>0)setFee(m,fa,EW?'عمولة سحب من المحفظة':'رسوم سحب من ماكينة بنك تاني');
     save();close();render();return toast(`اتسحب ${fmt(amt)} لـ ${wn(to)}${fa?' واتخصم '+fmt(amt+fa)+' من '+wn(w)+' (رسوم '+fmt(fa)+')':''}`,true)}
    const rv=pn($('trRecv').value)||0;if(rv>amt)return toast('اللي وصل أكبر من اللي اتحوّل؟');if(noFunds(w,rv>0?amt:amt+feeOf(amt,feeVal())))return;snap();const f=doTransfer(w,to,amt,dt,feeVal(),'',rv);{const rf=$('trRef').value.trim(),lm=S.mv[S.mv.length-1];if(rf&&lm&&lm.k==='tr')lm.ref=rf}save();close();render();toast(`اتحوّل ${fmt(rv>0?rv:amt)} لـ ${wn(to)}${f?' (عمولة '+fmt(f)+' اتخصمت من '+wn(w)+')':''}`,true)};feeBind('trAmt');
   const wObj=id=>S.wallets.find(x=>x.id===id)||{},inCash=id=>id==='cash'||wObj(id).parent==='cash';
-  const isAtm=()=>{const f=wObj(getW(c,'from'));return (f.t==='bank'||f.t==='ew')&&inCash(getW(c,'to'))};
-  const atmUp=()=>{const on=isAtm();$('atmBox').hidden=!on;$('trFeeW').hidden=on;if(!on)return;const f=wObj(getW(c,'from'));$('atmOwn').textContent=(f.bank?'ماكينة '+f.bank:'بنك الكارت')+' (من غير رسوم)';const other=getW(c,'atm')==='other';$('atmFW').hidden=!other;
-   const a=pn($('trAmt').value)||0,fa=other?pn($('atmF').value)||0:0;$('atmInfo').innerHTML=a>0?`هتاخد في إيدك <b>${fmt(a)}</b>`+(fa?` · هيتخصم من ${esc(wn(f.id))} <b>${fmt(a+fa)}</b>`:''):''};
+  const isAtm=()=>{const f=wObj(getW(c,'from'));return (f.t==='bank'||f.t==='ew')&&inCash(getW(c,'to'))},isEW=()=>wObj(getW(c,'from')).t==='ew',isBlk=()=>isEW()&&(wObj(getW(c,'to')).t==='bank'||getW(c,'to')==='visa');
+  const atmUp=()=>{const blk=isBlk();$('trBlk').hidden=!blk;c.querySelector('#fT .btn').style.opacity=blk?.45:'';const on=isAtm();$('atmBox').hidden=!on;$('trFeeW').hidden=on||blk;if(!on)return;const f=wObj(getW(c,'from')),EW=isEW();$('atmSel').hidden=EW;$('atmL').textContent=EW?'سحب من المحفظة: عمولة ١٪ (أقل حاجة ٤ ج)':'سحبتها من ماكينة';$('atmOwn').textContent=(f.bank?'ماكينة '+f.bank:'بنك الكارت')+' (من غير رسوم)';const other=!EW&&getW(c,'atm')==='other';$('atmFW').hidden=!other;
+   const a=pn($('trAmt').value)||0,fa=EW?(a>0?ewFee(a):0):other?pn($('atmF').value)||0:0;$('atmInfo').innerHTML=a>0?`هتاخد في إيدك <b>${fmt(a)}</b>`+(fa?` · هيتخصم من ${esc(wn(f.id))} <b>${fmt(a+fa)}</b>`:''):''};
   c.querySelectorAll('[data-wsel]').forEach(g=>g.addEventListener('click',()=>setTimeout(atmUp)));['trAmt','atmF'].forEach(i=>$(i).addEventListener('input',atmUp));atmUp();return}
 
  if(k==='wgrp'){
@@ -1651,16 +1660,21 @@ function renderSheet(){
   <form class="form" id="fTx">
    <div class="seg">${Object.entries(TYPES).map(([k,v])=>`<button type="button" data-t="${k}" class="${v.c} ${ttype===k?'on':''}"><b>${v.l}</b><br><small>${v.d}</small></button>`).join('')}</div>
    <div class="g2"><div><label>المبلغ</label><input id="tAmt" type="text" autocomplete="off" placeholder="ممكن تكتب 50+30" inputmode="decimal" min="0" step="any"></div><div><label>التاريخ</label><input id="tDate" type="date" value="${today()}"></div></div>
-   <label id="twl">${TXWL[ttype]}</label>${wsel(lastW,true)}${payBox('ipa')}
+   <div id="lnkW" hidden><label>وصلتك بتحويل اتسجّل لوحده من رسالة البنك؟</label><select id="tLink"><option value="">لأ، سجّلها دلوقتي</option>${S.mv.filter(m=>m.k==='in'&&!m.sal&&!m.start&&m.date>=addDays(today(),-60)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,25).map(m=>`<option value="${m.id}">${esc(fmt(m.amt)+' · '+(m.note||'فلوس دخلت')+' · '+dstr(m.date)+' · '+wn(m.w))}</option>`).join('')}</select><div style="height:10px"></div></div>
+   <div id="twW"><label id="twl">${TXWL[ttype]}</label>${wsel(lastW,true)}${payBox('ipa')}</div>
    <div class="g2"><div><label>ملاحظة</label><input id="tNote" placeholder="اختياري"></div><div id="dueW"><label>ميعاد السداد</label><input id="tDue" type="date"></div></div>
    <div class="btns"><button class="btn">تسجيل</button></div></form>
   <div class="sec"><h3>الحركات <span class="muted">${txs.length}</span></h3><div class="box">${txs.length?txs.map(t=>{const T=TYPES[t.type];return `<div class="tx" data-edit="t:${t.id}" style="cursor:pointer"><span class="ti" style="color:var(--${T.c==='p'?'plus':'minus'});background:var(--soft)">${T.s>0?'+':'−'}</span><span class="t"><b>${T.l}</b> <b class="${T.c==='p'?'pl':'mi'}">${fmt(t.amt)}</b>${feeSum(t.id)?`<small class="feel" style="display:inline"> + ${fmt(feeSum(t.id))} عمولة</small>`:''}<small>${dstr(t.date)}${t.note?' · '+esc(t.note):''}${t.due?' · السداد '+dstr(t.due):''}${t.w?' · '+TXWL[t.type]+' '+wn(t.w):''}</small></span><button class="del" data-del="${t.id}" aria-label="مسح">${ic('trash')}</button></div>`}).join(''):'<div class="empty">سجّل أول حركة فوق</div>'}</div></div>
   <div class="btns" style="margin-top:14px"><button class="btn ghost sm" data-act="editP">${ic('edit')}تعديل</button><button class="btn ghost sm" data-act="copy">${ic('copy')}نسخ كشف الحساب</button><a class="btn ghost sm" href="https://wa.me/${p.phone?waNum(p.phone):''}?text=${encodeURIComponent(stmtP(p))}" target="_blank" rel="noopener">${ic('chat')}ابعت الكشف واتساب</a>${b<0?`<button class="btn ghost sm" data-act="oweCal">${ic('cal')}فكّرني أرجّعله (تقويم)</button>`:''}<button class="btn danger sm" data-act="delP">مسح الحساب</button></div>`;
-  const PB=payBind(c,'tAmt',()=>TXW[ttype]<0);fundsHint(c,'tAmt',()=>{if(TXW[ttype]>=0)return null;const a=pn($('tAmt').value)||0,f=PB.fee();return {w:getW($('fTx')),need:a+f,fee:f}});const syncDue=()=>{$('dueW').style.visibility=ttype==='took'?'visible':'hidden';$('twl').textContent='الفلوس دي '+TXWL[ttype]+':';PB.up()};syncDue();
+  const PB=payBind(c,'tAmt',()=>TXW[ttype]<0);fundsHint(c,'tAmt',()=>{if(TXW[ttype]>=0)return null;const a=pn($('tAmt').value)||0,f=PB.fee();return {w:getW($('fTx')),need:a+f,fee:f}});const lnk=()=>TXW[ttype]>0?$('tLink').value:'';const syncDue=()=>{$('dueW').style.visibility=ttype==='took'?'visible':'hidden';$('twl').textContent='الفلوس دي '+TXWL[ttype]+':';$('lnkW').hidden=!(TXW[ttype]>0&&$('tLink').options.length>1);$('twW').hidden=!!lnk();PB.up()};syncDue();
+  $('tLink').onchange=()=>{const m=S.mv.find(x=>x.id===$('tLink').value);if(m){$('tAmt').value=String(m.amt);$('tDate').value=m.date}syncDue()};
   c.querySelectorAll('.seg button').forEach(bt=>bt.onclick=()=>{ttype=bt.dataset.t;c.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===bt));syncDue()});
   if(open.focus){$('tAmt').focus();open.focus=false}
   $('fTx').onsubmit=e=>{e.preventDefault();const amt=pn($('tAmt').value);if(!(amt>0))return toast('اكتب المبلغ صح');
-   const t={id:uid(),pid:p.id,type:ttype,amt,date:$('tDate').value||today(),note:$('tNote').value.trim()};const w=getW($('fTx'));if(w!=='none'&&TXW[ttype]<0&&noFunds(w,amt+PB.fee()))return;lastW=w;if(w!=='none')t.w=w;if(ttype==='took'&&$('tDue').value)t.due=$('tDue').value;
+   const t={id:uid(),pid:p.id,type:ttype,amt,date:$('tDate').value||today(),note:$('tNote').value.trim()};
+   {const m=lnk()&&S.mv.find(x=>x.id===lnk());if(m){if(amt>m.amt+0.009)return toast('المبلغ أكبر من التحويل اللي اخترته');snap();t.w=m.w;t.date=m.date;if(m.ref)t.ref=m.ref;t.note=t.note||('من تحويل '+(m.note||'')).trim();
+     if(Math.abs(amt-m.amt)<0.01)S.mv=S.mv.filter(x=>x!==m);else m.amt=Math.round((m.amt-amt)*100)/100;S.tx.push(t);save();render();return toast(`اتسجّل إن ${p.name} سدّد من التحويل ده، ومتضافش تاني على ${wn(t.w)}`,true)}}
+   const w=getW($('fTx'));if(w!=='none'&&TXW[ttype]<0&&noFunds(w,amt+PB.fee()))return;lastW=w;if(w!=='none')t.w=w;if(ttype==='took'&&$('tDue').value)t.due=$('tDue').value;
    if(t.w&&PB.ref())t.ref=PB.ref();S.tx.push(t);const fe=t.w?setFee(t,PB.fee()):0;save();render();toast(t.w?`اتسجّل، و${TXW[t.type]>0?'اتضاف على':'اتخصم من'} ${wn(t.w)}${fe?' (+ '+fmt(fe)+' عمولة)':''}`:'اتسجّل')};return}
  if(k==='f'){
   const f=S.funds.find(x=>x.id===open.id);if(!f){close();return}
