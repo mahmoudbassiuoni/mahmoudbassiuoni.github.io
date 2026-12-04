@@ -27,6 +27,9 @@ jobs:
               rs = requests.get('https://firebaserules.googleapis.com/v1/' + r.json()['rulesetName'], headers=H).json()
               src = rs['source']['files'][0]['content']; print('current has admins rule:', 'admins' in src)
           src = open('firebase/firestore.rules').read()
+          # Daftari and Rasd share this Firebase project: never publish rules that drop either app
+          for need in ('match /users/{uid}', 'rasd_users', 'rasd_uploads', 'rasd_sheets'):
+              if need not in src: raise SystemExit('firestore.rules is missing %s - refusing to deploy (it would lock that app out)' % need)
           r = requests.post(B + '/rulesets', headers=H, json={'source': {'files': [{'name': 'firestore.rules', 'content': src}]}})
           print('create ruleset:', r.status_code, r.text[:300]); r.raise_for_status()
           name = r.json()['name']; rel = 'projects/%s/releases/cloud.firestore' % p
