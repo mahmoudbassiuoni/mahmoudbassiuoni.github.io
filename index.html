@@ -357,7 +357,7 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='٤ ديسمبر';
+const VER='٤ ديسمبر - ٢';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -598,7 +598,7 @@ function wForm(w){const v=w||{},t=v.t||(w&&w.id==='visa'?'bank':w&&(w.id==='cash
   <label style="margin-top:8px">الكارت</label><div class="wsel" data-wsel="net">${NETS.map(([k,l])=>`<button type="button" data-w="${k}" class="${(v.net||'visa')===k?'on':''}">${l}</button>`).join('')}</div>
   <div id="wfMz"><label>نوع الميزة</label><div class="wsel" data-wsel="mz"><button type="button" data-w="normal" class="${v.mz==='salary'?'':'on'}">عادية</button><button type="button" data-w="salary" class="${v.mz==='salary'?'on':''}">مرتبات</button></div></div>
   <div id="wfCk"><label>نوع الكارت</label><div class="wsel" data-wsel="ck">${CKS.map(([k,l])=>`<button type="button" data-w="${k}" class="${(v.ck||'debit')===k?'on':''}">${l}</button>`).join('')}</div></div>
-  <div class="g2"><div><label>نوع الحساب</label><select id="wfAcc">${ACCS.map(x=>`<option ${x===(v.acc||'حساب توفير')?'selected':''}>${x}</option>`).join('')}</select></div><div><label>آخر ٤ أرقام (اختياري)</label><input id="wfL4" inputmode="numeric" maxlength="4" value="${esc(v.l4||'')}" placeholder="1234"></div></div></div>
+  <div class="g2"><div><label>نوع الحساب</label><select id="wfAcc">${ACCS.map(x=>`<option ${x===(v.acc||'حساب توفير')?'selected':''}>${x}</option>`).join('')}</select></div><div><label>آخر ٤ أرقام (اختياري)</label><input id="wfL4" inputmode="numeric" maxlength="4" value="${esc(v.l4||'')}" placeholder="1234"></div></div><label>اسمك في رسايل التحويل للكارت ده (اختياري)</label><input id="wfHn" dir="ltr" autocomplete="off" value="${esc(v.hn||'')}" placeholder="MAHMOUD PASUNI"><div class="muted" style="font-size:12px;margin-top:4px">اكتبه زي ما بيظهر في الرسالة بعد «من» أو «إلى». لو عندك كارتين في نفس البنك، دفتري هيعرف منه التحويل طالع من أنهي كارت.</div></div>
  <div id="wfEw"><label>المحفظة</label><select id="wfPr">${opt(EWS,v.prov,'محفظة تانية…')}</select><input id="wfPrO" placeholder="اكتب اسم المحفظة" style="margin-top:6px" value="${v.prov&&!EWS.includes(v.prov)?esc(v.prov):''}">
   <label style="margin-top:8px">رقم المحفظة (اختياري)</label><input id="wfPh" inputmode="tel" value="${esc(v.ph||'')}" placeholder="010…"></div>
  <div id="wfPrev"></div><label style="margin-top:8px">العملة</label><div class="wsel" data-wsel="cur"><button type="button" data-w="EGP" class="${v.cur==='USD'?'':'on'}">جنيه مصري</button><button type="button" data-w="USD" class="${v.cur==='USD'?'on':''}">دولار $</button></div>
@@ -613,7 +613,7 @@ function wFormBind(c,w){let touched=!!w;const nm=$('wfName');nm.addEventListener
  c.querySelectorAll('[data-wsel=wt],[data-wsel=net],[data-wsel=mz],[data-wsel=cur]').forEach(x=>x.addEventListener('click',()=>setTimeout(sync)));['wfBk','wfPr'].forEach(i=>$(i).addEventListener('change',sync));['wfBkO','wfPrO'].forEach(i=>$(i).addEventListener('input',sync));sync()}
 function wFormRead(c,w){const t=getW(c,'wt'),name=$('wfName').value.trim();if(!name){toast('اكتب اسم المحفظة');return null}
  const o={name,t,ic:t==='bank'?'card':t==='ew'?'mobile':t==='app'?'coin':'wallet'};if(t==='app')o.prov='Bybit';if(w&&w.parent)o.ic=w.ic;if(getW(c,'kind')==='f'){o.frozen=1;if(t==='cash'&&!(w&&w.parent))o.ic='lock'}
- if(t==='bank'){o.bank=$('wfBk').value==='__o'?$('wfBkO').value.trim():$('wfBk').value;if(!o.bank){toast('اكتب اسم البنك');return null}o.net=getW(c,'net');if(o.net==='meeza')o.mz=getW(c,'mz');if(o.net!=='none')o.ck=getW(c,'ck');o.acc=$('wfAcc').value;const l4=String(pn($('wfL4').value)||'').replace(/\D/g,'');if($('wfL4').value.trim())o.l4=$('wfL4').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(-4)}
+ if(t==='bank'){o.bank=$('wfBk').value==='__o'?$('wfBkO').value.trim():$('wfBk').value;if(!o.bank){toast('اكتب اسم البنك');return null}o.net=getW(c,'net');if(o.net==='meeza')o.mz=getW(c,'mz');if(o.net!=='none')o.ck=getW(c,'ck');o.acc=$('wfAcc').value;{const hn=$('wfHn').value.trim();if(hn)o.hn=hn.slice(0,40);else delete o.hn}const l4=String(pn($('wfL4').value)||'').replace(/\D/g,'');if($('wfL4').value.trim())o.l4=$('wfL4').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(-4)}
 {const cu=getW(c,'cur');if(cu==='USD'){o.cur='USD';const r=pn($('wfRate').value);if(r>0&&r!==urate()){S.usd=r;S.usdAt=Date.now()}setTimeout(()=>fetchRate(true),500)}}
  if(t==='ew'){o.prov=$('wfPr').value==='__o'?$('wfPrO').value.trim():$('wfPr').value;if(!o.prov){toast('اكتب اسم المحفظة');return null}const ph=$('wfPh').value.trim();if(ph)o.ph=ph}
  return o}
@@ -701,7 +701,7 @@ function parseBank(o){let t=String(o.text||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤
  const dir=IN.test(t)?'in':OUT.test(t)?'out':'';
  const tr=dir==='out'&&/(تحويل|حولت|أرسلت|ارسلت|transfer|sent to|instapay|إنستا|انستا|IPN|IPA)/i.test(t)&&!/(فاتورة|شحن|رصيد موبايل|باقة|bill|recharge|top.?up)/i.test(t);
  const l4m=t.match(/(?:\*{2,}|x{2,}|X{2,}|•{2,}|ending(?: with| in)?|المنتهي[ةه]? ب|رقم|No\.?|card\S*|بطاق\S*|حساب\S*)\s*(?:رقم\s*)?[:#]?\s*[*xX•]*\s*(\d{4})\b/i);
- const pms=[...t.matchAll(dir==='in'?/(?:^|\s)(?:من|from)\s+([^\d,.،\n*]{2,28})/gi:tr?/(?:^|\s)(?:إلى|الى|لـ|to)\s+([^\d,.،\n*]{2,28})/gi:/(?:^|\s)(?:لدى|لدي|عند|at|merchant|في)\s+([^\d,.،\n*]{2,28})/gi)],pm=dir==='in'?(()=>{const li=Math.max(t.lastIndexOf(' من '),t.toLowerCase().lastIndexOf(' from '));return li<0?null:t.slice(li).replace(/^\s*(من|from)\s+/i,'').match(/^([^\d,.،\n*]{2,28})/)})():pms[0];
+ const pms=[...t.matchAll(dir==='in'?/(?:^|\s)(?:من|from)\s+([^\d,.،\n*]{2,28})/gi:tr?/(?:^|\s)(?:إلى|الى|لـ|to)\s+([^\d,.،\n]{2,28})/gi:/(?:^|\s)(?:لدى|لدي|عند|at|merchant|في)\s+([^\d,.،\n*]{2,28})/gi)],pm=dir==='in'?(()=>{const li=Math.max(t.lastIndexOf(' من '),t.toLowerCase().lastIndexOf(' from '));return li<0?null:t.slice(li).replace(/^\s*(من|from)\s+/i,'').match(/^([^\d,.،\n*]{2,28})/)})():pms[0];
  let who=pm?pm[1].replace(/(?:^|\s)(يوم|بتاريخ|on|في|بنجاح|successfully|was|is|has|الرقم|رقم مرجعي|Ref|reference|رقم|card|بطاقة|عبر|via|using|من|from|الرصيد|Avail|رسوم|عمولة|fees?|بمبلغ|مبلغ).*$/i,'').trim():'';if(/^(حساب|بطاقة|البطاقة|الحساب|كارت|card|account|تحويل)/i.test(who))who='';
  const d=new Date(o.t||Date.now()),date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const rfm=t.match(/(?:الرقم المرجعي|رقم مرجعي|الرقم المرجع|مرجعي|مرجع|رقم العملي[ةه]|رقم المعامل[ةه]|رقم الحرك[ةه]|Ref(?:erence)?\.?(?:\s*(?:No|Number|ID|#)\.?)?|Trx\.?\s*(?:ID|No)|Txn\.?\s*(?:ID|No)?|Transaction\s*(?:ID|No|Number))\s*[:.#-]?\s*([A-Za-z0-9][A-Za-z0-9-]{3,34})/i),bill=/(فاتورة|شحن|باقة|bill|recharge|top.?up)/i.test(t),atm=dir==='out'&&!tr&&/(ATM|ماكينة|ماكينه|صراف|سحب نقد|سحب كاش|cash withdraw)/i.test(t),insta=/instapay/i.test(o.pkg||'')||/insta ?pay|انستا ?باي|إنستا ?باي/i.test(o.from||'');
@@ -715,7 +715,11 @@ const SMS_PKG=/(mms|messag|\bsms)/i,BANK_SRC=/(bank|ahly|nbe|cib|misr|qnb|agri|i
 const bankMsgOk=o=>bankPkgOk(o.pkg)&&(!SMS_PKG.test(o.pkg||'')||BANK_SRC.test(o.from||''));
 const bankKey=x=>x.l4?'#'+x.l4:'@'+(x.src||x.pkg)+(x.ctype?'|'+x.ctype:'');
 const isSalW=w=>w.mz==='salary'||/مرتب/.test((w.acc||'')+' '+(w.name||''));
-const bankWallet=x=>{const k=bankKey(x);const w=S.wallets.find(w=>(w.bk||[]).includes(k)||(x.l4&&((w.vc&&w.vc.l4===x.l4)||w.l4===x.l4)));if(w&&!kids(w.id).length)return w.id;
+// own name on the counterpart side → the money moved between your two cards; the name says which card is on the other side
+const hnN=t=>String(t||'').toUpperCase().replace(/\s+/g,''),hnRe=t=>new RegExp('^'+hnN(t).replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*+/g,'.*')),hnHit=(a,b)=>!!a&&!!b&&hnN(a).replace(/\*/g,'').length>2&&(hnRe(a).test(hnN(b))||hnRe(b).test(hnN(a)));
+const bankByName=x=>{if(!x.who||!/[A-Za-z]/.test(x.who))return '';const g=bkGrp((x.src||'')+' '+(x.pkg||''));if(g<0)return '';const C=S.wallets.filter(v=>v.t==='bank'&&!kids(v.id).length&&bkGrp((v.bank||'')+' '+(v.name||''))===g);if(C.length!==2)return '';
+ const h=C.filter(v=>v.hn&&String(v.hn).split(/[,،]/).some(n=>hnHit(n.trim(),x.who)));return h.length===1?C.find(v=>v!==h[0]).id:''};
+const bankWallet=x=>{const bn=bankByName(x);if(bn)return bn;const k=bankKey(x);const w=S.wallets.find(w=>(w.bk||[]).includes(k)||(x.l4&&((w.vc&&w.vc.l4===x.l4)||w.l4===x.l4)));if(w&&!kids(w.id).length)return w.id;
  // same bank, two cards: «مسبقة الدفع» = the regular card, «المرتبات» = the salary card
  if(x.ctype==='pre'||x.ctype==='sal'){const g=bkGrp((x.src||'')+' '+(x.pkg||''));if(g<0)return '';const C=S.wallets.filter(v=>v.t==='bank'&&!kids(v.id).length&&bkGrp((v.bank||'')+' '+(v.name||''))===g&&(x.ctype==='sal')===isSalW(v));
   if(C.length===1){if(x.l4&&!C[0].l4&&!(C[0].vc&&C[0].vc.l4))C[0].l4=x.l4;return C[0].id}}return ''};
