@@ -5,7 +5,7 @@ name: Build and publish Daftari
 on:
   push:
     branches: [main]
-    paths: ['daftari-src/**']
+    paths: ['daftari-src/**', '.github/workflows/daftari-build.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -55,6 +55,8 @@ jobs:
           set -e
           G=daftari-src/android-app/app/build.gradle
           CODE=$(grep -oP "versionCode\s+\K[0-9]+" $G); NAME=$(grep -oP "versionName\s+'\K[^']+" $G)
+          OLD=$(python3 -c "import json;print(json.load(open('version.json'))['code'])")
+          if [ "$CODE" -le "$OLD" ]; then echo "version $CODE is not newer than $OLD — built and checked only"; echo "skip=1" >> "$GITHUB_ENV"; exit 0; fi
           cp daftari-src/android-app/app/build/outputs/apk/release/app-release.apk daftari.apk
           python3 - "$CODE" "$NAME" <<'PY'
           import json, sys
@@ -69,7 +71,7 @@ jobs:
           curl -s -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/${{ github.repository }}/pages/builds || true
       - name: Send update push
-        if: steps.sec.outputs.ok == 'true'
+        if: steps.sec.outputs.ok == 'true' && env.skip != '1'
         env:
           FCM_SA: ${{ secrets.FCM_SA }}
         run: |
