@@ -46,9 +46,10 @@ jobs:
         if: steps.sec.outputs.ok == 'true'
         run: |
           APK=daftari-src/android-app/app/build/outputs/apk/release/app-release.apk
-          SHA=$(keytool -printcert -jarfile "$APK" | grep -m1 'SHA1:' | sed 's/.*SHA1: //')
+          AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          SHA=$($AS verify --print-certs "$APK" | grep -m1 'SHA-1 digest' | sed 's/.*: //')
           echo "cert $SHA"
-          [ "$SHA" = "04:C3:2E:41:D9:6A:F5:C5:F9:94:72:99:F7:E1:8A:31:B2:C2:A9:B2" ] || { echo "::error::wrong signing key"; exit 1; }
+          [ "$SHA" = "04c32e41d96af5c5f9947299f7e18a31b2c2a9b2" ] || { echo "::error::wrong signing key"; exit 1; }
       - name: Publish APK and version.json
         if: steps.sec.outputs.ok == 'true'
         run: |
