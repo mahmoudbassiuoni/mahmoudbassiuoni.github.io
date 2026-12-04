@@ -357,7 +357,7 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='٤ ديسمبر - ٥';
+const VER='٤ ديسمبر - ٦';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -838,7 +838,7 @@ function vDaily(){
  <div class="wtot"><div><small>متاح</small><b>${sfmt(avl)}</b></div>${hasFz()?`<div><small>متحوّش</small><b>${sfmt(fz)}</b></div>`:`<div><small>كاش (ورق + فضة)</small><b>${sfmt(cashT())}</b></div>`}<div><small>الإجمالي</small><b>${sfmt(avl+fz)}</b></div></div>
  <p class="muted" style="margin:6px 2px 0">دوس على أي محفظة عشان تفتح اللي جواها.</p>
  <div class="acts"><button data-act="spend" style="background:#c2334d">${ic('minus')}صرفت</button><button data-act="income" style="background:#0a7a6c">${ic('plus')}دخل فلوس</button><button data-act="transfer" style="background:var(--hero)">⇄ تحويل</button></div>
- <div class="daynav"><button class="ib" data-day="-1" aria-label="اليوم اللي قبله">›</button><b>${dayLabel(d)}</b><button class="ib" data-day="1" aria-label="اليوم اللي بعده" ${d>=today()?'disabled style="opacity:.3"':''}>‹</button></div>
+ <div class="daynav"><button class="ib" data-day="-1" aria-label="اليوم اللي قبله">‹</button><b>${dayLabel(d)}</b><button class="ib" data-day="1" aria-label="اليوم اللي بعده" ${d>=today()?'disabled style="opacity:.3"':''}>›</button></div>
  <div class="dsum"><div><small>صرفت</small><b class="mi">${fmt(out)}</b><small>${out?byW.map(x=>esc(x.n)+' '+fmt(x.v)).concat(other>0?['غيره '+fmt(other)]:[]).join(' · '):'ولا مليم'}</small></div><div><small>دخل</small><b class="pl">${fmt(inc)}</b><small>${mv.filter(m=>m.k==='in'&&!m.start).length+tw.filter(t=>TXW[t.type]>0).length} حركة</small></div></div>
  <div class="box">${ex.length||mv.length||tw.length?[...ex.map(e=>({o:e,f:()=>expRow(e,true)})),...mv.map(m=>({o:m,f:()=>mvRow(m,true)})),...tw.map(t=>({o:t,f:()=>txWRow(t)}))].sort((a,b)=>b.o.id.localeCompare(a.o.id)).map(x=>x.f()).join(''):`<div class="empty">مفيش حركات ${d===today()?'النهارده':'في اليوم ده'}. دوس «صرفت» أو «دخل فلوس».</div>`}</div>
  <div class="sec"><h3>مصروفك آخر ٧ أيام</h3><div class="box"><div class="wk">${days.map(x=>`<div data-dayset="${x.k}" class="${x.k===d?'on':''}" title="${fmt(x.v)}"><i style="height:${x.v/mx*75}%"></i><span>${x.l}</span></div>`).join('')}</div></div></div>`+calHeat()+monthBox()}
