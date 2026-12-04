@@ -355,7 +355,7 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='٤ ديسمبر - ٤';
+const VER='٤ ديسمبر - ٥';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -718,8 +718,8 @@ const bkCards=x=>{const g=bkGrp((x.src||'')+' '+(x.pkg||''));return g<0?[]:S.wal
 const bqCand=x=>{const C=bkCards(x);if(C.length>1){const w=x.l4&&C.find(v=>v.l4===x.l4||(v.vc&&v.vc.l4===x.l4));return w?[w.id]:C.map(v=>v.id)}const r=bankWallet(x);return r?[r]:null};
 // two messages right after each other with the same amount (one out, one in) = a transfer between your cards
 function bqPairs(q){const P=[],u=new Set();q.forEach((x,i)=>{if(u.has(i)||x.np||x.dir!=='out'||x.atm||!(x.amt>0))return;const j=q.findIndex((y,k)=>!u.has(k)&&!y.np&&y.dir==='in'&&Math.abs(y.amt-x.amt)<0.01&&Math.abs((y.tm||0)-(x.tm||0))<15*6e4);if(j<0)return;
- const co=bqCand(x),ci=bqCand(q[j]);if(!co||!ci)return;const op=[];co.forEach(a=>ci.forEach(b=>{if(a!==b)op.push([a,b])}));if(!op.length)return;u.add(i);u.add(j);P.push({i,j,op})});return P}
-function bqPairRec(x,y,a,b){const m={id:uid(),k:'tr',w:a,to:b,amt:x.amt,date:x.date,note:'تحويل بين كروتك',auto:1,tm:x.tm,...((x.ref||y.ref)?{ref:x.ref||y.ref}:{})};S.mv.push(m);if(x.fee>0)setFee(m,x.fee)}
+ const ewC=z=>bqCand(z)||(bkGrp((z.src||'')+' '+(z.pkg||''))<0?(L=>L.length?L:null)(S.wallets.filter(v=>v.t==='ew'&&!kids(v.id).length).map(v=>v.id)):null),co=ewC(x),ci=ewC(q[j]);if(!co||!ci)return;const op=[];co.forEach(a=>ci.forEach(b=>{if(a!==b)op.push([a,b])}));if(!op.length)return;u.add(i);u.add(j);P.push({i,j,op})});return P}
+function bqPairRec(x,y,a,b){const m={id:uid(),k:'tr',w:a,to:b,amt:x.amt,date:x.date,note:'تحويل بين كروتك',auto:1,tm:x.tm,...((x.ref||y.ref)?{ref:x.ref||y.ref}:{})};S.mv.push(m);const f=x.fee>0?x.fee:x.tr?feeOf(x.amt,S.trFeeR||1):0;if(f>0)setFee(m,f,'عمولة تحويل')}
 function bqAuto(q){let n=0;for(const p of bqPairs(q).reverse()){if(p.op.length!==1)continue;bqPairRec(q[p.i],q[p.j],...p.op[0]);q.splice(Math.max(p.i,p.j),1);q.splice(Math.min(p.i,p.j),1);n++}return n}
 const bankWallet=x=>{if(bkMulti(x)){const c=bqCand(x);return c&&c.length===1?c[0]:''}const k=bankKey(x);const w=S.wallets.find(w=>(w.bk||[]).includes(k)||(x.l4&&((w.vc&&w.vc.l4===x.l4)||w.l4===x.l4)));if(w&&!kids(w.id).length)return w.id;
  // same bank, two cards: «مسبقة الدفع» = the regular card, «المرتبات» = the salary card
