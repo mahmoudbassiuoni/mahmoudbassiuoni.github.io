@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "539562884900",
+    "project_id": "daftari-515600",
+    "storage_bucket": "daftari-515600.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:539562884900:android:3eed86a9e9d28805067db1",
+        "android_client_info": {
+          "package_name": "com.mahmoud.daftari"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "539562884900-16omjdoeg9h6l95sfjem3n9i5tale3lb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDJ9lHqjp_MW1AbL2t-o4dosKdIGNXzjeA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "539562884900-16omjdoeg9h6l95sfjem3n9i5tale3lb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

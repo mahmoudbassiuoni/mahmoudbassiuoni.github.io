@@ -1,0 +1,102 @@
+# Builds, signs and publishes Daftari whenever daftari-src/ changes, then sends the
+# instant "new update" push. Secrets: DAFTARI_KEYSTORE (base64 of android.keystore),
+# DAFTARI_KS_PASS (+ DAFTARI_KEY_PASS only if the key password is different), FCM_SA.
+name: Build and publish Daftari
+on:
+  push:
+    branches: [main]
+    paths: ['daftari-src/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: daftari-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Keystore from secret
+        id: sec
+        env:
+          K: ${{ secrets.DAFTARI_KEYSTORE }}
+        run: |
+          if [ -z "$K" ]; then echo "::warning::DAFTARI_KEYSTORE secret is not set yet — skipping"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "$K" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/daftari.keystore"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - name: Build signed APK
+        if: steps.sec.outputs.ok == 'true'
+        working-directory: daftari-src/android-app
+        env:
+          DAFTARI_KS_FILE: ${{ runner.temp }}/daftari.keystore
+          P1: ${{ secrets.DAFTARI_KS_PASS }}
+          P2: ${{ secrets.DAFTARI_KEY_PASS }}
+        run: |
+          trim() { printf '%s' "$1" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; }
+          export DAFTARI_KS_PASS="$(trim "$P1")"
+          [ -n "$P2" ] && export DAFTARI_KEY_PASS="$(trim "$P2")"
+          ./gradlew --no-daemon -q assembleRelease
+      - name: Check signature (must be the same key as the installed app)
+        if: steps.sec.outputs.ok == 'true'
+        run: |
+          APK=daftari-src/android-app/app/build/outputs/apk/release/app-release.apk
+          SHA=$(keytool -printcert -jarfile "$APK" | grep -m1 'SHA1:' | sed 's/.*SHA1: //')
+          echo "cert $SHA"
+          [ "$SHA" = "04:C3:2E:41:D9:6A:F5:C5:F9:94:72:99:F7:E1:8A:31:B2:C2:A9:B2" ] || { echo "::error::wrong signing key"; exit 1; }
+      - name: Publish APK and version.json
+        if: steps.sec.outputs.ok == 'true'
+        run: |
+          set -e
+          G=daftari-src/android-app/app/build.gradle
+          CODE=$(grep -oP "versionCode\s+\K[0-9]+" $G); NAME=$(grep -oP "versionName\s+'\K[^']+" $G)
+          cp daftari-src/android-app/app/build/outputs/apk/release/app-release.apk daftari.apk
+          python3 - "$CODE" "$NAME" <<'PY'
+          import json, sys
+          v = json.load(open('version.json', encoding='utf-8'))
+          v.update(code=int(sys.argv[1]), name=sys.argv[2], notes=json.load(open('daftari-src/notes.json', encoding='utf-8'))['notes'])
+          json.dump(v, open('version.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(v)
+          PY
+          git config user.name "daftari-build"; git config user.email "actions@github.com"
+          git add daftari.apk version.json
+          git commit -m "Daftari $NAME (auto build)" || { echo "nothing changed"; exit 0; }
+          git pull --rebase origin main; git push origin HEAD:main
+          curl -s -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/${{ github.repository }}/pages/builds || true
+      - name: Send update push
+        if: steps.sec.outputs.ok == 'true'
+        env:
+          FCM_SA: ${{ secrets.FCM_SA }}
+        run: |
+          if [ -z "$FCM_SA" ]; then echo "FCM_SA not set — skipping"; exit 0; fi
+          pip install -q google-auth requests
+          python3 - <<'PY'
+          import json, os, time, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          v = json.load(open('version.json')); size = os.path.getsize('daftari.apk')
+          for i in range(120):
+              try:
+                  live = requests.get('https://mahmoudbassiuoni.github.io/version.json?t=%d' % time.time(), timeout=15).json()
+                  h = requests.head('https://mahmoudbassiuoni.github.io/daftari.apk?t=%d' % time.time(), timeout=15, allow_redirects=True)
+                  if live.get('code') == v['code'] and int(h.headers.get('Content-Length', 0)) == size: print('live after', i * 5, 's'); break
+              except Exception as e: print('wait:', e)
+              time.sleep(5)
+          else: raise SystemExit('site did not update in time — no push sent')
+          time.sleep(15)
+          sa = json.loads(os.environ['FCM_SA'])
+          cred = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/firebase.messaging'])
+          cred.refresh(Request())
+          msg = {'message': {'topic': 'updates',
+              'notification': {'title': 'تحديث جديد لدفتري (%s)' % v['name'], 'body': (v.get('notes') or 'افتح دفتري ونزّل التحديث').replace('• ', '')},
+              'data': {'code': str(v['code']), 'name': v['name']},
+              'android': {'priority': 'high', 'notification': {'channel_id': 'daftari_updates', 'color': '#0C3B3A'}}}}
+          r = requests.post('https://fcm.googleapis.com/v1/projects/%s/messages:send' % sa['project_id'],
+                            headers={'Authorization': 'Bearer ' + cred.token}, json=msg, timeout=30)
+          print(r.status_code, r.text[:200]); r.raise_for_status()
+          PY

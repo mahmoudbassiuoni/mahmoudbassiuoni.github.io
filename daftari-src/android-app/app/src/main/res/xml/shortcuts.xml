@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="spend" android:enabled="true" android:icon="@drawable/sc_spend" android:shortcutShortLabel="@string/sc_spend" android:shortcutLongLabel="@string/sc_spend">
+        <intent android:action="com.mahmoud.daftari.SHORTCUT" android:targetPackage="com.mahmoud.daftari" android:targetClass="com.mahmoud.daftari.MainActivity">
+            <extra android:name="kind" android:value="spend" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="income" android:enabled="true" android:icon="@drawable/sc_income" android:shortcutShortLabel="@string/sc_income" android:shortcutLongLabel="@string/sc_income">
+        <intent android:action="com.mahmoud.daftari.SHORTCUT" android:targetPackage="com.mahmoud.daftari" android:targetClass="com.mahmoud.daftari.MainActivity">
+            <extra android:name="kind" android:value="income" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="split" android:enabled="true" android:icon="@drawable/sc_split" android:shortcutShortLabel="@string/sc_split" android:shortcutLongLabel="@string/sc_split">
+        <intent android:action="com.mahmoud.daftari.SHORTCUT" android:targetPackage="com.mahmoud.daftari" android:targetClass="com.mahmoud.daftari.MainActivity">
+            <extra android:name="kind" android:value="split" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="transfer" android:enabled="true" android:icon="@drawable/sc_transfer" android:shortcutShortLabel="@string/sc_transfer" android:shortcutLongLabel="@string/sc_transfer">
+        <intent android:action="com.mahmoud.daftari.SHORTCUT" android:targetPackage="com.mahmoud.daftari" android:targetClass="com.mahmoud.daftari.MainActivity">
+            <extra android:name="kind" android:value="transfer" />
+        </intent>
+    </shortcut>
+</shortcuts>

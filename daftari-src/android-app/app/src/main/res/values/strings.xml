@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">دفتري</string>
+    <string name="sc_spend">صرفت فلوس</string>
+    <string name="sc_income">دخل فلوس</string>
+    <string name="sc_split">قسّم فاتورة</string>
+    <string name="sc_transfer">تحويل</string>
+</resources>
