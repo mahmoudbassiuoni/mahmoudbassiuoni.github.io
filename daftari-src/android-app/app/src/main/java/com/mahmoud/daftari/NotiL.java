@@ -109,8 +109,8 @@ public class NotiL extends NotificationListenerService {
             Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, ch) : new Notification.Builder(c);
             b.setSmallIcon(R.drawable.ic_notification_icon).setColor(0xFF0C3B3A)
                     .setContentTitle(n <= 1 ? "حركة جديدة من البنك" : n + " حركات جديدة من البنك")
-                    .setContentText("دوس هنا وهتتسجّل في دفتري")
-                    .setStyle(new Notification.BigTextStyle().bigText(first + "\n\nدوس هنا وهتتسجّل في دفتري"))
+                    .setContentText("دوس هنا واختار الكارت بتاعها")
+                    .setStyle(new Notification.BigTextStyle().bigText(first + "\n\nدوس هنا واختار الكارت بتاعها"))
                     .setContentIntent(pi).setAutoCancel(true).setOnlyAlertOnce(true);
             nm.notify(NOTE_ID, b.build());
         } catch (Throwable ignored) { }
