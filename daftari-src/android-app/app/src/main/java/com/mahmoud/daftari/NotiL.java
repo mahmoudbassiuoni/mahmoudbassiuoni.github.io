@@ -38,7 +38,13 @@ public class NotiL extends NotificationListenerService {
         try {
             if (!prefs(this).getBoolean("on", false)) return;
             String pkg = sbn.getPackageName();
-            if (pkg == null || pkg.equals(getPackageName()) || PKG_NO.matcher(pkg).find() || !PKG_OK.matcher(pkg).find()) return;
+            if (pkg == null || pkg.equals(getPackageName()) || PKG_NO.matcher(pkg).find()) return;
+            if (!PKG_OK.matcher(pkg).find()) {   // e.g. a bank's «E-Wallet» app whose package name says nothing → check the app's name
+                String lab = "";
+                try { lab = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0))); } catch (Throwable ignored) { }
+                if (!PKG_OK.matcher(lab).find() && !SENDER.matcher(lab).find()) return;
+                pkg = pkg + "#" + lab.replaceAll("[^\\p{L}\\p{N} .-]", "").trim();
+            }
             Notification n = sbn.getNotification();
             if (n == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
             Bundle ex = n.extras;
@@ -66,7 +72,8 @@ public class NotiL extends NotificationListenerService {
     void add(String pkg, String title, String text, long time) {
         if (text == null || text.length() < 12 || text.length() > 1200) return;
         if (!CUR.matcher(text).find() || !DIG.matcher(text).find() || OTP.matcher(text).find()) return;
-        if (!MOVE.matcher(text).find() || PROMO.matcher(text).find()) return;          // offers, ads, OTPs → ignore
+        String nt = text.replaceAll("[أإآ]", "ا");   // «إستلام» / «أيداع» spelled with hamza
+        if (!MOVE.matcher(nt).find() || PROMO.matcher(text).find()) return;          // offers, ads, OTPs → ignore
         if (SMS.matcher(pkg).find() && !SENDER.matcher(title == null ? "" : title).find()) return;  // SMS from people → ignore
         synchronized (NotiL.class) {
             SharedPreferences p = prefs(this);
