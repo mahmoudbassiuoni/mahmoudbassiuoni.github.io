@@ -1,9 +1,11 @@
-# Publishes firebase/firestore.rules to the Daftari Firebase project (uses secret FCM_SA)
+# Publishes the Firestore rules of the Firebase project shared by two apps (uses secret FCM_SA):
+#   firebase/firestore.rules -> Daftari (edit this one for Daftari)
+#   firebase/rasd.rules      -> Rasd    (added automatically; Daftari edits can never drop it)
 name: Deploy Firestore rules
 on:
   push:
     branches: [main]
-    paths: [firebase/firestore.rules, .github/workflows/fs-rules.yml]
+    paths: [firebase/firestore.rules, firebase/rasd.rules, .github/workflows/fs-rules.yml]
   workflow_dispatch:
 jobs:
   rules:
@@ -27,9 +29,15 @@ jobs:
               rs = requests.get('https://firebaserules.googleapis.com/v1/' + r.json()['rulesetName'], headers=H).json()
               src = rs['source']['files'][0]['content']; print('current has admins rule:', 'admins' in src)
           src = open('firebase/firestore.rules').read()
-          # Daftari and Rasd share this Firebase project: never publish rules that drop either app
+          rasd = open('firebase/rasd.rules').read()
+          # put Rasd's own rules inside the documents block of Daftari's file
+          anchor = 'match /databases/{database}/documents {'
+          if anchor not in src: raise SystemExit('firestore.rules has no documents block - refusing to deploy')
+          i = src.index(anchor) + len(anchor)
+          src = src[:i] + '\n' + rasd + '\n' + src[i:]
+          # never publish rules that drop either app
           for need in ('match /users/{uid}', 'rasd_users', 'rasd_uploads', 'rasd_sheets'):
-              if need not in src: raise SystemExit('firestore.rules is missing %s - refusing to deploy (it would lock that app out)' % need)
+              if need not in src: raise SystemExit('rules are missing %s - refusing to deploy (it would lock that app out)' % need)
           r = requests.post(B + '/rulesets', headers=H, json={'source': {'files': [{'name': 'firestore.rules', 'content': src}]}})
           print('create ruleset:', r.status_code, r.text[:300]); r.raise_for_status()
           name = r.json()['name']; rel = 'projects/%s/releases/cloud.firestore' % p
