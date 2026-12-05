@@ -1,1 +1,1 @@
-{"versionCode": 115, "versionName": "3.31.1", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Player ⋮: video details show at once (codec, fps, bitrate, key-frame spacing) (3.31.1) (#95)"}
+{"versionCode": 116, "versionName": "3.31.2", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Downloaded videos no longer stumble every few seconds: overlapping sound between pieces is dropped (3.31.2) (#96)"}
