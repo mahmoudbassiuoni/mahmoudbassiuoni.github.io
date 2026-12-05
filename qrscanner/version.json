@@ -1,1 +1,1 @@
-{"versionCode": 100, "versionName": "3.26.1", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Playing-now quality right on sites that send pieces; old page videos no longer mixed in (3.26.1) (#80)"}
+{"versionCode": 101, "versionName": "3.26.2", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Faster player and hidden files: piece videos rewritten as indexed MP4, quick seeking, light history list, no file reads on every download update (3.26.2) (#81)"}
