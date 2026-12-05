@@ -1,1 +1,1 @@
-{"versionCode": 116, "versionName": "3.31.2", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Downloaded videos no longer stumble every few seconds: overlapping sound between pieces is dropped (3.31.2) (#96)"}
+{"versionCode": 117, "versionName": "3.32.0", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Smooth swipes and playback: neighbours ready again, hardware decoder enforced, details show decoder and dropped frames (3.32.0) (#97)"}
