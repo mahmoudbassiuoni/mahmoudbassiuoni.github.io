@@ -355,7 +355,7 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='٥ ديسمبر - ٨';
+const VER='٥ ديسمبر - ٩';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -1413,7 +1413,7 @@ function renderSheet(){
   if(g.by&&left>0&&!late){const st=g.from&&g.from>today()?g.from:today(),ms=Math.max(1,(new Date(g.by)-new Date(st))/(30.4*864e5));per=`${g.from&&g.from>today()?'هتبدأ '+dstr(g.from)+' · ':''}محتاج تحوّش ${fmt(left/ms)} في الشهر عشان توصل ${dstr(g.by)}`}
   const hist=S.mv.filter(m=>m.k==='gl'&&m.goal===g.id).sort((a,b)=>b.date.localeCompare(a.date));
   const gw=w=>Math.round(S.mv.filter(m=>m.k==='gl'&&m.goal===g.id&&m.w===w).reduce((a,m)=>a+m.amt,0)*100)/100,GW=S.wallets.filter(w=>gw(w.id)>0.005).sort((a,b)=>gw(b.id)-gw(a.id));
-  if(g.done){const ex=S.exp.find(e=>e.goal===g.id);c.innerHTML=head(ic('target')+' '+esc(g.name))+`<div class="pbal" style="background:#1f7a4d"><small>اتشترت ✅</small><div class="big">${fmt(g.paid||0)}</div><small>${dstr(g.done)}${ex?' · من '+esc(wn(ex.w)):''} · الهدف كان ${fmt(g.target)}</small></div>
+  if(g.done){const ex=S.exp.find(e=>e.goal===g.id);c.innerHTML=head(ic('target')+' '+esc(g.name))+`<div class="pbal" style="background:#1f7a4d"><small>اتشترت ✅</small><div class="big">${fmt(g.paid||0)}</div><small>${dstr(g.done)}${ex?' · من '+[...new Set(S.exp.filter(e=>e.goal===g.id).map(e=>wn(e.w)))].map(esc).join(' + '):''} · الهدف كان ${fmt(g.target)}</small></div>
    <p class="muted" style="margin:0 0 10px">الفلوس اتخصمت من المحفظة واتسجّلت مصروف، والهدف اتقفل.</p>
    <div class="btns"><button class="btn ghost sm" data-act="goals">كل الأهداف</button><button class="btn ghost sm" data-act="gReopen">رجّع الهدف مفتوح</button><button class="btn danger sm" data-act="delG">مسح الهدف</button></div>`;return}
   c.innerHTML=head(ic('target')+' '+esc(g.name))+`<div class="pbal" style="background:#8a6a12"><small>حوّشت</small><div class="big">${fmt(v)}</div><small>من ${fmt(g.target)} · ${Math.round(pc).toLocaleString('ar-EG')}٪${left<=0?' · وصلت للهدف 🎉':''}</small><div class="track" style="margin-top:8px;background:rgb(255 255 255/.25)"><i style="width:${pc}%;background:#fff"></i></div></div>
@@ -1426,17 +1426,28 @@ function renderSheet(){
    <label style="margin-top:10px">الفلوس دي في محفظة</label>${wsel(lastW)}
    <div class="btns"><button class="btn">تسجيل</button></div></form>
   <div class="box">${hist.map(m=>mvRow(m,true)).join('')||'<div class="empty">لسه ماحطتش فلوس.</div>'}</div>
-  ${v>0?`<form class="form" id="fGb" style="margin-top:12px;border:2px solid var(--gold)"><b>🎉 اشتريت الحاجة؟</b><p class="muted" style="font-size:12.5px;margin:4px 0 8px">اكتب السعر اللي دفعته فعلاً (ممكن يكون أكتر أو أقل من اللي حوّشته). الفلوس هتتخصم من المحفظة والهدف هيتقفل.</p>
+  ${v>0?`<form class="form" id="fGb" style="margin-top:12px;border:2px solid var(--gold)"><b>🎉 اشتريت الحاجة؟</b><p class="muted" style="font-size:12.5px;margin:4px 0 8px">اكتب السعر اللي دفعته فعلاً. هيتسحب الأول من المكان اللي إنت محوّش فيه، ولو ناقص تختار تكمّل منين.</p>
    <div class="g2"><div><label>دفعت كام</label><input id="gbAmt" type="text" inputmode="decimal" value="${Math.round(v*100)/100}"></div><div><label>التاريخ</label><input id="gbD" type="date" value="${today()}" max="${today()}"></div></div>
-   <label style="margin-top:8px">دفعت من</label>${wsel(GW[0]?GW[0].id:lastW,false,'gb')}<div class="btns"><button class="btn">اشتريتها، اقفل الهدف</button></div></form>`:''}
+   <div id="gbPlan" class="box" style="padding:10px 12px;margin-top:10px;font-size:13.5px"></div>
+   <div id="gbXW" hidden><label style="margin-top:8px">الباقي هتدفعه من</label>${wsel((S.wallets.filter(w=>!kids(w.id).length&&!GW.some(x=>x.id===w.id)&&!isUSD(w.id))[0]||{}).id||lastW,false,'gbx')}</div>
+   <div class="btns"><button class="btn" id="gbGo">اشتريتها، اقفل الهدف</button></div></form>`:''}
   <details class="box" style="padding:12px 14px;margin-top:12px"><summary style="cursor:pointer;font-weight:700">تعديل الهدف</summary><form class="form" id="fGe" style="margin-top:10px"><label>الاسم</label><input id="geName" value="${esc(g.name)}"><label style="margin-top:8px">محتاج كام</label><input id="geT" type="text" inputmode="decimal" value="${g.target}"><div class="g2" style="margin-top:8px"><div><label>بدأت من</label><input id="geS" type="date" value="${g.from||''}"></div><div><label>لحد إمتى</label><input id="geD" type="date" value="${g.by||''}"></div></div><div class="btns"><button class="btn">حفظ التعديل</button></div></form></details>
   <div class="btns" style="margin-top:14px"><button class="btn ghost sm" data-act="goals">كل الأهداف</button><button class="btn danger sm" data-act="delG">مسح الهدف</button></div>`;
   $('fGm').onsubmit=e=>{e.preventDefault();const a=pn($('gmAmt').value);if(!(a>0))return toast('اكتب المبلغ صح');const out=getW(c,'dir')==='out';if(out&&a>v)return toast('الهدف فيه '+fmt(v)+' بس');const w=getW(c);lastW=w;
    if(out&&a>wres(w)+0.005)return toast('المحفوظ للهدف في '+wn(w)+' '+fmt(wres(w))+' بس');
    S.mv.push({id:uid(),k:'gl',w,goal:g.id,amt:out?-a:a,date:$('gmD').value||today(),note:''});save();renderSheet();toast(out?'رجع '+fmt(a)+' متاح للصرف في '+wn(w):'اتحوّش '+fmt(a)+' لـ '+g.name+' (لسه في '+wn(w)+')',true)};
-  if($('fGb'))$('fGb').onsubmit=e=>{e.preventDefault();const a=pn($('gbAmt').value);if(!(a>0))return toast('اكتب السعر صح');const w=getW(c,'gb'),d=$('gbD').value||today();snap();
-   GW.forEach(x=>S.mv.push({id:uid(),k:'gl',w:x.id,goal:g.id,amt:-gw(x.id),date:d,note:'اتصرفت في الشراء'}));
-   S.exp.push({id:uid(),fid:'',amt:a,date:d,note:'اشتريت '+g.name,w,goal:g.id});g.done=d;g.paid=a;save();render();renderSheet();toast('مبروك 🎉 اتسجّلت '+fmt(a)+' من '+wn(w),true)};
+  // pay from where the goal money is saved first; only the shortfall comes from another wallet, and never more than it really has
+  const r2=x=>Math.round(x*100)/100,plan=()=>{const p=pn($('gbAmt').value)||0;let rem=p;const parts=[];for(const w of GW){const t=Math.min(Math.max(0,Math.min(gw(w.id),wbal(w.id))),rem);if(t>0.004){parts.push([w.id,r2(t)]);rem-=t}}rem=r2(rem);
+   let x=null,ok=true,av=0;if(rem>0.004){x=getW(c,'gbx');const used=(parts.find(q=>q[0]===x)||[0,0])[1];av=r2(wbal(x)-(wres(x)-gw(x))-used);ok=av>=rem-0.004}return {p,parts,rem,x,ok,av}};
+  const pUp=()=>{if(!$('gbPlan'))return;const P=plan();$('gbXW').hidden=!(P.rem>0.004);const L=P.parts.map(([w,a])=>`<div>✓ ${fmt(a)} من ${esc(wn(w))} <span class="muted">(المتحوّش)</span></div>`);
+   if(P.rem>0.004)L.push(P.ok?`<div>✓ ${fmt(P.rem)} من ${esc(wn(P.x))} <span class="muted">(الباقي)</span></div>`:`<div style="color:var(--minus);font-weight:700">✗ ${esc(wn(P.x))} فيه ${fmt(Math.max(0,P.av))} بس متاح، ومحتاج ${fmt(P.rem)}. اختار مكان تاني فيه فلوس تكفي.</div>`);
+   const sv=r2(GW.reduce((a,w)=>a+gw(w.id),0)),paidSaved=r2(P.parts.reduce((a,q)=>a+q[1],0));if(sv-paidSaved>0.004&&P.rem<=0.004)L.push(`<div class="muted">الـ ${fmt(sv-paidSaved)} اللي فاضلين من التحويش هيرجعوا متاحين للصرف.</div>`);
+   $('gbPlan').innerHTML=(P.p>0?'<b>هيتسحب:</b>'+L.join(''):'<span class="muted">اكتب السعر</span>');$('gbGo').classList.toggle('dim',!P.ok||!(P.p>0))};
+  if($('fGb')){$('fGb').addEventListener('input',pUp);$('fGb').addEventListener('click',()=>setTimeout(pUp,0));pUp();
+   $('fGb').onsubmit=e=>{e.preventDefault();const P=plan();if(!(P.p>0))return toast('اكتب السعر صح');if(!P.ok)return toast(wn(P.x)+' مفيهوش فلوس تكفي — اختار مكان تاني');const d=$('gbD').value||today();snap();
+    GW.forEach(x=>S.mv.push({id:uid(),k:'gl',w:x.id,goal:g.id,amt:-gw(x.id),date:d,note:'اتصرفت في الشراء'}));
+    P.parts.forEach(([w,a])=>S.exp.push({id:uid(),fid:'',amt:a,date:d,note:'اشتريت '+g.name,w,goal:g.id}));if(P.rem>0.004)S.exp.push({id:uid(),fid:'',amt:P.rem,date:d,note:'اشتريت '+g.name+' (الباقي)',w:P.x,goal:g.id});
+    g.done=d;g.paid=P.p;save();render();renderSheet();toast('مبروك 🎉 اتسجّلت '+fmt(P.p),true)}}
   $('fGe').onsubmit=e=>{e.preventDefault();const n=$('geName').value.trim(),t=pn($('geT').value);if(!n)return toast('اكتب اسم الهدف');if(!(t>0))return toast('اكتب المبلغ صح');const fr=$('geS').value||'',by=$('geD').value||'';if(fr&&by&&by<fr)return toast('النهاية لازم تبقى بعد البداية');snap();g.name=n;g.target=t;g.from=fr;g.by=by;save();renderSheet();toast('اتعدّل الهدف',true)};return}
  if(k==='search'){
   c.innerHTML=head('بحث')+`<div class="search">${ic('search')}<input id="gq" placeholder="اسم، ملاحظة، مبلغ…" autocomplete="off"></div><div class="box" id="gres"><div class="empty">اكتب أي حاجة تدوّر عليها.</div></div>`;
