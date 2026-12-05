@@ -355,7 +355,7 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='٥ ديسمبر - ٩';
+const VER='٥ ديسمبر - ١٠';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -447,6 +447,10 @@ function wMig28(){if(S.wMig28)return;S.wMig28=1;
 const kids=id=>S.wallets.filter(w=>w.parent===id);
 // goal money is not spent: it stays in its wallet, just reserved (محجوز)
 const wres=w=>Math.max(0,Math.round(S.mv.filter(m=>m.k==='gl'&&m.w===w).reduce((a,m)=>a+m.amt,0)*100)/100),gresAll=()=>S.wallets.filter(w=>!w.frozen&&w.t!=='app'&&!isUSD(w.id)).reduce((a,w)=>a+wres(w.id),0);
+// monthly saving plan for a goal: how much this month, on which day (for reminders)
+const gDay=g=>Math.min(28,Math.max(1,+g.day||(g.from?+g.from.slice(8):1)||1));
+function gPlan(g,ym){ym=ym||month();if(g.done||!g.by||g.rem===0)return null;if(g.from&&g.from.slice(0,7)>ym)return null;const sv=gsaved(g.id),thisM=S.mv.filter(m=>m.k==='gl'&&m.goal===g.id&&m.amt>0&&m.date.startsWith(ym)).reduce((a,m)=>a+m.amt,0);
+ const left0=g.target-(sv-thisM);if(left0<=0.5)return null;const mi=x=>{const[y,m]=x.split('-').map(Number);return y*12+m},ml=Math.max(1,mi(g.by.slice(0,7))-mi(ym)+1);const per=Math.ceil(left0/ml);return {per,need:Math.max(0,Math.round(per-thisM)),day:gDay(g),ml}}
 const gsaved=id=>S.mv.filter(m=>m.k==='gl'&&m.goal===id).reduce((a,m)=>a+m.amt,0);
 const r2=n=>Math.round(n*100)/100;
 const cashT=()=>wbal('cash')+kids('cash').reduce((a,k)=>a+wbal(k.id),0);
@@ -943,6 +947,7 @@ const DAYOPT=[[0,'يوم الميعاد'],[1,'قبلها بيوم'],[2,'بيوم
 function reminders(){const R=[],T=today();
  for(const g of S.gam){const k=gNext(g);if(k){const d=gDate(g,k),n=daysTo(d);if(n<=lead())R.push({n,d,ic:'users',t:`قسط «${gnm(g.name)}»`,s:(n<0?`متأخر ${(-n).toLocaleString('ar-EG')} يوم`:n===0?'النهارده':`بعد ${n.toLocaleString('ar-EG')} يوم`)+' · '+fmt(g.amt),o:'j:'+g.id,u:1})}
   const tm=gTurnM(g);if(!gGot(g)){const d=gDate(g,tm),n=daysTo(d);if(n<=lead()&&n>-31)R.push({n,d,ic:'gift',t:`دورك تقبض «${gnm(g.name)}»`,s:(n<=0?'الشهر ده':`بعد ${n.toLocaleString('ar-EG')} يوم`)+' · '+fmt(g.amt*g.n),o:'j:'+g.id,u:1})}}
+ for(const g of S.goals){const P=gPlan(g);if(P&&P.need>0&&+today().slice(8)>=P.day)R.push({n:0,d:today(),ic:'target',t:`حوّش لـ «${g.name}»`,s:`المفروض ${fmt(P.need)} الشهر ده`,o:'g:'+g.id,u:1})}
  if(salDay()&&!salGot(month())&&+today().slice(8)>=salDay())R.push({n:0,d:today(),ic:'coin',t:'المرتب نزل؟',s:'سجّل مرتب الشهر ده',act:'salGet',u:1});
  for(const l of S.loans){const k=lNext(l);if(k){const d=gDate(l,k),n=daysTo(d);if(n<=lead())R.push({n,d,ic:'card',t:`قسط «${l.name}»`,s:(n<0?`متأخر ${(-n).toLocaleString('ar-EG')} يوم`:n===0?'النهارده':`بعد ${n.toLocaleString('ar-EG')} يوم`)+' · '+fmt(lAmt(l,k)),o:'L:'+l.id,u:1})}}
  for(const r of S.rec){if(r.last===month())continue;const d=month()+'-'+String(r.day).padStart(2,'0'),n=daysTo(d);if(n>=0&&n<=lead())R.push({n,d,ic:'repeat',t:`فاتورة «${r.name}»`,s:(n===0?'النهارده':`بعد ${n.toLocaleString('ar-EG')} يوم`)+' · '+fmt(r.amt),act:'bills',u:1})}
@@ -964,6 +969,7 @@ async function remSnap(){try{if(!isNative&&(!('caches' in window)||!STORE))retur
  for(const g of S.gam){gMonths(g).filter(k=>!gPaid(g,k)).slice(0,3).forEach(k=>items.push({id:'g'+g.id+k,d:gDate(g,k),t:'قسط '+gnm(g.name)+' '+num(g.amt)+' '+S.cur}));
   if(!gGot(g))items.push({id:'gt'+g.id,d:gDate(g,gTurnM(g)),t:'دورك تقبض '+gnm(g.name)+' '+num(g.amt*g.n)+' '+S.cur})}
  for(const l of S.loans){lMonths(l).filter(k=>!lPaid(l,k)).slice(0,3).forEach(k=>items.push({id:'L'+l.id+k,d:gDate(l,k),t:'قسط '+l.name+' '+num(lAmt(l,k))+' '+S.cur}))}
+ for(const g of S.goals){for(let i=0;i<3;i++){const k=addM(month(),i),P=gPlan(g,k);if(!P||(i===0&&P.need<=0))continue;items.push({id:'gl'+g.id+k,d:k+'-'+String(P.day).padStart(2,'0'),t:'المفروض تحوّش '+num(i===0?P.need:P.per)+' '+S.cur+' لـ '+g.name+' النهارده'})}}
  for(const r of S.rec){for(let i=0;i<3;i++){const k=addM(month(),i);if(i===0&&r.last===month())continue;items.push({id:'r'+r.id+k,d:k+'-'+String(r.day).padStart(2,'0'),t:'فاتورة '+r.name+' '+num(r.amt)+' '+S.cur})}}
  for(const p of S.people){const b=bal(p.id);if(b>0)S.tx.filter(t=>t.pid===p.id&&t.type==='took'&&t.due).forEach(t=>items.push({id:'t'+t.id,d:t.due,t:p.name+' عليه '+num(b)+' '+S.cur+' (ميعاد السداد)'}))}
  const owe=S.nOwe?S.people.filter(p=>bal(p.id)<0).map(p=>'عليك لـ '+p.name+' '+num(-bal(p.id))+' '+S.cur):[];
@@ -1419,10 +1425,10 @@ function renderSheet(){
   c.innerHTML=head(ic('target')+' '+esc(g.name))+`<div class="pbal" style="background:#8a6a12"><small>حوّشت</small><div class="big">${fmt(v)}</div><small>من ${fmt(g.target)} · ${Math.round(pc).toLocaleString('ar-EG')}٪${left<=0?' · وصلت للهدف 🎉':''}</small><div class="track" style="margin-top:8px;background:rgb(255 255 255/.25)"><i style="width:${pc}%;background:#fff"></i></div></div>
   ${g.from||g.by?`<p class="muted" style="margin:0 0 6px;font-size:13px">${g.from?'من '+dstr(g.from):''}${g.from&&g.by?' ← ':''}${g.by?'لحد '+dstr(g.by):''}</p>`:''}
   ${late?`<div class="box" style="padding:12px 14px;margin-bottom:10px;border:2px solid var(--minus)"><b>⏰ الميعاد عدّى ولسه فاضل ${fmt(left)}</b><p class="muted" style="font-size:12.5px;margin:4px 0 8px">مدّ الميعاد عشان تكمّل تحويش:</p><div class="btns" style="flex-wrap:wrap">${[[1,'شهر'],[3,'٣ شهور'],[6,'٦ شهور']].map(([n,l])=>`<button class="btn sm" data-act="gExt" data-n="${n}">+ ${l}</button>`).join('')}</div></div>`:''}
-  ${per?`<p class="muted" style="margin:0 0 10px">${per}</p>`:''}
+  ${per?`<p class="muted" style="margin:0 0 10px">${per}</p>`:''}${(P=>P?`<div class="box" style="padding:10px 12px;margin-bottom:10px;font-size:13.5px">🔔 ${P.need>0?`المفروض تحوّش <b>${fmt(P.need)}</b> الشهر ده`:'حوّشت المطلوب الشهر ده ✅'} · هفكّرك يوم ${P.day.toLocaleString("ar-EG")} من كل شهر</div>`:'')(gPlan(g))}
   <form class="form" id="fGm"><div class="wsel" data-wsel="dir"><button type="button" data-w="in" class="on">حوّش للهدف</button><button type="button" data-w="out">رجّعها للمتاح</button></div>
    <p class="muted" style="font-size:12.5px;margin:6px 0 0">الفلوس مش بتتخصم من المحفظة، بتفضل فيها بس بتتحجز للهدف عشان متقربلهاش.</p>
-   <div class="g2" style="margin-top:8px"><div><label>المبلغ</label><input id="gmAmt" type="text" autocomplete="off" inputmode="decimal"></div><div><label>التاريخ</label><input id="gmD" type="date" value="${today()}" max="${today()}"></div></div>
+   <div class="g2" style="margin-top:8px"><div><label>المبلغ</label><input id="gmAmt" type="text" autocomplete="off" inputmode="decimal" value="${(P=>P&&P.need>0?P.need:'')(gPlan(g))}"></div><div><label>التاريخ</label><input id="gmD" type="date" value="${today()}" max="${today()}"></div></div>
    <label style="margin-top:10px">الفلوس دي في محفظة</label>${wsel(lastW)}
    <div class="btns"><button class="btn">تسجيل</button></div></form>
   <div class="box">${hist.map(m=>mvRow(m,true)).join('')||'<div class="empty">لسه ماحطتش فلوس.</div>'}</div>
@@ -1431,7 +1437,7 @@ function renderSheet(){
    <div id="gbPlan" class="box" style="padding:10px 12px;margin-top:10px;font-size:13.5px"></div>
    <div id="gbXW" hidden><label style="margin-top:8px">الباقي هتدفعه من</label>${wsel((S.wallets.filter(w=>!kids(w.id).length&&!GW.some(x=>x.id===w.id)&&!isUSD(w.id))[0]||{}).id||lastW,false,'gbx')}</div>
    <div class="btns"><button class="btn" id="gbGo">اشتريتها، اقفل الهدف</button></div></form>`:''}
-  <details class="box" style="padding:12px 14px;margin-top:12px"><summary style="cursor:pointer;font-weight:700">تعديل الهدف</summary><form class="form" id="fGe" style="margin-top:10px"><label>الاسم</label><input id="geName" value="${esc(g.name)}"><label style="margin-top:8px">محتاج كام</label><input id="geT" type="text" inputmode="decimal" value="${g.target}"><div class="g2" style="margin-top:8px"><div><label>بدأت من</label><input id="geS" type="date" value="${g.from||''}"></div><div><label>لحد إمتى</label><input id="geD" type="date" value="${g.by||''}"></div></div><div class="btns"><button class="btn">حفظ التعديل</button></div></form></details>
+  <details class="box" style="padding:12px 14px;margin-top:12px"><summary style="cursor:pointer;font-weight:700">تعديل الهدف</summary><form class="form" id="fGe" style="margin-top:10px"><label>الاسم</label><input id="geName" value="${esc(g.name)}"><label style="margin-top:8px">محتاج كام</label><input id="geT" type="text" inputmode="decimal" value="${g.target}"><div class="g2" style="margin-top:8px"><div><label>بدأت من</label><input id="geS" type="date" value="${g.from||''}"></div><div><label>لحد إمتى</label><input id="geD" type="date" value="${g.by||''}"></div></div><div class="g2" style="margin-top:8px"><div><label>يوم التذكير في الشهر</label><input id="geDay" type="text" inputmode="numeric" value="${gDay(g)}"></div><div><label>التذكير الشهري</label><select id="geRem"><option value="1" ${g.rem===0?'':'selected'}>شغّال</option><option value="0" ${g.rem===0?'selected':''}>مقفول</option></select></div></div><div class="btns"><button class="btn">حفظ التعديل</button></div></form></details>
   <div class="btns" style="margin-top:14px"><button class="btn ghost sm" data-act="goals">كل الأهداف</button><button class="btn danger sm" data-act="delG">مسح الهدف</button></div>`;
   $('fGm').onsubmit=e=>{e.preventDefault();const a=pn($('gmAmt').value);if(!(a>0))return toast('اكتب المبلغ صح');const out=getW(c,'dir')==='out';if(out&&a>v)return toast('الهدف فيه '+fmt(v)+' بس');const w=getW(c);lastW=w;
    if(out&&a>wres(w)+0.005)return toast('المحفوظ للهدف في '+wn(w)+' '+fmt(wres(w))+' بس');
@@ -1448,7 +1454,7 @@ function renderSheet(){
     GW.forEach(x=>S.mv.push({id:uid(),k:'gl',w:x.id,goal:g.id,amt:-gw(x.id),date:d,note:'اتصرفت في الشراء'}));
     P.parts.forEach(([w,a])=>S.exp.push({id:uid(),fid:'',amt:a,date:d,note:'اشتريت '+g.name,w,goal:g.id}));if(P.rem>0.004)S.exp.push({id:uid(),fid:'',amt:P.rem,date:d,note:'اشتريت '+g.name+' (الباقي)',w:P.x,goal:g.id});
     g.done=d;g.paid=P.p;save();render();renderSheet();toast('مبروك 🎉 اتسجّلت '+fmt(P.p),true)}}
-  $('fGe').onsubmit=e=>{e.preventDefault();const n=$('geName').value.trim(),t=pn($('geT').value);if(!n)return toast('اكتب اسم الهدف');if(!(t>0))return toast('اكتب المبلغ صح');const fr=$('geS').value||'',by=$('geD').value||'';if(fr&&by&&by<fr)return toast('النهاية لازم تبقى بعد البداية');snap();g.name=n;g.target=t;g.from=fr;g.by=by;save();renderSheet();toast('اتعدّل الهدف',true)};return}
+  $('fGe').onsubmit=e=>{e.preventDefault();const n=$('geName').value.trim(),t=pn($('geT').value);if(!n)return toast('اكتب اسم الهدف');if(!(t>0))return toast('اكتب المبلغ صح');const fr=$('geS').value||'',by=$('geD').value||'';if(fr&&by&&by<fr)return toast('النهاية لازم تبقى بعد البداية');const dy=Math.round(pn($('geDay').value));if(!(dy>=1&&dy<=28))return toast('يوم التذكير من ١ لـ ٢٨');snap();g.name=n;g.target=t;g.from=fr;g.by=by;g.day=dy;if($('geRem').value==='0')g.rem=0;else delete g.rem;save();renderSheet();toast('اتعدّل الهدف',true)};return}
  if(k==='search'){
   c.innerHTML=head('بحث')+`<div class="search">${ic('search')}<input id="gq" placeholder="اسم، ملاحظة، مبلغ…" autocomplete="off"></div><div class="box" id="gres"><div class="empty">اكتب أي حاجة تدوّر عليها.</div></div>`;
   const gq=$('gq');gq.focus();gq.oninput=()=>{const q=gq.value.trim();$('gres').innerHTML=q?searchHTML(q):'<div class="empty">اكتب أي حاجة تدوّر عليها.</div>'};return}
