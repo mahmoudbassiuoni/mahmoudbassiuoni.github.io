@@ -1,1 +1,1 @@
-{"versionCode": 108, "versionName": "3.29.0", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Clean vault menus, round header buttons, nicer delete/restore; messages pick the right icon; frozen videos handled (3.29.0) (#88)"}
+{"versionCode": 109, "versionName": "3.29.1", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Vertical strips use moments far apart; videos that stand still play without their unplayable sound (3.29.1) (#89)"}
