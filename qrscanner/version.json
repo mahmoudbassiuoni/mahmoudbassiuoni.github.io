@@ -1,1 +1,1 @@
-{"versionCode": 109, "versionName": "3.29.1", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Vertical strips use moments far apart; videos that stand still play without their unplayable sound (3.29.1) (#89)"}
+{"versionCode": 110, "versionName": "3.29.2", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Download button fixed on every video; 1080p downloads stay smooth; quality list never hangs (3.29.2) (#90)"}
