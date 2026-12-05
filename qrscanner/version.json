@@ -1,1 +1,1 @@
-{"versionCode": 103, "versionName": "3.27.0", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "New hidden files look (tiles in their real shape), progress sheet for adding / restoring with each file's %, new player menu, smoother seeking (3.27.0) (#83)"}
+{"versionCode": 104, "versionName": "3.27.1", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Smooth vault scrolling, lighter player, faster add/restore, styled messages, no Add button over the keyboard (3.27.1) (#84)"}
