@@ -1,1 +1,1 @@
-{"versionCode": 84, "versionName": "3.18.2", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Bottom sheets run behind the navigation bar in one colour (3.18.2) (#64)"}
+{"versionCode": 85, "versionName": "3.18.3", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Video picture only (no page shots), middle frame; retry refused (403) downloads; storage checks and leftover cleanup (3.18.3) (#65)"}
