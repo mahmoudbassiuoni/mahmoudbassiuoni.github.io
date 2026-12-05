@@ -28,8 +28,8 @@ android {
         applicationId 'com.mahmoud.daftari'
         minSdk 24
         targetSdk 36
-        versionCode 56
-        versionName '2.3.23'
+        versionCode 57
+        versionName '2.3.24'
         resValue 'string', 'upd_json', 'https://mahmoudbassiuoni.github.io/version.json'
     }
 
