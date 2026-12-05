@@ -289,7 +289,7 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
 .ux-w>.ux-native{position:absolute;inset:0;opacity:0;pointer-events:none;width:100%}
 .ux-face{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font-size:16px;transition:border-color .15s,box-shadow .15s;user-select:none}
 .ux-face .ux-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}.ux-face i{font-style:normal;color:var(--mute)}
-.ux-face .ux-ic{width:20px;height:20px;flex:none;color:var(--plus)}.ux-sel .ux-ic{color:var(--mute);transition:transform .2s}
+.ux-face .ux-ic{width:20px;height:20px;flex:none;color:var(--plus)}.ux-dt{display:flex;flex-direction:column;white-space:normal;overflow:visible;line-height:1.2}.ux-dt b{font-size:15.5px;font-weight:700}.ux-dt small{font-size:12px;color:var(--mute);margin-top:2px}.ux-sel .ux-ic{color:var(--mute);transition:transform .2s}
 .ux-w.ux-open .ux-face,input.ux-open{border-color:var(--plus);box-shadow:0 0 0 3px color-mix(in srgb,var(--plus) 18%,transparent)}.ux-w.ux-open .ux-sel .ux-ic,.ux-sel.ux-open .ux-ic{transform:rotate(180deg)}
 .ux-pop{position:fixed;z-index:1000;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.08);overflow:auto;overscroll-behavior:contain;animation:uxIn .16s ease-out;padding:6px}
 @keyframes uxIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -355,7 +355,7 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='٥ ديسمبر - ٦';
+const VER='٥ ديسمبر - ٧';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -1402,19 +1402,23 @@ function renderSheet(){
   c.innerHTML=head('أهداف التحويش')+`<div class="box bars">${S.goals.length?S.goals.slice().sort((a,b)=>!!a.done-!!b.done).map(g=>{const v=g.done?g.target:gsaved(g.id),pc=Math.min(100,g.target?v/g.target*100:0);return `<div class="br" data-open="g:${g.id}" style="cursor:pointer;${g.done?'opacity:.6':''}"><div class="t"><span>${g.done?'✅ ':''}${esc(g.name)}</span><b>${g.done?'اتشترت بـ '+fmt(g.paid||0):fmt(v)+' / '+fmt(g.target)}</b></div><div class="track"><i style="width:${pc}%;background:var(--gold)"></i></div></div>`}).join(''):'<div class="empty">حط هدف زي «موبايل جديد» أو «عربية» وابدأ حوّش له.</div>'}</div>
   <form class="form" id="fGl" style="margin-top:14px"><b>هدف جديد</b><div style="height:8px"></div>
    <label>الهدف</label><input id="glName" placeholder="مثلاً: موبايل جديد، فرح، عمرة">
-   <div class="g2" style="margin-top:8px"><div><label>محتاج كام</label><input id="glT" type="text" inputmode="decimal"></div><div><label>لحد إمتى (اختياري)</label><input id="glD" type="date"></div></div>
+   <label style="margin-top:8px">محتاج كام</label><input id="glT" type="text" inputmode="decimal">
+   <div class="g2" style="margin-top:8px"><div><label>هبدأ من</label><input id="glS" type="date" value="${today()}"></div><div><label>لحد إمتى (اختياري)</label><input id="glD" type="date"></div></div>
    <div class="btns"><button class="btn">${ic('target')}إضافة الهدف</button></div></form>`;
-  $('fGl').onsubmit=e=>{e.preventDefault();const name=$('glName').value.trim(),t=pn($('glT').value);if(!name)return toast('اكتب اسم الهدف');if(!(t>0))return toast('اكتب المبلغ صح');const g={id:uid(),name,target:t,by:$('glD').value||''};S.goals.push(g);save();show({kind:'g',id:g.id})};return}
+  $('fGl').onsubmit=e=>{e.preventDefault();const name=$('glName').value.trim(),t=pn($('glT').value);if(!name)return toast('اكتب اسم الهدف');if(!(t>0))return toast('اكتب المبلغ صح');const g={id:uid(),name,target:t,from:$('glS').value||today(),by:$('glD').value||''};if(g.by&&g.by<g.from)return toast('النهاية لازم تبقى بعد البداية');S.goals.push(g);save();show({kind:'g',id:g.id})};return}
  if(k==='g'){
   const g=S.goals.find(x=>x.id===open.id);if(!g){show({kind:'goals'});return}
   const v=gsaved(g.id),pc=Math.min(100,v/g.target*100),left=g.target-v;let per='';
-  if(g.by&&left>0){const ms=Math.max(1,(new Date(g.by)-new Date())/(30.4*864e5));per=`محتاج تحوّش ${fmt(left/ms)} في الشهر عشان توصل ${dstr(g.by)}`}
+  const late=g.by&&left>0&&g.by<today();
+  if(g.by&&left>0&&!late){const st=g.from&&g.from>today()?g.from:today(),ms=Math.max(1,(new Date(g.by)-new Date(st))/(30.4*864e5));per=`${g.from&&g.from>today()?'هتبدأ '+dstr(g.from)+' · ':''}محتاج تحوّش ${fmt(left/ms)} في الشهر عشان توصل ${dstr(g.by)}`}
   const hist=S.mv.filter(m=>m.k==='gl'&&m.goal===g.id).sort((a,b)=>b.date.localeCompare(a.date));
   const gw=w=>Math.round(S.mv.filter(m=>m.k==='gl'&&m.goal===g.id&&m.w===w).reduce((a,m)=>a+m.amt,0)*100)/100,GW=S.wallets.filter(w=>gw(w.id)>0.005).sort((a,b)=>gw(b.id)-gw(a.id));
   if(g.done){const ex=S.exp.find(e=>e.goal===g.id);c.innerHTML=head(ic('target')+' '+esc(g.name))+`<div class="pbal" style="background:#1f7a4d"><small>اتشترت ✅</small><div class="big">${fmt(g.paid||0)}</div><small>${dstr(g.done)}${ex?' · من '+esc(wn(ex.w)):''} · الهدف كان ${fmt(g.target)}</small></div>
    <p class="muted" style="margin:0 0 10px">الفلوس اتخصمت من المحفظة واتسجّلت مصروف، والهدف اتقفل.</p>
    <div class="btns"><button class="btn ghost sm" data-act="goals">كل الأهداف</button><button class="btn ghost sm" data-act="gReopen">رجّع الهدف مفتوح</button><button class="btn danger sm" data-act="delG">مسح الهدف</button></div>`;return}
   c.innerHTML=head(ic('target')+' '+esc(g.name))+`<div class="pbal" style="background:#8a6a12"><small>حوّشت</small><div class="big">${fmt(v)}</div><small>من ${fmt(g.target)} · ${Math.round(pc).toLocaleString('ar-EG')}٪${left<=0?' · وصلت للهدف 🎉':''}</small><div class="track" style="margin-top:8px;background:rgb(255 255 255/.25)"><i style="width:${pc}%;background:#fff"></i></div></div>
+  ${g.from||g.by?`<p class="muted" style="margin:0 0 6px;font-size:13px">${g.from?'من '+dstr(g.from):''}${g.from&&g.by?' ← ':''}${g.by?'لحد '+dstr(g.by):''}</p>`:''}
+  ${late?`<div class="box" style="padding:12px 14px;margin-bottom:10px;border:2px solid var(--minus)"><b>⏰ الميعاد عدّى ولسه فاضل ${fmt(left)}</b><p class="muted" style="font-size:12.5px;margin:4px 0 8px">مدّ الميعاد عشان تكمّل تحويش:</p><div class="btns" style="flex-wrap:wrap">${[[1,'شهر'],[3,'٣ شهور'],[6,'٦ شهور']].map(([n,l])=>`<button class="btn sm" data-act="gExt" data-n="${n}">+ ${l}</button>`).join('')}</div></div>`:''}
   ${per?`<p class="muted" style="margin:0 0 10px">${per}</p>`:''}
   <form class="form" id="fGm"><div class="wsel" data-wsel="dir"><button type="button" data-w="in" class="on">حوّش للهدف</button><button type="button" data-w="out">رجّعها للمتاح</button></div>
    <p class="muted" style="font-size:12.5px;margin:6px 0 0">الفلوس مش بتتخصم من المحفظة، بتفضل فيها بس بتتحجز للهدف عشان متقربلهاش.</p>
@@ -1425,7 +1429,7 @@ function renderSheet(){
   ${v>0?`<form class="form" id="fGb" style="margin-top:12px;border:2px solid var(--gold)"><b>🎉 اشتريت الحاجة؟</b><p class="muted" style="font-size:12.5px;margin:4px 0 8px">اكتب السعر اللي دفعته فعلاً (ممكن يكون أكتر أو أقل من اللي حوّشته). الفلوس هتتخصم من المحفظة والهدف هيتقفل.</p>
    <div class="g2"><div><label>دفعت كام</label><input id="gbAmt" type="text" inputmode="decimal" value="${Math.round(v*100)/100}"></div><div><label>التاريخ</label><input id="gbD" type="date" value="${today()}" max="${today()}"></div></div>
    <label style="margin-top:8px">دفعت من</label>${wsel(GW[0]?GW[0].id:lastW,false,'gb')}<div class="btns"><button class="btn">اشتريتها، اقفل الهدف</button></div></form>`:''}
-  <details class="box" style="padding:12px 14px;margin-top:12px"><summary style="cursor:pointer;font-weight:700">تعديل الهدف</summary><form class="form" id="fGe" style="margin-top:10px"><label>الاسم</label><input id="geName" value="${esc(g.name)}"><div class="g2" style="margin-top:8px"><div><label>محتاج كام</label><input id="geT" type="text" inputmode="decimal" value="${g.target}"></div><div><label>لحد إمتى</label><input id="geD" type="date" value="${g.by||''}"></div></div><div class="btns"><button class="btn">حفظ التعديل</button></div></form></details>
+  <details class="box" style="padding:12px 14px;margin-top:12px"><summary style="cursor:pointer;font-weight:700">تعديل الهدف</summary><form class="form" id="fGe" style="margin-top:10px"><label>الاسم</label><input id="geName" value="${esc(g.name)}"><label style="margin-top:8px">محتاج كام</label><input id="geT" type="text" inputmode="decimal" value="${g.target}"><div class="g2" style="margin-top:8px"><div><label>بدأت من</label><input id="geS" type="date" value="${g.from||''}"></div><div><label>لحد إمتى</label><input id="geD" type="date" value="${g.by||''}"></div></div><div class="btns"><button class="btn">حفظ التعديل</button></div></form></details>
   <div class="btns" style="margin-top:14px"><button class="btn ghost sm" data-act="goals">كل الأهداف</button><button class="btn danger sm" data-act="delG">مسح الهدف</button></div>`;
   $('fGm').onsubmit=e=>{e.preventDefault();const a=pn($('gmAmt').value);if(!(a>0))return toast('اكتب المبلغ صح');const out=getW(c,'dir')==='out';if(out&&a>v)return toast('الهدف فيه '+fmt(v)+' بس');const w=getW(c);lastW=w;
    if(out&&a>wres(w)+0.005)return toast('المحفوظ للهدف في '+wn(w)+' '+fmt(wres(w))+' بس');
@@ -1433,7 +1437,7 @@ function renderSheet(){
   if($('fGb'))$('fGb').onsubmit=e=>{e.preventDefault();const a=pn($('gbAmt').value);if(!(a>0))return toast('اكتب السعر صح');const w=getW(c,'gb'),d=$('gbD').value||today();snap();
    GW.forEach(x=>S.mv.push({id:uid(),k:'gl',w:x.id,goal:g.id,amt:-gw(x.id),date:d,note:'اتصرفت في الشراء'}));
    S.exp.push({id:uid(),fid:'',amt:a,date:d,note:'اشتريت '+g.name,w,goal:g.id});g.done=d;g.paid=a;save();render();renderSheet();toast('مبروك 🎉 اتسجّلت '+fmt(a)+' من '+wn(w),true)};
-  $('fGe').onsubmit=e=>{e.preventDefault();const n=$('geName').value.trim(),t=pn($('geT').value);if(!n)return toast('اكتب اسم الهدف');if(!(t>0))return toast('اكتب المبلغ صح');snap();g.name=n;g.target=t;g.by=$('geD').value||'';save();renderSheet();toast('اتعدّل الهدف',true)};return}
+  $('fGe').onsubmit=e=>{e.preventDefault();const n=$('geName').value.trim(),t=pn($('geT').value);if(!n)return toast('اكتب اسم الهدف');if(!(t>0))return toast('اكتب المبلغ صح');const fr=$('geS').value||'',by=$('geD').value||'';if(fr&&by&&by<fr)return toast('النهاية لازم تبقى بعد البداية');snap();g.name=n;g.target=t;g.from=fr;g.by=by;save();renderSheet();toast('اتعدّل الهدف',true)};return}
  if(k==='search'){
   c.innerHTML=head('بحث')+`<div class="search">${ic('search')}<input id="gq" placeholder="اسم، ملاحظة، مبلغ…" autocomplete="off"></div><div class="box" id="gres"><div class="empty">اكتب أي حاجة تدوّر عليها.</div></div>`;
   const gq=$('gq');gq.focus();gq.oninput=()=>{const q=gq.value.trim();$('gres').innerHTML=q?searchHTML(q):'<div class="empty">اكتب أي حاجة تدوّر عليها.</div>'};return}
@@ -1901,6 +1905,7 @@ document.addEventListener('click',async e=>{
  if(a==='oweCal')return show({kind:'calList'});
  if(a==='csv')return show({kind:'export'});
  if(a==='shareB')return shareBackup();
+ if(a==='gExt'){const g=S.goals.find(x=>x.id===open.id);if(!g)return;const d=new Date((g.by&&g.by>today()?g.by:today())+'T12:00');d.setMonth(d.getMonth()+(+e.target.dataset.n));snap();g.by=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');save();renderSheet();return toast('الميعاد بقى '+dstr(g.by),true)}
  if(a==='gReopen'){const g=S.goals.find(x=>x.id===open.id);if(!g)return;snap();S.exp=S.exp.filter(e=>e.goal!==g.id);S.mv=S.mv.filter(m=>!(m.k==='gl'&&m.goal===g.id&&m.note==='اتصرفت في الشراء'));delete g.done;delete g.paid;save();render();renderSheet();return toast('الهدف رجع مفتوح، والفلوس رجعت متحوشة',true)}
  if(a==='delG'){const id=open.id;snap();S.mv=S.mv.filter(m=>!(m.k==='gl'&&m.goal===id));S.goals=S.goals.filter(g=>g.id!==id);save();show({kind:'goals'});return toast('اتمسح الهدف، وفلوسه المحجوزة رجعت متاحة للصرف',true)}
  if(a==='edDel'){const L=open.t==='e'?'exp':open.t==='m'?'mv':'tx';snap();S[L]=S[L].filter(x=>x.id!==open.id);S.exp=S.exp.filter(x=>x.of!==open.id);save();goBack();return toast('اتمسح',true)}
@@ -2284,7 +2289,7 @@ const MN=['يناير','فبراير','مارس','أبريل','مايو','يون
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
 function dateInit(el){el.type='text';el.readOnly=true;el.inputMode='none';el.classList.add('ux-native');const face=wrap(el,'ux-date');
- const upd=()=>{const d=pd(IN.get.call(el)),td=iso(new Date()),y=iso(new Date(Date.now()-864e5));face.innerHTML=CAL+'<span class="ux-t">'+(d?((IN.get.call(el)===td?'النهارده، ':IN.get.call(el)===y?'امبارح، ':WDL[d.getDay()]+' ')+AR(d.getDate())+' '+MN[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+AR(d.getFullYear()):'')):'<i>'+(el.placeholder||'اختار اليوم')+'</i>')+'</span>'};
+ const upd=()=>{const d=pd(IN.get.call(el)),td=iso(new Date()),y=iso(new Date(Date.now()-864e5));face.innerHTML=CAL+(d?'<span class="ux-t ux-dt"><b>'+AR(d.getDate())+' '+MN[d.getMonth()]+'</b><small>'+(IN.get.call(el)===td?'النهارده':IN.get.call(el)===y?'امبارح':WDL[d.getDay()])+(d.getFullYear()!==new Date().getFullYear()?' · '+AR(d.getFullYear()):'')+'</small></span>':'<span class="ux-t"><i>'+(el.placeholder||'اختار اليوم')+'</i></span>')};
  hook(el,IN,upd);el.addEventListener('change',upd);upd();
  const go=e=>{e&&e.preventDefault();if(anchor===el.parentNode)return close();let cur=pd(IN.get.call(el))||new Date(),vm=new Date(cur.getFullYear(),cur.getMonth(),1);const mn=pd(el.min),mx=pd(el.max);
   const draw=()=>{const first=(vm.getDay()+1)%7,days=new Date(vm.getFullYear(),vm.getMonth()+1,0).getDate(),sel=IN.get.call(el),td=iso(new Date());let cells='';
