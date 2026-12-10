@@ -9,6 +9,17 @@
     function rasdOk() { return rasdVerified() && exists(/databases/$(database)/documents/rasd_users/$(rasdMe())); }
     function rasdViewer() { return rasdVerified() && exists(/databases/$(database)/documents/rasd_viewers/$(rasdMe())); }
     function rasdCols() { return ['CW1', 'HW1', 'CW2', 'HW2', 'CW3', 'HW3', 'CW4', 'HW4', 'CW5', 'HW5', 'CW6', 'HW6', 'CW7', 'HW7', 'CW8', 'HW8', 'CW9', 'HW9', 'CW10', 'HW10', 'CW11', 'HW11', 'CW12', 'HW12', 'CW13', 'HW13', 'CW14', 'HW14', 'CW15', 'HW15', 'CW16', 'HW16', 'CW17', 'HW17', 'CW18', 'HW18', 'CW19', 'HW19', 'CW20', 'HW20', 'CW21', 'HW21', 'CW22', 'HW22', 'CW23', 'HW23', 'CW24', 'HW24', 'CW25', 'HW25', 'CW26', 'HW26', 'CW27', 'HW27', 'CW28', 'HW28', 'CW29', 'HW29', 'CW30', 'HW30', 'CW31', 'HW31', 'CW32', 'HW32', 'CW33', 'HW33', 'CW34', 'HW34', 'CW35', 'HW35', 'CW36', 'HW36', 'CW37', 'HW37', 'CW38', 'HW38', 'CW39', 'HW39', 'CW40', 'HW40']; }
+    // categories: only allowed users with a category open to them (or listing them) can read it; the admin alone writes
+    function rasdAllowed() { return rasdOk() || rasdViewer(); }
+    function rasdCatOk(cid) {
+      return rasdOwner() || (rasdAllowed() && (get(/databases/$(database)/documents/rasd_cats/$(cid)).data.open == true
+        || rasdMe() in get(/databases/$(database)/documents/rasd_cats/$(cid)).data.people));
+    }
+    // a sheet without a category is open to every allowed user; a sheet in a category needs that category
+    function rasdSheetOk(sid) {
+      return rasdOwner() || (rasdAllowed() && (!('catId' in get(/databases/$(database)/documents/rasd_sheets/$(sid)).data)
+        || rasdCatOk(get(/databases/$(database)/documents/rasd_sheets/$(sid)).data.catId)));
+    }
     // one shared-sheet cell: the column must be a real CW/HW column, the value a number, the writer yourself
     function rasdCell(d) {
       return d.lk is string && d.lk in rasdCols() && d.v[d.lk] is map
@@ -63,20 +74,31 @@
       allow update: if (rasdOwner() || rasdOk() || rasdViewer()) && rasdMe() == email
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['e', 'ta', 'last', 'off', 'ver', 'lastOpen', 'dev']);
     }
+    // the category list: the admin writes it; allowed users read the categories open to them or listing them
+    match /rasd_cats/{cid} {
+      allow read: if rasdOwner() || (rasdAllowed() && (resource.data.open == true || rasdMe() in resource.data.people));
+      allow create, update: if rasdOwner() && request.resource.data.keys().hasOnly(['name', 'uni', 'st', 'open', 'people', 'at', 'by'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.uni in ['KNU', 'KFS'] && request.resource.data.st in ['emp', 'late', 'nr']
+        && request.resource.data.open is bool && request.resource.data.people is list;
+      allow delete: if rasdOwner();
+    }
     match /rasd_sheets/{sid} {
-      allow read: if rasdOwner() || rasdOk() || rasdViewer();
+      // the list stays open to allowed users (names only, a known gap); a sheet itself needs its category
+      allow list: if rasdOwner() || rasdAllowed();
+      allow get: if rasdSheetOk(sid);
       allow write: if rasdOwner();
       match /rows/{rid} {
-        allow read: if rasdOwner() || rasdOk() || rasdViewer();
+        allow read: if rasdSheetOk(sid);
         // nm = the name of the code (from an uploaded sheet): a short text, set once, never changed by a TA
-        allow create: if rasdOwner() || (rasdOk() && rasdCell(request.resource.data)
+        allow create: if rasdOwner() || (rasdOk() && rasdSheetOk(sid) && rasdCell(request.resource.data)
           && request.resource.data.c is string && request.resource.data.c.size() <= 300
           && request.resource.data.keys().hasOnly(['c', 'v', 'lk', 'nm'])
           && (!('nm' in request.resource.data) || (request.resource.data.nm is string && request.resource.data.nm.size() <= 200))
           && request.resource.data.v.keys().hasOnly([request.resource.data.lk]));
         // a TA can add one cell, change or remove only their own cell, and delete a row only when it holds just their own cell
-        allow update: if rasdOwner() || (rasdOk() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v', 'lk', 'nm']) && (!('nm' in request.resource.data) || (request.resource.data.nm is string && request.resource.data.nm.size() <= 200)) && (!('nm' in resource.data) || request.resource.data.nm == resource.data.nm) && ((rasdCell(request.resource.data) && request.resource.data.v.diff(resource.data.v).addedKeys().hasOnly([request.resource.data.lk]) && request.resource.data.v.diff(resource.data.v).addedKeys().size() == 1 && request.resource.data.v.diff(resource.data.v).changedKeys().size() == 0 && request.resource.data.v.diff(resource.data.v).removedKeys().size() == 0) || (rasdCell(request.resource.data) && request.resource.data.lk == resource.data.lk && resource.data.v.get(resource.data.lk, {'by': ''}).by == rasdMe() && request.resource.data.v.diff(resource.data.v).affectedKeys().hasOnly([request.resource.data.lk]) && request.resource.data.v.diff(resource.data.v).removedKeys().size() == 0) || (request.resource.data.lk in rasdCols() && !(request.resource.data.lk in request.resource.data.v) && resource.data.v.get(request.resource.data.lk, {'by': ''}).by == rasdMe() && request.resource.data.v.diff(resource.data.v).affectedKeys().hasOnly([request.resource.data.lk]) && request.resource.data.v.diff(resource.data.v).removedKeys().size() == 1)));
-        allow delete: if rasdOwner() || (rasdOk() && resource.data.v.size() == 1 && resource.data.v.values()[0].by == rasdMe());
+        allow update: if rasdOwner() || (rasdOk() && rasdSheetOk(sid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v', 'lk', 'nm']) && (!('nm' in request.resource.data) || (request.resource.data.nm is string && request.resource.data.nm.size() <= 200)) && (!('nm' in resource.data) || request.resource.data.nm == resource.data.nm) && ((rasdCell(request.resource.data) && request.resource.data.v.diff(resource.data.v).addedKeys().hasOnly([request.resource.data.lk]) && request.resource.data.v.diff(resource.data.v).addedKeys().size() == 1 && request.resource.data.v.diff(resource.data.v).changedKeys().size() == 0 && request.resource.data.v.diff(resource.data.v).removedKeys().size() == 0) || (rasdCell(request.resource.data) && request.resource.data.lk == resource.data.lk && resource.data.v.get(resource.data.lk, {'by': ''}).by == rasdMe() && request.resource.data.v.diff(resource.data.v).affectedKeys().hasOnly([request.resource.data.lk]) && request.resource.data.v.diff(resource.data.v).removedKeys().size() == 0) || (request.resource.data.lk in rasdCols() && !(request.resource.data.lk in request.resource.data.v) && resource.data.v.get(request.resource.data.lk, {'by': ''}).by == rasdMe() && request.resource.data.v.diff(resource.data.v).affectedKeys().hasOnly([request.resource.data.lk]) && request.resource.data.v.diff(resource.data.v).removedKeys().size() == 1)));
+        allow delete: if rasdOwner() || (rasdOk() && rasdSheetOk(sid) && resource.data.v.size() == 1 && resource.data.v.values()[0].by == rasdMe());
       }
     }
     match /rasd_cfg/{doc} {
