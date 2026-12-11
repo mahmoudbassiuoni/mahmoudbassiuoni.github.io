@@ -1,1 +1,1 @@
-{"versionCode": 130, "versionName": "3.36.4", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Bottom download button only for a page with one big video; lists recognised without hints; the tapped video's qualities aren't hidden by another video (3.36.4) (#110)"}
+{"versionCode": 131, "versionName": "3.36.5", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Quality list always shows the quality on screen; qualities from the video's own site kept when they can't be checked (3.36.5) (#111)"}
