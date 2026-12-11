@@ -1,1 +1,1 @@
-{"versionCode": 120, "versionName": "3.35.0", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Phone's video engine inside the same player; fixed download button at the bottom; live only for live videos (3.35.0) (#100)"}
+{"versionCode": 121, "versionName": "3.35.1", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Live recording never gives up; live pages offer only live qualities; 403 fixes; broken files not saved; lighter browser (3.35.1) (#101)"}
