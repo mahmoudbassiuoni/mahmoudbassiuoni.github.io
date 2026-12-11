@@ -1,1 +1,1 @@
-{"versionCode": 125, "versionName": "3.35.5", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Live recording works with playlists that don't number their pieces; fixed videos go back to the app's engine with sound (3.35.5) (#105)"}
+{"versionCode": 126, "versionName": "3.36.0", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "403 regression fixed; download buttons on every video of a list; FFmpeg sound decoders (3.36.0) (#106)"}
