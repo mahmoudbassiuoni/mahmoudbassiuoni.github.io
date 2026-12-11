@@ -1,1 +1,1 @@
-{"versionCode": 126, "versionName": "3.36.0", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "403 regression fixed; download buttons on every video of a list; FFmpeg sound decoders (3.36.0) (#106)"}
+{"versionCode": 127, "versionName": "3.36.1", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Live recording uses what the page's own player gets when the site refuses the recorder (3.36.1) (#107)"}
