@@ -1,1 +1,1 @@
-{"versionCode": 124, "versionName": "3.35.4", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Live recording no longer stuck on 'waiting': starts where the player is, skips a missing piece, keeps going with the screen off (3.35.4) (#104)"}
+{"versionCode": 125, "versionName": "3.35.5", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Live recording works with playlists that don't number their pieces; fixed videos go back to the app's engine with sound (3.35.5) (#105)"}
