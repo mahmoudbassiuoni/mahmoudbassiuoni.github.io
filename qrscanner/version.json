@@ -1,1 +1,1 @@
-{"versionCode": 135, "versionName": "3.38.0", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Sleeping tabs: only the 4 most recent tabs keep running, the rest sleep until opened (3.38.0) (#115)"}
+{"versionCode": 136, "versionName": "3.38.1", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "'Playing now' shows the real quality on screen, never a lower one (3.38.1) (#117)"}
