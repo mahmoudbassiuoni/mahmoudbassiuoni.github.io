@@ -1,1 +1,1 @@
-{"versionCode": 123, "versionName": "3.35.3", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Sound the phone can't decode is named; bottom button only for a single video; no ads in the download list (3.35.3) (#103)"}
+{"versionCode": 124, "versionName": "3.35.4", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Live recording no longer stuck on 'waiting': starts where the player is, skips a missing piece, keeps going with the screen off (3.35.4) (#104)"}
