@@ -187,6 +187,7 @@ transform:translate3d(40px,0,0);opacity:0;visibility:hidden;transition:transform
 .note.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes pop{from{opacity:0;transform:translateY(60px) scale(.3) rotate(10deg)}to{opacity:1;transform:rotate(-2deg)}}
 #rn{margin:8px 0 0;color:#4a0c16aa;min-height:22px}
+.card .fit>.note:not(.pop){opacity:0!important;visibility:hidden}
 </style>
 <article class="card"><div class="in ar"><div class="fit">
   <p class="lab">كارت ٤</p>
@@ -293,7 +294,7 @@ transform:translate3d(40px,0,0);opacity:0;visibility:hidden;transition:transform
 .scr{position:relative;width:290px;height:320px;margin:10px auto 0;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff9ef,#f0dfc2);box-shadow:0 12px 26px #0002}
 .prize{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:16px;text-align:center}
 .prize img{width:130px;margin:0 auto;filter:drop-shadow(0 10px 14px #7e102244)}
-.prize p{margin:0;font:24px/1.5 "Aref Ruqaa",serif;color:var(--wine)}
+.prize p{margin:0;font:25px/1.5 "Aref Ruqaa",serif;color:var(--wine)}
 #sc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .8s}
 .lockc{position:absolute;inset:0;display:none;place-content:center;gap:10px;background:#f4ece0f0;z-index:3;padding:20px;font:21px/1.5 "Aref Ruqaa",serif;color:var(--wine)}
 .scard.need .lockc{display:grid}
@@ -303,7 +304,7 @@ transform:translate3d(40px,0,0);opacity:0;visibility:hidden;transition:transform
   <h3>هدية الاعتذار 🎁</h3>
   <span class="tip lt" id="sctip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1.5m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>اخربشي بصباعك على الدهبي</span>
   <div class="scr">
-    <div class="prize"><img src="img/e/gift-heart.webp" alt=""><p>الموبايل اللي نفسك فيه<br>جاي في السكة 📱</p></div>
+    <div class="prize"><img src="img/e/gift-heart.webp" alt=""><p>وهجيبلك موبايل جديد 📱♥</p></div>
     <canvas id="sc" aria-label="اخربشي هنا"></canvas>
     <div class="lockc">لازم تسامحيني الأول 😄<br><button class="tip" data-to="5">ارجعي لكارت الاعتذار</button></div>
   </div>
@@ -490,15 +491,21 @@ $('#yes').addEventListener('click',forgive);
 
 /* scratch */
 const sc=$('#sc'),cx=sc.getContext('2d');let ready=false,done=false,drawing=false;
-function paint(){sc.width=580;sc.height=640;
-  const g=cx.createLinearGradient(0,0,sc.width,sc.height);g.addColorStop(0,'#b88a3e');g.addColorStop(.35,'#f6e0a4');g.addColorStop(.6,'#c99d4d');g.addColorStop(1,'#f0d58f');
-  cx.fillStyle=g;cx.fillRect(0,0,sc.width,sc.height);
-  for(let i=0;i<1400;i++){cx.fillStyle='rgba(255,255,255,'+Math.random()*.25+')';cx.fillRect(Math.random()*580,Math.random()*640,2,2)}
-  cx.fillStyle='#6e4a14';cx.textAlign='center';cx.font='bold 62px "Aref Ruqaa",serif';cx.fillText('اخربشي هنا',290,320);cx.font='44px serif';cx.fillText('♥  ♥  ♥',290,400);ready=true}
-onShow[6]=()=>{if(!ready)paint()};
-function scratch(e){if(!drawing||done)return;const r=sc.getBoundingClientRect();cx.globalCompositeOperation='destination-out';cx.beginPath();cx.arc((e.clientX-r.left)/r.width*sc.width,(e.clientY-r.top)/r.height*sc.height,52,0,7);cx.fill()}
+function paint(){sc.width=580;sc.height=640;const W=580,H=640;cx.globalCompositeOperation='source-over';
+  const g=cx.createLinearGradient(0,0,W,H);[[0,'#a87a32'],[.22,'#f1d48f'],[.42,'#c4974a'],[.62,'#f6e2a8'],[.82,'#b98a3e'],[1,'#e9c983']].forEach(c=>g.addColorStop(...c));
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.lineWidth=1;for(let i=-H;i<W;i+=4){cx.strokeStyle=i%8?'rgba(255,255,255,.07)':'rgba(90,60,10,.06)';cx.beginPath();cx.moveTo(i,0);cx.lineTo(i+H,H);cx.stroke()}
+  cx.font='26px serif';cx.textAlign='center';cx.textBaseline='middle';
+  for(let y=30,row=0;y<H;y+=56,row++)for(let x=(row%2?58:30);x<W;x+=56){cx.fillStyle='rgba(120,80,20,.16)';cx.fillText('♥',x+1,y+1);cx.fillStyle='rgba(255,245,220,.22)';cx.fillText('♥',x,y)}
+  for(let i=0;i<900;i++){cx.fillStyle='rgba(255,255,240,'+Math.random()*.5+')';const r=Math.random()*1.6;cx.fillRect(Math.random()*W,Math.random()*H,r,r)}
+  cx.fillStyle='rgba(90,10,24,.92)';cx.beginPath();cx.roundRect(70,H/2-62,W-140,124,62);cx.fill();
+  cx.strokeStyle='rgba(241,212,143,.9)';cx.lineWidth=3;cx.beginPath();cx.roundRect(78,H/2-54,W-156,108,54);cx.stroke();
+  cx.fillStyle='#f6e2a8';cx.font='54px "Aref Ruqaa",serif';cx.fillText('اخربشي هنا ✨',W/2,H/2+2);
+  cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=2;cx.strokeRect(14,14,W-28,H-28);ready=true}
+onShow[6]=()=>{if(!ready){paint();document.fonts&&document.fonts.load('54px "Aref Ruqaa"').then(()=>{if(!done&&!touched)paint()})}};
+let touched=false;function scratch(e){if(!drawing||done)return;touched=true;const r=sc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*sc.width,y=(e.clientY-r.top)/r.height*sc.height;cx.globalCompositeOperation='destination-out';const gr=cx.createRadialGradient(x,y,0,x,y,56);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.7,'rgba(0,0,0,.9)');gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(x,y,56,0,7);cx.fill()}
 function check(){if(done)return;const d=cx.getImageData(0,0,sc.width,sc.height).data;let c=0;for(let i=3;i<d.length;i+=64)if(d[i]===0)c++;
-  if(c/(d.length/64)>.5){done=true;sc.style.opacity=0;heart(18,true);$('#sctip').textContent='مبروك عليكي مقدّمًا 🤍';setTimeout(()=>sc.remove(),900)}}
+  if(c/(d.length/64)>.42){done=true;sc.style.opacity=0;heart(18,true);$('#sctip').textContent='♥';setTimeout(()=>sc.remove(),900)}}
 sc.addEventListener('pointerdown',e=>{drawing=true;sc.setPointerCapture(e.pointerId);scratch(e)});
 sc.addEventListener('pointermove',scratch);
 sc.addEventListener('pointerup',()=>{drawing=false;check()});
