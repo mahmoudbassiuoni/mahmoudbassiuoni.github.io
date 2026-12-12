@@ -183,41 +183,59 @@ transform:translateY(78vh) scale(.18) rotateX(70deg);opacity:0;transition:transf
 
 <!-- 5 song -->
 <style>
-.deckv{position:relative;width:250px;height:250px;margin:6px auto 0}
-.vinyl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#0000 30%,#0006 31%,#0000 32%),repeating-radial-gradient(#141414 0 1.5px,#222 1.5px 3px);box-shadow:0 18px 30px #0006,0 0 0 4px #1a1a1a}
-.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff0,#ffffff30 8%,#fff0 18%,#fff0 50%,#ffffff22 58%,#fff0 68%)}
-.vinyl span{position:absolute;inset:29%;border-radius:50%;background:center 30%/cover;border:4px solid #b3122c;box-shadow:0 0 0 2px #d8b36a}
-.vinyl span::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#e9dccb}
-.arm{position:absolute;right:-14px;top:-10px;width:70px;height:170px;transform-origin:52px 18px;transform:rotate(-24deg);transition:transform .8s;z-index:2}
-.player.on .arm{transform:rotate(4deg)}
-.player.on .vinyl{animation:spin 3.4s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.player h4{margin:12px 0 0;font:700 25px/1.3 "Aref Ruqaa",serif;color:var(--wine)}
-.player .by{margin:0 0 8px;color:#8e1426aa;font:15px "Aref Ruqaa",serif}
-.bar{height:6px;background:#7e102222;border-radius:9px;cursor:pointer;position:relative;max-width:300px;margin:0 auto}
-.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#b3122c,var(--gold));border-radius:9px}
-.tm{display:flex;justify-content:space-between;font-size:14px;color:#8e1426aa;margin:3px auto 0;max-width:300px}
-.ctl{display:flex;justify-content:center;align-items:center;gap:22px;color:var(--wine)}
-.ctl button{width:44px;height:44px;font-size:21px}
-.ctl #play{width:62px;height:62px;border-radius:50%;background:linear-gradient(#9a1a2e,#6d0f1d);color:var(--cream);font-size:22px;box-shadow:0 8px 18px #7e102255,inset 0 1px 0 #fff4}
+.c-song{background:#1c0307;color:var(--cream);box-shadow:0 30px 60px #000b}
+.c-song::before{content:"";position:absolute;inset:0;background:url(img/cover-blur.jpg) center/cover;opacity:.9}
+.c-song::after{content:"";position:absolute;inset:0;background:linear-gradient(#2a050b30,#1c0307 78%)}
+.c-song .in{z-index:1}
+.np{display:flex;justify-content:space-between;align-items:center;font:13px system-ui;letter-spacing:.02em;color:#f6efe4b0;margin:0 4px 16px;direction:ltr}
+.np b{font:16px "Aref Ruqaa",serif;color:#f6efe4;letter-spacing:0}
+.np svg{width:20px;height:20px;opacity:.8}
+.art{width:268px;height:268px;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 24px 44px #000a,0 0 0 1px #ffffff1a;transform:scale(.9);transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.player.on .art{transform:scale(1)}
+.meta{display:flex;align-items:center;justify-content:space-between;margin:22px 6px 14px;direction:rtl;text-align:start}
+.meta h4{margin:0;font:700 24px/1.25 "Aref Ruqaa",serif;color:#fff}
+.meta p{margin:2px 0 0;font:16px "Aref Ruqaa",serif;color:#f6efe499}
+.like{width:44px;height:44px;display:grid;place-items:center;color:#f6efe4aa;flex:none}
+.like svg{width:26px;height:26px}
+.like.on{color:#ff4d6d}
+.like.on svg{animation:pp .4s}
+@keyframes pp{50%{transform:scale(1.35)}}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px;margin-inline-start:8px;vertical-align:middle;opacity:0;transition:opacity .4s}
+.eq i{width:3px;background:var(--gold);border-radius:2px;height:4px}
+.player.on .eq{opacity:1}
+.player.on .eq i{animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s!important}.eq i:nth-child(3){animation-delay:-.6s!important}.eq i:nth-child(4){animation-delay:-.15s!important}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+.bar{position:relative;height:22px;margin:0 6px;cursor:pointer;touch-action:none;direction:ltr}
+.bar::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:4px;background:#ffffff2e}
+.bar i{position:absolute;left:0;top:9px;height:4px;width:0;border-radius:4px;background:linear-gradient(90deg,#e9c983,#f6efe4)}
+.bar i::after{content:"";position:absolute;right:-7px;top:-5px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0007}
+.tm{display:flex;justify-content:space-between;font:12px system-ui;color:#f6efe499;margin:0 6px;direction:ltr;font-variant-numeric:tabular-nums}
+.ctl{display:flex;justify-content:center;align-items:center;gap:34px;margin-top:12px;direction:ltr}
+.ctl button{width:48px;height:48px;display:grid;place-items:center;color:#f6efe4}
+.ctl button svg{width:30px;height:30px}
+.ctl #play{width:72px;height:72px;border-radius:50%;background:#f6efe4;color:#5a0a18;box-shadow:0 12px 26px #0008}
+.ctl #play svg{width:32px;height:32px}
 .ctl #play.pulse{animation:pl 1.4s infinite}
-@keyframes pl{50%{box-shadow:0 0 0 14px #7e102222}}
-#ptip{margin-top:8px}
+@keyframes pl{50%{box-shadow:0 0 0 14px #f6efe422,0 12px 26px #0008}}
+#ptip{margin-top:16px;background:#ffffff14;border-color:#ffffff2a;color:#f6efe4cc;box-shadow:none}
 </style>
-<article class="card"><img class="deco" src="img/e/notes.webp" alt="" style="width:58px;left:14px;top:18px;transform:rotate(-10deg)"><div class="in"><div class="fit">
-  <p class="lab ar">كارت ٥ · أغنيتنا</p>
+<article class="card c-song"><div class="in"><div class="fit">
   <div class="player" id="player">
-    <div class="deckv">
-      <div class="vinyl"><span style="background-image:url(img/p2.jpg)"></span></div>
-      <svg class="arm" viewBox="0 0 70 170" aria-hidden="true"><defs><linearGradient id="ag" x1="0" x2="1"><stop offset="0" stop-color="#a8813a"/><stop offset=".5" stop-color="#f3da97"/><stop offset="1" stop-color="#a8813a"/></linearGradient></defs><circle cx="52" cy="18" r="14" fill="url(#ag)"/><circle cx="52" cy="18" r="5" fill="#5a3c10"/><path d="M50 22L44 120 28 150" stroke="url(#ag)" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="16" y="144" width="22" height="14" rx="3" fill="#2a2a2a" transform="rotate(-30 27 151)"/></svg>
-    </div>
-    <h4 class="ar">تلولت ولا عاش ولا كان</h4>
-    <p class="by ar">بتاعتنا إحنا ♥</p>
+    <div class="np"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg><b>أغنيتنا ♥</b><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+    <div class="art"><img src="img/cover.jpg" alt="صورتنا"></div>
+    <div class="meta"><div><h4>تلولت ولا عاش ولا كان<span class="eq"><i></i><i></i><i></i><i></i></span></h4><p>بتاعتنا إحنا</p></div>
+      <button class="like" id="like" aria-label="بحبها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C6.5 16.4 3 13.4 3 9.4 3 6.6 5.1 4.5 7.8 4.5c1.7 0 3.2.9 4.2 2.3 1-1.4 2.5-2.3 4.2-2.3 2.7 0 4.8 2.1 4.8 4.9 0 4-3.5 7-9 11.1z"/></svg></button></div>
     <div class="bar" id="bar" role="slider" aria-label="مكان الأغنية"><i id="fill"></i></div>
-    <div class="tm" dir="ltr"><span id="cur">0:00</span><span id="dur">3:00</span></div>
-    <div class="ctl" dir="ltr"><button id="back" aria-label="رجوع ١٠ ثواني">↺</button><button id="play" aria-label="تشغيل">▶</button><button id="fwd" aria-label="تقديم ١٠ ثواني">↻</button></div>
+    <div class="tm"><span id="cur">0:00</span><span id="dur">3:00</span></div>
+    <div class="ctl">
+      <button id="back" aria-label="رجوع ١٠ ثواني"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/><text x="12" y="15.2" text-anchor="middle" font-size="6.5" font-family="system-ui" font-weight="700" fill="currentColor" stroke="none">10</text></svg></button>
+      <button id="play" aria-label="تشغيل"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.3 0-1.7l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg></button>
+      <button id="fwd" aria-label="تقديم ١٠ ثواني"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"/><path d="M19.5 4.5V9H15"/><text x="12" y="15.2" text-anchor="middle" font-size="6.5" font-family="system-ui" font-weight="700" fill="currentColor" stroke="none">10</text></svg></button>
+    </div>
   </div>
-  <span class="tip lt" id="ptip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1.5m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>لو الأغنية مااشتغلتش دوسي ▶</span>
+  <span class="tip" id="ptip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1.5m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>لو الأغنية مااشتغلتش دوسي ▶</span>
   <audio id="au" src="song.mp3" preload="metadata"></audio>
 </div></div></article>
 
@@ -476,14 +494,17 @@ $('#jar').addEventListener('click',()=>{
 
 /* player */
 const play=$('#play'),pl=$('#player'),fill=$('#fill');
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.3 0-1.7l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.3" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.3" fill="currentColor"/></svg>';
+$('#like').addEventListener('click',e=>{e.currentTarget.classList.toggle('on');e.currentTarget.querySelector('path').setAttribute('fill',e.currentTarget.classList.contains('on')?'currentColor':'none');heart(6,true)});
 const fm=t=>isFinite(t)?Math.floor(t/60)+':'+p2(Math.floor(t%60)):'0:00';
-function sync(){const on=!au.paused;pl.classList.toggle('on',on);play.textContent=on?'❚❚':'▶';play.setAttribute('aria-label',on?'إيقاف':'تشغيل');if(on){play.classList.remove('pulse');$('#ptip').textContent='دي أغنيتنا ♥ كمّلي الكروت وهي شغالة'}}
+function sync(){const on=!au.paused;pl.classList.toggle('on',on);play.innerHTML=on?PAUSE:PLAY;play.setAttribute('aria-label',on?'إيقاف':'تشغيل');if(on){play.classList.remove('pulse');$('#ptip').textContent='دي أغنيتنا ♥ كمّلي الكروت وهي شغالة'}}
 function go(){au.play().then(sync).catch(()=>play.classList.add('pulse'))}
 play.addEventListener('click',()=>{au.paused?go():au.pause()});
 au.addEventListener('pause',sync);au.addEventListener('play',sync);
 au.addEventListener('loadedmetadata',()=>$('#dur').textContent=fm(au.duration));
 au.addEventListener('timeupdate',()=>{$('#cur').textContent=fm(au.currentTime);fill.style.width=(au.currentTime/au.duration*100||0)+'%'});
-$('#bar').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if(au.duration)au.currentTime=(e.clientX-r.left)/r.width*au.duration});
+{const bar=$('#bar');let drag=false;const seek=e=>{const r=bar.getBoundingClientRect();if(au.duration)au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration};
+bar.addEventListener('pointerdown',e=>{drag=true;bar.setPointerCapture(e.pointerId);seek(e)});bar.addEventListener('pointermove',e=>{if(drag)seek(e)});bar.addEventListener('pointerup',()=>drag=false)}
 $('#back').addEventListener('click',()=>au.currentTime=Math.max(0,au.currentTime-10));
 $('#fwd').addEventListener('click',()=>au.currentTime=Math.min(au.duration||0,au.currentTime+10));
 let auto=false;onShow[4]=()=>{if(!auto){auto=true;go()}};
