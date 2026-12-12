@@ -26,7 +26,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #hearts img{position:absolute;bottom:-60px;animation:rise linear forwards;will-change:transform}
 @keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
 #phone{position:fixed;inset:0;margin:auto;width:min(100vw,440px);height:100svh;overflow:hidden;transform:translateZ(0);background:radial-gradient(120% 75% at 50% 18%,#701426,var(--deep) 75%)}
-@media(min-width:500px){body{background:#14020600;background:radial-gradient(80% 80% at 50% 50%,#3a0812,#0f0104)}#phone{height:min(100svh - 32px,900px);border-radius:34px;box-shadow:0 0 0 8px #0c0c0e,0 0 0 9px #333,0 40px 90px #000c}}
+@media(min-width:500px) and (hover:hover) and (pointer:fine){body{background:#14020600;background:radial-gradient(80% 80% at 50% 50%,#3a0812,#0f0104)}#phone{height:min(100svh - 32px,900px);border-radius:34px;box-shadow:0 0 0 8px #0c0c0e,0 0 0 9px #333,0 40px 90px #000c}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -84,8 +84,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .intro[hidden]{display:none}
 </style>
 <div id="stage" hidden aria-label="صندوق الهدية" role="button">
-  <video id="vi" src="box-idle.mp4" poster="img/box-poster.jpg" muted playsinline loop preload="auto"></video>
-  <video id="vo" src="box-open.mp4" muted playsinline preload="auto"></video>
+  <video id="vi" src="box-idle-v4.mp4" poster="img/box-poster-v4.jpg" muted playsinline loop preload="auto"></video>
+  <video id="vo" src="box-open-v4.mp4" muted playsinline preload="auto"></video>
 </div>
 <div class="intro t" id="i1" hidden><h2>عندك هدية… افتحيها</h2></div>
 <div class="intro b" id="i2" hidden><span class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1.5m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>دوسي على الصندوق عشان يتفتح</span></div>
@@ -309,11 +309,16 @@ transform:translateY(78vh) scale(.18) rotateX(70deg);opacity:0;transition:transf
 </style>
 <nav id="nav" hidden>
   <button class="nb ghost" id="prev">→ اللي قبله</button>
-  <button class="slot" id="slot" aria-label="الكارت اللي بعده"><img id="boxImg" src="img/box-mini.png" alt=""><span id="pg" dir="ltr">1 / 8</span></button>
+  <button class="slot" id="slot" aria-label="الكارت اللي بعده"><img id="boxImg" src="img/box-mini-v4.png" alt=""><span id="pg" dir="ltr">1 / 8</span></button>
   <button class="nb" id="next">اللي بعده ←</button>
 </nav>
 
 </div>
+<script>
+{const ph=document.getElementById('phone');function mob(){const coarse=matchMedia('(pointer:coarse)').matches;
+ if(coarse&&innerWidth>520){const z=innerWidth/430;ph.style.width='430px';ph.style.height=(innerHeight/z)+'px';ph.style.zoom=z}else{ph.style.zoom='';ph.style.width='';ph.style.height=''}}
+ mob();addEventListener('resize',mob)}
+</script>
 <script type="module">
 let THREE,RoomEnvironment;
 async function load3D(){if(THREE)return;THREE=await import('./lib/three.module.min.js');({RoomEnvironment}=await import('./lib/RoomEnvironment.js'))}
