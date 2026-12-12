@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy 12/12</title>
+<meta name="claude:search" content="A password-locked interactive gift for the twelfth of December. After unlocking, the visitor opens a glossy 3D wine-red gift box with a gold bow and pulls out cards one by one: a love letter, a counter of days together, a polaroid photo stack, a 3D glass jar of reasons, a vinyl song player, a playful apology with a forgive button, a scratch card surprise and a final love note. Wine, cream paper and gold, like a digital gift box or scrapbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,400&family=Homemade+Apple&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<style>
+:root{color-scheme:dark;--deep:#22040a;--paper:#f4ece0;--ink:#3a0a12;--gold:#d8b36a;--cream:#f6efe4;--wine:#7e1022}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--deep);color:var(--cream);overflow:hidden}
+body{font:17px/1.6 "Cormorant Garamond",Georgia,serif;background:radial-gradient(120% 75% at 50% 18%,#701426,var(--deep) 75%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background:radial-gradient(circle,var(--gold) 1.2px,transparent 1.6px) 0 0/26px 26px}
+.ar{font-family:"Aref Ruqaa",serif;direction:rtl}
+.hand{font-family:"Homemade Apple",cursive}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.tip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 15px;border-radius:999px;background:#1a030890;border:1px solid #d8b36a77;color:#f3dfb4;font:400 17px/1.25 "Aref Ruqaa",serif;direction:rtl;box-shadow:0 6px 18px #0004}
+.tip.lt{background:#fffaf2;color:#5a0e1a;border-color:#8e142644;box-shadow:0 2px 8px #7e102214}
+.tip svg{width:21px;height:21px;flex:none;animation:tapf 1.4s ease-in-out infinite}
+@keyframes tapf{0%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}55%{transform:translateY(1px) scale(.92)}}
+#hearts{position:fixed;inset:0;pointer-events:none;z-index:35;overflow:hidden}
+#hearts img{position:absolute;bottom:-60px;animation:rise linear forwards;will-change:transform}
+@keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="hearts"></div>
+
+<!-- LOCK -->
+<style>
+#lock{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;overflow:auto;transition:opacity .9s,visibility .9s}
+#lock.gone{opacity:0;visibility:hidden}
+.lk{width:min(380px,100%);text-align:center;padding:22px 20px 16px;border:1px solid #d8b36a55;outline:1px solid #d8b36a33;outline-offset:6px;border-radius:22px;background:#2a050b99;box-shadow:0 30px 60px #0008}
+.lock-ic{width:34px;height:34px;color:var(--gold);margin:0 auto 4px;display:block}
+.lk h1{font-weight:300;font-size:42px;line-height:1.05;margin:0 0 2px}
+.lk h1 img{width:34px;vertical-align:-4px}
+.lk .for{font-size:27px;color:var(--gold);margin:0 0 16px}
+.peek{position:relative;width:min(230px,66%);margin:0 auto 20px;aspect-ratio:4/5;border-radius:16px;overflow:hidden;border:3px solid #f4ece0;box-shadow:0 18px 40px #0009;transform:rotate(-3deg)}
+.peek img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:blur(14px) saturate(1.2);transform:scale(1.15);transition:filter 1.2s,transform 1.2s}
+.peek div{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:linear-gradient(#2a050b33,#2a050bcc);transition:opacity .8s}
+.peek div img{width:46px;height:auto;margin:0 auto;filter:none;transform:none}
+.peek p{margin:0;font:17px/1.35 "Aref Ruqaa",serif;padding:0 14px}
+.peek.open>img{filter:none;transform:none}.peek.open div{opacity:0}
+#pw{width:100%;font:22px "Cormorant Garamond",serif;text-align:center;letter-spacing:.12em;padding:10px;border-radius:999px;border:1px solid #d8b36a88;background:#ffffff10;color:var(--cream)}
+#pw::placeholder{color:#f6efe477;letter-spacing:0;font:18px "Aref Ruqaa",serif}
+.go{margin-top:12px;min-height:48px;padding:10px 32px;border-radius:999px;background:linear-gradient(#ecd08d,#c3954a);color:var(--deep);font-size:19px;box-shadow:0 6px 16px #0006,inset 0 1px 0 #fff8}
+.hint{margin:12px 0 0;font-size:18px;color:#f6efe4aa}
+#err{min-height:24px;margin:4px 0 0;color:#ff9aa8;font-size:19px}
+.shake{animation:sh .45s}
+@keyframes sh{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+</style>
+<div id="lock">
+  <form class="lk" id="lf" autocomplete="off">
+    <svg class="lock-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.2c-.9-1-2.4-.2-1.8.9.4.7 1.8 1.8 1.8 1.8s1.4-1.1 1.8-1.8c.6-1.1-.9-1.9-1.8-.9z" fill="currentColor"/></svg>
+    <h1 dir="ltr">It's 12/12 <img src="img/e/heart.webp" alt=""></h1>
+    <p class="for ar">إلى نوري</p>
+    <div class="peek" id="peek"><img src="img/p9.jpg" alt="صورتنا"><div><img src="img/e/gift-heart.webp" alt=""><p>فيه حاجة مستنياكي… اكتبي الباسورد عشان تشوفيها</p></div></div>
+    <input id="pw" placeholder="اكتبي الباسورد هنا" dir="auto" aria-label="الباسورد">
+    <br><button class="go ar" type="submit">افتحي هديتك 🔓</button>
+    <p class="hint ar">تلميح: عيد الحب… وأول يوم عرفنا بعض 💌</p>
+    <p id="err" class="ar" aria-live="polite"></p>
+  </form>
+</div>
+
+<!-- 3D BOX STAGE -->
+<style>
+#stage{position:fixed;inset:0;z-index:8;transition:opacity .8s;cursor:pointer;background:#22040a}
+#stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#vo{opacity:0}
+#stage.go #vo{opacity:1}
+#stage.out{opacity:0;pointer-events:none}
+#stage[hidden]{display:none}
+.intro{position:fixed;left:0;right:0;text-align:center;z-index:9;pointer-events:none;transition:opacity .6s}
+.intro.t{top:10svh}.intro.b{bottom:12svh}
+.intro h2{font:400 33px/1.2 "Aref Ruqaa",serif;color:var(--gold);margin:0;text-shadow:0 4px 18px #0008}
+.intro[hidden]{display:none}
+</style>
+<div id="stage" hidden aria-label="صندوق الهدية" role="button">
+  <video id="vi" src="box-idle.mp4" poster="img/box-poster.jpg" muted playsinline loop preload="auto"></video>
+  <video id="vo" src="box-open.mp4" muted playsinline preload="auto"></video>
+</div>
+<div class="intro t" id="i1" hidden><h2>عندك هدية… افتحيها</h2></div>
+<div class="intro b" id="i2" hidden><span class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1.5m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>دوسي على الصندوق عشان يتفتح</span></div>
+
+<!-- DECK -->
+<style>
+#deck{position:fixed;left:0;right:0;top:12px;bottom:118px;z-index:6;perspective:1400px}
+#deck[hidden]{display:none}
+.card{position:absolute;inset:0;margin:0 auto;width:min(420px,calc(100% - 24px));background:var(--paper);color:var(--ink);border-radius:22px;
+box-shadow:inset 0 0 0 7px var(--paper),inset 0 0 0 8px #c9a25a99,0 30px 60px #000b;
+background-image:radial-gradient(#0000000a 1px,transparent 1px);background-size:5px 5px;
+transform:translateY(78vh) scale(.18) rotateX(70deg);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s;overflow:hidden;transform-origin:50% 100%}
+.card.cur{transform:none;opacity:1;z-index:2}
+.card.past{transform:translateX(-70%) rotateY(-75deg) scale(.8);opacity:0;transform-origin:0 50%}
+.card .in{position:absolute;inset:0;padding:22px 20px;overflow:hidden}
+.fit{transform-origin:50% 0;text-align:center}
+.card h3{font:400 29px/1.25 "Aref Ruqaa",serif;color:var(--wine);margin:0 0 6px}
+.lab{font:15px "Aref Ruqaa",serif;color:#8e142699;margin:0 0 6px}
+.deco{position:absolute;pointer-events:none;filter:drop-shadow(0 6px 8px #0003);z-index:1}
+</style>
+<main id="deck" hidden>
+
+<!-- 1 letter -->
+<style>
+.wax{display:block;width:72px;margin:0 auto 4px;color:var(--wine);filter:drop-shadow(0 3px 3px #0005)}
+.c-letter h2{font-weight:500;font-size:31px;letter-spacing:.06em;margin:0;text-decoration:underline 1px;text-underline-offset:6px}
+.c-letter .to{font-size:25px;margin:2px 0 8px;color:var(--wine)}
+#body{margin:0;font-size:18.5px;line-height:1.5}
+#body span{opacity:.1;transition:opacity .7s}
+#body span.v{opacity:1}
+.sig{margin:12px 0 0;font-size:18px;color:var(--wine)}
+</style>
+<article class="card c-letter"><img class="deco" src="img/e/rose.webp" alt="" style="width:64px;left:12px;bottom:14px;transform:rotate(-18deg)"><div class="in"><div class="fit">
+  <svg class="wax" viewBox="0 0 100 92" aria-hidden="true"><path fill="currentColor" d="M50 90C20 66 2 50 2 28 2 12 14 2 28 2c10 0 18 6 22 14 4-8 12-14 22-14 14 0 26 10 26 26 0 22-18 38-48 62z"/><path fill="#ffffff26" d="M50 72C30 56 18 46 18 31c0-9 6-15 13-15 8 0 13 6 19 15 6-9 11-15 19-15 7 0 13 6 13 15 0 15-12 25-32 41z"/></svg>
+  <h2 dir="ltr">HAPPY 12/12</h2>
+  <p class="to ar">نوري ♥</p>
+  <p id="body" dir="ltr"></p>
+  <p class="sig hand" dir="ltr">yours, always</p>
+</div></div></article>
+
+<!-- 2 counter -->
+<style>
+.days{font:500 86px/1 "Cormorant Garamond",serif;color:var(--wine);margin:10px 0 0}
+.days+p{margin:0 0 12px;font:22px "Aref Ruqaa",serif}
+.hms{display:flex;justify-content:center;gap:10px;direction:ltr}
+.hms div{background:linear-gradient(#9a1a2e,#6d0f1d);color:var(--cream);border-radius:14px;padding:8px 0 4px;width:78px;box-shadow:0 8px 16px #7e102233,inset 0 1px 0 #fff3}
+.hms b{display:block;font:500 32px/1 "Cormorant Garamond",serif}
+.hms small{font:14px "Aref Ruqaa",serif;color:#f0c9b0}
+.since{margin:14px 0 16px;font:18px/1.5 "Aref Ruqaa",serif}
+.film{margin:0 -20px;background:#151515;padding:13px 8px;background-image:radial-gradient(#eee 38%,transparent 42%),radial-gradient(#eee 38%,transparent 42%);background-size:18px 10px;background-position:0 2px,0 calc(100% - 2px);background-repeat:repeat-x;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.film img{width:100%;height:96px;object-fit:cover;border-radius:2px;display:block;transition:opacity .6s}
+</style>
+<article class="card"><img class="deco" src="img/e/sparkles.webp" alt="" style="width:54px;right:16px;top:16px"><div class="in ar"><div class="fit">
+  <p class="lab">كارت ٢</p>
+  <h3>من يوم <bdi>14</bdi> فبراير… وإحنا مع بعض</h3>
+  <p class="days" id="dd" dir="ltr">0</p><p>يوم</p>
+  <div class="hms"><div><b id="hh">00</b><small>ساعة</small></div><div><b id="mm">00</b><small>دقيقة</small></div><div><b id="ss">00</b><small>ثانية</small></div></div>
+  <p class="since">وكل ثانية فيهم كانت بتقولي إنك أحلى حاجة حصلتلي ♥</p>
+  <div class="film" id="film"></div>
+</div></div></article>
+
+<!-- 3 photos -->
+<style>
+.fav{font-size:29px;color:var(--wine);margin:0 0 4px;transform:rotate(-4deg)}
+.stack{position:relative;height:340px;display:block;width:100%;margin-top:12px}
+.pol{position:absolute;left:50%;top:0;width:250px;background:#fff;padding:10px 10px 42px;box-shadow:0 12px 26px #0003;transition:transform .55s cubic-bezier(.2,.8,.3,1),opacity .4s;translate:-50% 0}
+.pol img{width:100%;aspect-ratio:4/4.4;object-fit:cover;display:block}
+.pol b{position:absolute;bottom:9px;left:0;right:0;font-weight:400;font-size:16px;color:#4a0c16}
+.pol.fly{transform:translate(110%,-10%) rotate(28deg)!important;opacity:0}
+.count{margin:12px 0 0;color:#4a0c16aa}
+</style>
+<article class="card"><img class="deco" src="img/e/camera.webp" alt="" style="width:58px;right:14px;top:14px;transform:rotate(12deg)"><div class="in"><div class="fit">
+  <p class="lab ar">كارت ٣</p>
+  <h3 class="fav hand" dir="ltr">Favorite person</h3>
+  <span class="tip lt" id="stip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1.5m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>دوسي على الصورة عشان تشوفي اللي بعدها</span>
+  <button class="stack" id="stack" aria-label="الصورة اللي بعدها"></button>
+  <p class="count" id="count"></p>
+</div></div></article>
+
+<!-- 4 reasons -->
+<style>
+#jar{display:block;width:280px;height:300px;margin:0 auto;cursor:pointer;touch-action:manipulation}
+.note{min-height:96px;margin:4px auto 0;max-width:300px;background:#fffdf7;border-radius:6px;padding:14px 18px;box-shadow:0 10px 20px #0002;transform:rotate(-2deg);font:21px/1.5 "Aref Ruqaa",serif;color:#5a0e1a;display:grid;place-items:center;opacity:0;border-top:4px solid var(--wine)}
+.note.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes pop{from{opacity:0;transform:translateY(60px) scale(.3) rotate(10deg)}to{opacity:1;transform:rotate(-2deg)}}
+#rn{margin:8px 0 0;color:#4a0c16aa;min-height:22px}
+</style>
+<article class="card"><div class="in ar"><div class="fit">
+  <p class="lab">كارت ٤</p>
+  <h3>١٢ سبب بحبك عشانهم</h3>
+  <span class="tip lt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1.5m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>دوسي على البرطمان وطلّعي سبب</span>
+  <canvas id="jar" aria-label="برطمان الأسباب"></canvas>
+  <div class="note" id="note"></div>
+  <p id="rn"></p>
+</div></div></article>
+
+<!-- 5 song -->
+<style>
+.deckv{position:relative;width:250px;height:250px;margin:6px auto 0}
+.vinyl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#0000 30%,#0006 31%,#0000 32%),repeating-radial-gradient(#141414 0 1.5px,#222 1.5px 3px);box-shadow:0 18px 30px #0006,0 0 0 4px #1a1a1a}
+.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff0,#ffffff30 8%,#fff0 18%,#fff0 50%,#ffffff22 58%,#fff0 68%)}
+.vinyl span{position:absolute;inset:29%;border-radius:50%;background:center 30%/cover;border:4px solid #b3122c;box-shadow:0 0 0 2px #d8b36a}
+.vinyl span::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#e9dccb}
+.arm{position:absolute;right:-14px;top:-10px;width:70px;height:170px;transform-origin:52px 18px;transform:rotate(-24deg);transition:transform .8s;z-index:2}
+.player.on .arm{transform:rotate(4deg)}
+.player.on .vinyl{animation:spin 3.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.player h4{margin:12px 0 0;font:700 25px/1.3 "Aref Ruqaa",serif;color:var(--wine)}
+.player .by{margin:0 0 8px;color:#8e1426aa;font:15px "Aref Ruqaa",serif}
+.bar{height:6px;background:#7e102222;border-radius:9px;cursor:pointer;position:relative;max-width:300px;margin:0 auto}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#b3122c,var(--gold));border-radius:9px}
+.tm{display:flex;justify-content:space-between;font-size:14px;color:#8e1426aa;margin:3px auto 0;max-width:300px}
+.ctl{display:flex;justify-content:center;align-items:center;gap:22px;color:var(--wine)}
+.ctl button{width:44px;height:44px;font-size:21px}
+.ctl #play{width:62px;height:62px;border-radius:50%;background:linear-gradient(#9a1a2e,#6d0f1d);color:var(--cream);font-size:22px;box-shadow:0 8px 18px #7e102255,inset 0 1px 0 #fff4}
+.ctl #play.pulse{animation:pl 1.4s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 14px #7e102222}}
+#ptip{margin-top:8px}
+</style>
+<article class="card"><img class="deco" src="img/e/notes.webp" alt="" style="width:58px;left:14px;top:18px;transform:rotate(-10deg)"><div class="in"><div class="fit">
+  <p class="lab ar">كارت ٥ · أغنيتنا</p>
+  <div class="player" id="player">
+    <div class="deckv">
+      <div class="vinyl"><span style="background-image:url(img/p2.jpg)"></span></div>
+      <svg class="arm" viewBox="0 0 70 170" aria-hidden="true"><defs><linearGradient id="ag" x1="0" x2="1"><stop offset="0" stop-color="#a8813a"/><stop offset=".5" stop-color="#f3da97"/><stop offset="1" stop-color="#a8813a"/></linearGradient></defs><circle cx="52" cy="18" r="14" fill="url(#ag)"/><circle cx="52" cy="18" r="5" fill="#5a3c10"/><path d="M50 22L44 120 28 150" stroke="url(#ag)" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="16" y="144" width="22" height="14" rx="3" fill="#2a2a2a" transform="rotate(-30 27 151)"/></svg>
+    </div>
+    <h4 class="ar">تلولت ولا عاش ولا كان</h4>
+    <p class="by ar">بتاعتنا إحنا ♥</p>
+    <div class="bar" id="bar" role="slider" aria-label="مكان الأغنية"><i id="fill"></i></div>
+    <div class="tm" dir="ltr"><span id="cur">0:00</span><span id="dur">3:00</span></div>
+    <div class="ctl" dir="ltr"><button id="back" aria-label="رجوع ١٠ ثواني">↺</button><button id="play" aria-label="تشغيل">▶</button><button id="fwd" aria-label="تقديم ١٠ ثواني">↻</button></div>
+  </div>
+  <span class="tip lt" id="ptip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1.5m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>لو الأغنية مااشتغلتش دوسي ▶</span>
+  <audio id="au" src="song.mp3" preload="metadata"></audio>
+</div></div></article>
+
+<!-- 6 apology -->
+<style>
+.sorry{font:19px/1.7 "Aref Ruqaa",serif;margin:6px 0 0;white-space:pre-line}
+.sorry b{color:var(--wine);font-weight:700}
+.btns{position:relative;height:110px;margin-top:10px}
+#yes,#no{position:absolute;top:18px;min-height:50px;padding:8px 22px;border-radius:999px;font:20px "Aref Ruqaa",serif;transition:left .25s,top .25s}
+#yes{right:8%;z-index:2;background:linear-gradient(#9a1a2e,#6d0f1d);color:var(--cream);box-shadow:0 8px 16px #7e102255}
+#no{left:8%;background:#fff;color:var(--wine);border:1px solid #7e102244}
+.forgiven{font:24px "Aref Ruqaa",serif;color:var(--wine);margin:10px 0 0;display:none}
+.c-sorry .ltr-ic{width:60px;display:block;margin:0 auto}
+</style>
+<article class="card c-sorry"><div class="in ar"><div class="fit">
+  <img class="ltr-ic" src="img/e/letter.webp" alt="">
+  <h3>رسالة رسمية جدًا… من واحد غلطان 🙈</h3>
+  <p class="sorry">يا نوري،
+أنا عارف إن أسلوبي ساعات بيبقى عامل زي النت في الشتا… بيقطع ويرجع أوحش 😅
+والطريقة اللي اتكلمت بيها مكانتش حلوة خالص، وإنتي ماتستاهليش غير كل حاجة حلوة.
+<b>أنا آسف</b>… آسف بجد، آسف بعدد القلوب اللي طايرة في الموقع ده 💕
+وهحاول أبقى أهدى، وأحن، وأسمعك أكتر ما أتكلم.
+وعشان الاعتذار يبقى رسمي ومختوم بختم النسر… فيه مفاجأة مستنياكي في الكارت اللي جاي 😉
+ها… سامحتيني؟</p>
+  <div class="btns" id="btns"><button id="yes">سامحتك ♥</button><button id="no">لسه 😤</button></div>
+  <p class="forgiven" id="forgiven">ربنا يخليكي ليا 🥹 روحي للكارت اللي جاي</p>
+</div></div></article>
+
+<!-- 7 scratch -->
+<style>
+.scr{position:relative;width:290px;height:320px;margin:10px auto 0;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff9ef,#f0dfc2);box-shadow:0 12px 26px #0002}
+.prize{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:16px;text-align:center}
+.prize img{width:130px;margin:0 auto;filter:drop-shadow(0 10px 14px #7e102244)}
+.prize p{margin:0;font:24px/1.5 "Aref Ruqaa",serif;color:var(--wine)}
+#sc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .8s}
+.lockc{position:absolute;inset:0;display:none;place-content:center;gap:10px;background:#f4ece0f0;z-index:3;padding:20px;font:21px/1.5 "Aref Ruqaa",serif;color:var(--wine)}
+.scard.need .lockc{display:grid}
+</style>
+<article class="card scard need"><div class="in ar"><div class="fit">
+  <p class="lab">كارت ٧</p>
+  <h3>هدية الاعتذار 🎁</h3>
+  <span class="tip lt" id="sctip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1.5m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>اخربشي بصباعك على الدهبي</span>
+  <div class="scr">
+    <div class="prize"><img src="img/e/gift-heart.webp" alt=""><p>الموبايل اللي نفسك فيه<br>جاي في السكة 📱</p></div>
+    <canvas id="sc" aria-label="اخربشي هنا"></canvas>
+    <div class="lockc">لازم تسامحيني الأول 😄<br><button class="tip" data-to="5">ارجعي لكارت الاعتذار</button></div>
+  </div>
+</div></div></article>
+
+<!-- 8 final -->
+<style>
+.c-map .in{padding:0}
+.road{position:absolute;inset:0;width:100%;height:100%}
+.road .asph{fill:none;stroke:#3d3d3f;stroke-width:40;stroke-linecap:round}
+.road .edge{fill:none;stroke:#d8d0c4;stroke-width:44;stroke-linecap:round}
+.road .dash{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:11 11}
+.mapq{position:absolute;top:15%;right:9%;width:52%;text-align:center;font-size:27px;line-height:1.15;font-weight:500;color:#3a0a12}
+#love{position:absolute;bottom:7%;left:50%;width:90px;height:90px;margin-left:-45px;animation:beat 1.2s infinite}
+#love img{width:100%;filter:drop-shadow(0 10px 14px #7e102266)}
+@keyframes beat{15%{transform:scale(1.15)}30%{transform:scale(1)}}
+#fin{position:absolute;bottom:calc(7% + 96px);left:0;right:0;text-align:center;font-size:32px;color:var(--wine);opacity:0;transition:opacity 1s;margin:0}
+#fin.v{opacity:1}
+#ltip{position:absolute;bottom:calc(7% + 98px);left:50%;transform:translateX(-50%);white-space:nowrap}
+</style>
+<article class="card c-map"><div class="in">
+  <svg class="road" viewBox="0 0 400 700" preserveAspectRatio="none" aria-hidden="true">
+    <defs><path id="rp" d="M420 80C300 10 150 30 110 120 70 210 160 290 120 370 80 450 160 490 260 455 360 420 420 510 360 570 290 630 120 550 50 610 10 650 40 690 70 720"/></defs>
+    <use href="#rp" class="edge"/><use href="#rp" class="asph"/><use href="#rp" class="dash"/>
+    <text font-size="24" fill="#d0304a"><textPath href="#rp">♥<animate attributeName="startOffset" from="0%" to="100%" dur="12s" repeatCount="indefinite"/></textPath></text>
+  </svg>
+  <p class="mapq" dir="ltr">Do you have a map? Because I keep getting lost in your eyes.</p>
+  <p id="fin" class="ar">بحبك يا نوري ♥</p>
+  <span class="tip lt" id="ltip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1.5m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>دوسي على القلب</span>
+  <button id="love" aria-label="بحبك"><img src="img/e/heart.webp" alt=""></button>
+</div></article>
+
+</main>
+
+<!-- BOTTOM BAR -->
+<style>
+#nav{position:fixed;left:0;right:0;bottom:0;height:118px;z-index:7;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 10px 6px;direction:rtl;background:linear-gradient(#22040a00,#22040acc 40%)}
+#nav[hidden]{display:none}
+.nb{min-height:48px;padding:8px 14px;border-radius:999px;font:18px "Aref Ruqaa",serif;color:var(--deep);background:linear-gradient(#ecd08d,#c3954a);box-shadow:0 6px 16px #0006,inset 0 1px 0 #fff8;white-space:nowrap}
+.nb.ghost{background:#ffffff12;color:var(--gold);border:1px solid #d8b36a66;box-shadow:none}
+.nb:disabled{opacity:.35}
+.slot{width:96px;height:96px;flex:none;position:relative;display:grid;place-items:center}
+#boxImg{width:96px;height:96px;object-fit:contain;animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-3px)}}
+#pg{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);padding:1px 9px;border-radius:9px;background:var(--deep);border:1px solid #d8b36a66;font:600 12px system-ui;color:var(--gold);white-space:nowrap;z-index:9}
+</style>
+<nav id="nav" hidden>
+  <button class="nb ghost" id="prev">→ اللي قبله</button>
+  <button class="slot" id="slot" aria-label="الكارت اللي بعده"><img id="boxImg" src="img/box-mini.png" alt=""><span id="pg" dir="ltr">1 / 8</span></button>
+  <button class="nb" id="next">اللي بعده ←</button>
+</nav>
+
+<script type="module">
+let THREE,RoomEnvironment;
+async function load3D(){if(THREE)return;THREE=await import('./lib/three.module.min.js');({RoomEnvironment}=await import('./lib/RoomEnvironment.js'))}
+
+const $=s=>document.querySelector(s);
+const au=$('#au');
+const photos=[['p8','1 · 7'],['p9','1 · 7'],['p3','29 · 10'],['p4','29 · 10'],['p5','29 · 10'],['p6','6 · 12'],['p1','6 · 12'],['p2','6 · 12'],['p7','6 · 12']];
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+/* floating 3D hearts */
+const hb=$('#hearts');
+function heart(n=1,big){for(let k=0;k<n;k++){const h=document.createElement('img');h.src=Math.random()<.7?'img/e/heart.webp':'img/e/hearts2.webp';h.alt='';h.style.left=Math.random()*96+'%';h.style.width=(big?26:14)+Math.random()*(big?30:14)+'px';h.style.animationDuration=(big?3:8)+Math.random()*5+'s';h.style.opacity=big?1:.55;hb.appendChild(h);setTimeout(()=>h.remove(),14000)}}
+
+/* ---------- 3D helpers ---------- */
+function makeRenderer(canvas){const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.92;r.outputColorSpace=THREE.SRGBColorSpace;return r}
+function envFor(r){const pm=new THREE.PMREMGenerator(r);const t=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose();return t}
+function shadowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+function fitR(r,cam,canvas,R,look){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;if(canvas.width!==Math.round(w*r.getPixelRatio())||canvas.height!==Math.round(h*r.getPixelRatio())){r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(R){const tv=Math.tan(cam.fov*Math.PI/360),d=Math.max(R/tv,R/(tv*cam.aspect));const dir=cam.userData.dir;cam.position.copy(look).addScaledVector(dir,d);cam.lookAt(look)}}}
+/* ---------- JAR ---------- */
+const jar={};let reasonsI=0;
+function puffyHeart(){const g=new THREE.SphereGeometry(1,56,40),p=g.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const rho=Math.hypot(v.x,v.y),t=Math.atan2(v.x,v.y),st=Math.sin(t);
+    const hx=16*st*st*st,hy=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+    p.setXYZ(i,hx/17*rho,(hy+4)/17*rho,v.z*.62*Math.pow(1-rho*rho*.15,1))}
+  g.computeVertexNormals();return g}
+function tagTex(){const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.fillStyle='#fbf3e6';x.fillRect(0,0,256,160);x.strokeStyle='#c9a25a';x.lineWidth=6;x.strokeRect(8,8,240,144);x.fillStyle='#7e1022';x.textAlign='center';x.font='italic 600 46px Georgia,serif';x.fillText('12 reasons',128,78);x.font='40px serif';x.fillText('♥',128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function initJar(){
+  const cv=$('#jar'),r=makeRenderer(cv),sc=new THREE.Scene();sc.environment=envFor(r);
+  const cam=new THREE.PerspectiveCamera(28,1,.1,80);cam.userData.dir=new THREE.Vector3(0,.16,1).normalize();
+  const g=new THREE.Group();g.rotation.y=-.35;sc.add(g);
+  const prof=[[0,.02],[.86,.02],[.97,.09],[1.02,.3],[1.02,1.62],[.97,1.86],[.8,2.0],[.66,2.08],[.66,2.24],[.7,2.26]].map(p=>new THREE.Vector2(p[0],p[1]));
+  const glass=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.02,metalness:0,transparent:true,opacity:.16,clearcoat:1,clearcoatRoughness:0,side:THREE.DoubleSide,depthWrite:false,envMapIntensity:3,specularIntensity:1});
+  const jm=new THREE.Mesh(new THREE.LatheGeometry(prof,96),glass);jm.renderOrder=3;g.add(jm);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.9,.88,.1,64),new THREE.MeshPhysicalMaterial({color:0xeaf3f2,roughness:.05,transparent:true,opacity:.45,envMapIntensity:3}));base.position.y=.06;base.renderOrder=2;g.add(base);
+  const rimM=new THREE.Mesh(new THREE.TorusGeometry(.68,.03,16,80),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.55,roughness:0,envMapIntensity:3}));rimM.rotation.x=Math.PI/2;rimM.position.y=2.25;g.add(rimM);
+  const gold=new THREE.MeshPhysicalMaterial({color:0xe2b764,metalness:1,roughness:.2,clearcoat:.5});
+  const wine=new THREE.MeshPhysicalMaterial({color:0x4a0612,roughness:.6,sheen:.25,sheenColor:new THREE.Color(0xff8fa3),sheenRoughness:.6});
+    const lidC=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.26,64),gold);lidC.position.y=2.38;g.add(lidC);
+  const cloth=new THREE.Mesh(new THREE.SphereGeometry(.96,64,24,0,Math.PI*2,0,Math.PI*.42),wine);cloth.scale.set(1,.42,1);cloth.position.y=2.2;g.add(cloth);
+  const str=new THREE.Mesh(new THREE.TorusGeometry(.69,.035,12,80),gold);str.rotation.x=Math.PI/2;str.position.y=2.17;g.add(str);
+  const bow=new THREE.Group();bow.position.set(0,2.17,.7);g.add(bow);
+  const lg=new THREE.TorusGeometry(.13,.035,12,40);[-1,1].forEach(sx=>{const m=new THREE.Mesh(lg,gold);m.position.set(sx*.12,.03,0);m.scale.set(1,.7,1);m.rotation.z=sx*.3;bow.add(m);const t=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.42,8),gold);t.position.set(sx*.08,-.2,0);t.rotation.z=sx*.25;bow.add(t)});
+  const kn=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),gold);kn.position.y=.03;bow.add(kn);
+  const tag=new THREE.Mesh(new THREE.PlaneGeometry(.62,.39),new THREE.MeshStandardMaterial({map:tagTex(),roughness:.8,side:THREE.DoubleSide}));tag.position.set(.18,1.62,1.06);tag.rotation.set(0,.25,-.12);g.add(tag);
+  const thr=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.62,6),gold);thr.position.set(.1,1.98,.98);thr.rotation.z=-.35;g.add(thr);
+  const hg=puffyHeart();const cols=[0xc8102e,0xe23a57,0xf6a1b4,0x8e0f25,0xe2b764,0xff6f8a];const hs=[];
+  for(let i=0;i<30;i++){const c=cols[i%cols.length],isG=c===0xe2b764;
+    const m=new THREE.MeshPhysicalMaterial({color:c,roughness:isG?.18:.28,metalness:isG?1:0,clearcoat:1,clearcoatRoughness:.08,sheen:isG?0:.6,sheenColor:new THREE.Color(0xffd0da),transparent:true});
+    const h=new THREE.Mesh(hg,m);const lay=Math.floor(i/8),a=i*2.39996,rr=.15+((i*37)%55)/100;
+    h.position.set(Math.cos(a)*rr,.32+lay*.3+((i*13)%10)/60,Math.sin(a)*rr);h.rotation.set((i*1.7)%6.28,(i*2.3)%6.28,(i*.9)%6.28);h.scale.setScalar(.2+((i*7)%5)/60);
+    h.userData={home:h.position.clone(),rot:h.rotation.clone(),s:h.scale.x};g.add(h);hs.push(h)}
+  const sh=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=-.005;sc.add(sh);
+  const hl=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.32,depthWrite:false});
+  [[-.62,.11,1.25],[-.45,.04,.9],[.7,.05,1.0]].forEach(([x,w,h])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),hl);m.position.set(x,1.05,1.08);m.renderOrder=4;sc.add(m)});
+  const key=new THREE.DirectionalLight(0xfff4e8,2.2);key.position.set(3,5,4);sc.add(key);
+  const rim=new THREE.DirectionalLight(0xffc0cc,1.6);rim.position.set(-4,3,-3);sc.add(rim);
+  const fill=new THREE.PointLight(0xffd9a0,4,5);fill.position.set(0,1,2.2);sc.add(fill);
+  Object.assign(jar,{dirty:true,look:new THREE.Vector3(0,1.15,0),r,sc,cam,cv,g,hs,fly:null,wob:0});
+}
+function drawJar(t){
+  const j=jar;fitR(j.r,j.cam,j.cv,1.62,j.look);
+  j.wob*=.9;j.g.rotation.z=Math.sin(t*.03)*j.wob;
+  if(j.fly){const f=j.fly,k=Math.min(1,(t-f.t0)/1300),h=f.h;
+    if(k<1){const e=ease(k);const p=h.userData.home;h.position.set(p.x*(1-e),p.y+e*2.4,p.z+e*2.2);h.scale.setScalar(h.userData.s+e*.35);h.rotation.set(0,e*12.56,0);h.material.opacity=k>.75?1-(k-.75)/.25:1}
+    else{h.position.copy(h.userData.home);h.rotation.copy(h.userData.rot);h.scale.setScalar(h.userData.s);h.material.opacity=1;j.fly=null}}
+  j.r.render(j.sc,j.cam);
+}
+
+/* ---------- lock ---------- */
+const lf=$('#lf'),pw=$('#pw'),err=$('#err');
+const wrong=['لأ يا قلبي… فكري تاني 🙈','قريب! افتكري عيد الحب 💌','أول يوم عرفنا بعض… 🤍'];let tries=0;
+lf.addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=pw.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
+  if(['142','1402','214','0214'].includes(n)){
+    au.muted=true;au.play().then(()=>{au.pause();au.currentTime=0;au.muted=false}).catch(()=>{au.muted=false});
+    $('#peek').classList.add('open');heart(24,true);pw.blur();
+    setTimeout(()=>{$('#lock').classList.add('gone');$('#stage').hidden=false;$('#i1').hidden=false;$('#i2').hidden=false;$('#vi').play().catch(()=>{})},1900);
+    setInterval(()=>heart(1),4500);
+  }else{err.textContent=wrong[tries++%wrong.length];lf.classList.remove('shake');void lf.offsetWidth;lf.classList.add('shake');pw.select()}
+});
+
+/* ---------- loop ---------- */
+let jarOK=false;
+function loop(t){if(jarOK&&cur===3&&(jar.fly||jar.wob>.002||jar.dirty)){drawJar(t);jar.dirty=false}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ---------- deck ---------- */
+const cards=[...document.querySelectorAll('.card')];let cur=-1;const onShow={};
+function fit(c){const inn=c.querySelector('.in'),f=c.querySelector('.fit');if(!f)return;f.style.transform='none';const H=inn.clientHeight-44,h=f.scrollHeight;const s=Math.min(1,H/h);f.style.transform='translateY('+Math.max(0,(H-h*s)/2)+'px) scale('+s+')'}
+function fitAll(){cards.forEach(fit)}
+addEventListener('resize',fitAll);document.fonts&&document.fonts.ready.then(fitAll);
+function show(i){
+  if(i<0||i>=cards.length||i===cur)return;
+  cards.forEach((c,k)=>{c.classList.toggle('cur',k===i);c.classList.toggle('past',k<i)});
+  cur=i;$('#pg').textContent=(i+1)+' / '+cards.length;
+  $('#prev').disabled=i===0;$('#next').disabled=i===cards.length-1;
+  $('#next').textContent=i===cards.length-1?'آخر كارت ♥':'اللي بعده ←';
+  fit(cards[i]);onShow[i]&&onShow[i]();
+}
+function openDeck(){$('#deck').hidden=false;$('#nav').hidden=false;fitAll();requestAnimationFrame(()=>requestAnimationFrame(()=>show(0)))}
+$('#next').addEventListener('click',()=>show(cur+1));
+$('#prev').addEventListener('click',()=>show(cur-1));
+document.addEventListener('keydown',e=>{if($('#deck').hidden)return;if(e.key==='ArrowLeft')show(cur+1);if(e.key==='ArrowRight')show(cur-1)});
+let sx=null,sy=0;
+$('#deck').addEventListener('pointerdown',e=>{if(e.target.closest('canvas,.stack,.bar,button'))return;sx=e.clientX;sy=e.clientY});
+$('#deck').addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)show(dx<0?cur+1:cur-1)});
+document.querySelectorAll('[data-to]').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.to)));
+
+/* box click: open, then dock; docked click = next card */
+let opened=false;
+$('#stage').addEventListener('click',()=>{
+  if(opened)return;opened=true;const vo=$('#vo');heart(22,true);
+  $('#i1').style.opacity=0;$('#i2').style.opacity=0;
+  vo.currentTime=0;vo.play().then(()=>{$('#stage').classList.add('go');$('#vi').pause()}).catch(()=>finish());
+  vo.addEventListener('ended',finish,{once:true});setTimeout(finish,4500);
+});
+let fin=false;function finish(){if(fin)return;fin=true;$('#stage').classList.add('out');openDeck();setTimeout(()=>{$('#stage').hidden=true},900)}
+$('#slot').addEventListener('click',()=>show(cur+1));
+/* letter */
+const txt="I just wanted to take this day as a little reminder of how special you are to me. Having you in my life makes everything a little brighter and every ordinary day a little more beautiful. I'm so grateful for all the moments we share, every laugh, every conversation, and every little memory we create together. I hope we get to celebrate countless more special days together, make beautiful memories and keep choosing each other every single day. You mean more to me than words could ever explain. I love you endlessly.";
+const body=$('#body');body.innerHTML=txt.split(/(?<=[.,])\s/).map(s=>'<span>'+s+' </span>').join('');
+let lsh=false;onShow[0]=()=>{if(lsh)return;lsh=true;[...body.children].forEach((s,i)=>setTimeout(()=>s.classList.add('v'),900+i*420))};
+
+/* counter */
+const start=new Date(2026,1,14,0,0,0),p2=n=>String(n).padStart(2,'0');
+function tick(){let t=Math.max(0,Math.floor((Date.now()-start)/1000));$('#dd').textContent=Math.floor(t/86400);t%=86400;$('#hh').textContent=p2(Math.floor(t/3600));$('#mm').textContent=p2(Math.floor(t%3600/60));$('#ss').textContent=p2(t%60)}
+tick();setInterval(tick,1000);
+const fl=$('#film');let fo=0;function film(){fl.innerHTML=[0,1,2].map(k=>'<img src="img/'+photos[(fo+k)%photos.length][0]+'.jpg" alt="">').join('')}film();
+setInterval(()=>{if(cur!==1)return;const im=[...fl.children];im.forEach(i=>i.style.opacity=0);setTimeout(()=>{fo=(fo+3)%photos.length;film()},600)},3200);
+
+/* polaroids */
+const st=$('#stack');let order=photos.map((_,i)=>i),seen=1;
+function deal(){st.innerHTML=order.slice(0,4).reverse().map((i,k,a)=>{const d=a.length-1-k,r=[-2,4,-6,7][d]||0;return '<div class="pol" style="transform:rotate('+r+'deg) translateY('+d*6+'px);z-index:'+(10-d)+'"><img src="img/'+photos[i][0]+'.jpg" alt="صورة لينا"><b class="hand">'+photos[i][1]+'</b></div>'}).join('');$('#count').textContent=seen+' / '+photos.length}
+deal();
+st.addEventListener('click',()=>{const top=st.lastElementChild;if(!top||top.classList.contains('fly'))return;top.classList.add('fly');heart(2,true);$('#stip').style.visibility='hidden';setTimeout(()=>{order.push(order.shift());seen=seen%photos.length+1;deal()},420)});
+
+/* reasons jar */
+const reasons=['ضحكتك اللي بتصلّح أي يوم وحش','إنك بتفهميني من غير ما أتكلم','عشان بتستحمليني… وده لوحده إنجاز 😄','صوتك وإنتي بتحكيلي عن يومك بالتفصيل','نظرتك من ورا النضارة 😍','إنك بتفرحي بالحاجات الصغيرة','عشان معاكي بحس إني في بيتي','طيبة قلبك اللي باينة في كل حاجة','إنك بتصدّقي فيا وبتشجعيني','عشان حتى زعلنا بيخلص بضحكة','ذوقك الحلو في كل حاجة','عشان إنتي نوري… ومن غيرك الدنيا ضلمة'];
+let jarL=false;onShow[3]=async()=>{if(jarOK){jar.dirty=true;return}if(jarL)return;jarL=true;try{await load3D();initJar();jarOK=true}catch(e){console.error(e)}};
+addEventListener('resize',()=>{if(jarOK)jar.dirty=true});
+const note=$('#note');
+$('#jar').addEventListener('click',()=>{
+  if(jarOK&&!jar.fly){jar.fly={h:jar.hs[Math.floor(Math.random()*jar.hs.length)],t0:performance.now()};jar.wob=.06}
+  note.classList.remove('pop');void note.offsetWidth;note.textContent=reasons[reasonsI];note.classList.add('pop');
+  $('#rn').textContent='سبب '+(reasonsI+1)+' من '+reasons.length+(reasonsI===reasons.length-1?' … والباقي مايتعدّش ♥':'');reasonsI=(reasonsI+1)%reasons.length;heart(2,true)});
+
+/* player */
+const play=$('#play'),pl=$('#player'),fill=$('#fill');
+const fm=t=>isFinite(t)?Math.floor(t/60)+':'+p2(Math.floor(t%60)):'0:00';
+function sync(){const on=!au.paused;pl.classList.toggle('on',on);play.textContent=on?'❚❚':'▶';play.setAttribute('aria-label',on?'إيقاف':'تشغيل');if(on){play.classList.remove('pulse');$('#ptip').textContent='دي أغنيتنا ♥ كمّلي الكروت وهي شغالة'}}
+function go(){au.play().then(sync).catch(()=>play.classList.add('pulse'))}
+play.addEventListener('click',()=>{au.paused?go():au.pause()});
+au.addEventListener('pause',sync);au.addEventListener('play',sync);
+au.addEventListener('loadedmetadata',()=>$('#dur').textContent=fm(au.duration));
+au.addEventListener('timeupdate',()=>{$('#cur').textContent=fm(au.currentTime);fill.style.width=(au.currentTime/au.duration*100||0)+'%'});
+$('#bar').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if(au.duration)au.currentTime=(e.clientX-r.left)/r.width*au.duration});
+$('#back').addEventListener('click',()=>au.currentTime=Math.max(0,au.currentTime-10));
+$('#fwd').addEventListener('click',()=>au.currentTime=Math.min(au.duration||0,au.currentTime+10));
+let auto=false;onShow[4]=()=>{if(!auto){auto=true;go()}};
+
+/* apology */
+const no=$('#no'),btns=$('#btns');let dodge=0;
+const noTxt=['لسه 😤','متأكدة؟ 🥺','طب فكري تاني 😢','مش هتعرفي تدوسي 😂'];
+function run(e){e.preventDefault();dodge++;
+  if(dodge>=6){no.textContent='خلاص سامحتك 😂';no.onclick=forgive;no.removeEventListener('pointerdown',run);return}
+  const W=btns.clientWidth-no.offsetWidth,H=btns.clientHeight-no.offsetHeight,y=$('#yes'),yl=y.offsetLeft,yt=y.offsetTop,yw=y.offsetWidth,yh=y.offsetHeight,nw=no.offsetWidth,nh=no.offsetHeight;let x,t,k=0;
+  do{x=Math.random()*W;t=Math.random()*H;k++}while(k<40&&x<yl+yw+8&&x+nw>yl-8&&t<yt+yh+8&&t+nh>yt-8);
+  no.style.left=x+'px';no.style.top=t+'px';no.textContent=noTxt[dodge%noTxt.length]}
+no.addEventListener('pointerdown',run);
+function forgive(){heart(40,true);btns.style.display='none';$('#forgiven').style.display='block';$('.scard').classList.remove('need');setTimeout(()=>show(6),1800)}
+$('#yes').addEventListener('click',forgive);
+
+/* scratch */
+const sc=$('#sc'),cx=sc.getContext('2d');let ready=false,done=false,drawing=false;
+function paint(){sc.width=580;sc.height=640;
+  const g=cx.createLinearGradient(0,0,sc.width,sc.height);g.addColorStop(0,'#b88a3e');g.addColorStop(.35,'#f6e0a4');g.addColorStop(.6,'#c99d4d');g.addColorStop(1,'#f0d58f');
+  cx.fillStyle=g;cx.fillRect(0,0,sc.width,sc.height);
+  for(let i=0;i<1400;i++){cx.fillStyle='rgba(255,255,255,'+Math.random()*.25+')';cx.fillRect(Math.random()*580,Math.random()*640,2,2)}
+  cx.fillStyle='#6e4a14';cx.textAlign='center';cx.font='bold 62px "Aref Ruqaa",serif';cx.fillText('اخربشي هنا',290,320);cx.font='44px serif';cx.fillText('♥  ♥  ♥',290,400);ready=true}
+onShow[6]=()=>{if(!ready)paint()};
+function scratch(e){if(!drawing||done)return;const r=sc.getBoundingClientRect();cx.globalCompositeOperation='destination-out';cx.beginPath();cx.arc((e.clientX-r.left)/r.width*sc.width,(e.clientY-r.top)/r.height*sc.height,52,0,7);cx.fill()}
+function check(){if(done)return;const d=cx.getImageData(0,0,sc.width,sc.height).data;let c=0;for(let i=3;i<d.length;i+=64)if(d[i]===0)c++;
+  if(c/(d.length/64)>.5){done=true;sc.style.opacity=0;heart(40,true);$('#sctip').textContent='مبروك عليكي مقدّمًا 🤍';setTimeout(()=>sc.remove(),900)}}
+sc.addEventListener('pointerdown',e=>{drawing=true;sc.setPointerCapture(e.pointerId);scratch(e)});
+sc.addEventListener('pointermove',scratch);
+sc.addEventListener('pointerup',()=>{drawing=false;check()});
+
+/* final */
+$('#love').addEventListener('click',()=>{heart(40,true);$('#fin').classList.add('v');$('#ltip').style.display='none'});
+</script>
+</body>
+</html>
