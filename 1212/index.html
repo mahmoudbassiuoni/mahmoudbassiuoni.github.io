@@ -25,10 +25,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #hearts{position:fixed;inset:0;pointer-events:none;z-index:35;overflow:hidden}
 #hearts img{position:absolute;bottom:-60px;animation:rise linear forwards;will-change:transform}
 @keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+#phone{position:fixed;inset:0;margin:auto;width:min(100vw,440px);height:100svh;overflow:hidden;transform:translateZ(0);background:radial-gradient(120% 75% at 50% 18%,#701426,var(--deep) 75%)}
+@media(min-width:500px){body{background:#14020600;background:radial-gradient(80% 80% at 50% 50%,#3a0812,#0f0104)}#phone{height:min(100svh - 32px,900px);border-radius:34px;box-shadow:0 0 0 8px #0c0c0e,0 0 0 9px #333,0 40px 90px #000c}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="phone">
 <div id="hearts"></div>
 
 <!-- LOCK -->
@@ -132,8 +135,7 @@ transform:translateY(78vh) scale(.18) rotateX(70deg);opacity:0;transition:transf
 .hms b{display:block;font:500 32px/1 "Cormorant Garamond",serif}
 .hms small{font:14px "Aref Ruqaa",serif;color:#f0c9b0}
 .since{margin:14px 0 16px;font:18px/1.5 "Aref Ruqaa",serif}
-.film{margin:0 -20px;background:#151515;padding:13px 8px;background-image:radial-gradient(#eee 38%,transparent 42%),radial-gradient(#eee 38%,transparent 42%);background-size:18px 10px;background-position:0 2px,0 calc(100% - 2px);background-repeat:repeat-x;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.film img{width:100%;height:96px;object-fit:cover;border-radius:2px;display:block;transition:opacity .6s}
+.film{display:block;margin:0 -20px;width:calc(100% + 40px);height:126px;background:#151515}
 </style>
 <article class="card"><img class="deco" src="img/e/sparkles.webp" alt="" style="width:54px;right:16px;top:16px"><div class="in ar"><div class="fit">
   <p class="lab">كارت ٢</p>
@@ -141,7 +143,7 @@ transform:translateY(78vh) scale(.18) rotateX(70deg);opacity:0;transition:transf
   <p class="days" id="dd" dir="ltr">0</p><p>يوم</p>
   <div class="hms"><div><b id="hh">00</b><small>ساعة</small></div><div><b id="mm">00</b><small>دقيقة</small></div><div><b id="ss">00</b><small>ثانية</small></div></div>
   <p class="since">وكل ثانية فيهم كانت بتقولي إنك أحلى حاجة حصلتلي ♥</p>
-  <div class="film" id="film"></div>
+  <canvas class="film" id="film" aria-label="شريط صورنا"></canvas>
 </div></div></article>
 
 <!-- 3 photos -->
@@ -302,7 +304,7 @@ transform:translateY(78vh) scale(.18) rotateX(70deg);opacity:0;transition:transf
 .nb.ghost{background:#ffffff12;color:var(--gold);border:1px solid #d8b36a66;box-shadow:none}
 .nb:disabled{opacity:.35}
 .slot{width:96px;height:96px;flex:none;position:relative;display:grid;place-items:center}
-#boxImg{width:96px;height:96px;object-fit:contain;animation:fl 3s ease-in-out infinite}
+#boxImg{width:88px;height:88px;object-fit:contain;animation:fl 3s ease-in-out infinite}
 @keyframes fl{50%{transform:translateY(-3px)}}
 #pg{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);padding:1px 9px;border-radius:9px;background:var(--deep);border:1px solid #d8b36a66;font:600 12px system-ui;color:var(--gold);white-space:nowrap;z-index:9}
 </style>
@@ -312,6 +314,7 @@ transform:translateY(78vh) scale(.18) rotateX(70deg);opacity:0;transition:transf
   <button class="nb" id="next">اللي بعده ←</button>
 </nav>
 
+</div>
 <script type="module">
 let THREE,RoomEnvironment;
 async function load3D(){if(THREE)return;THREE=await import('./lib/three.module.min.js');({RoomEnvironment}=await import('./lib/RoomEnvironment.js'))}
@@ -396,7 +399,7 @@ lf.addEventListener('submit',e=>{
 
 /* ---------- loop ---------- */
 let jarOK=false;
-function loop(t){if(jarOK&&cur===3&&(jar.fly||jar.wob>.002||jar.dirty)){drawJar(t);jar.dirty=false}requestAnimationFrame(loop)}
+function loop(t){drawFilm(t);if(jarOK&&cur===3&&(jar.fly||jar.wob>.002||jar.dirty)){drawJar(t);jar.dirty=false}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 /* ---------- deck ---------- */
@@ -440,8 +443,16 @@ let lsh=false;onShow[0]=()=>{if(lsh)return;lsh=true;[...body.children].forEach((
 const start=new Date(2026,1,14,0,0,0),p2=n=>String(n).padStart(2,'0');
 function tick(){let t=Math.max(0,Math.floor((Date.now()-start)/1000));$('#dd').textContent=Math.floor(t/86400);t%=86400;$('#hh').textContent=p2(Math.floor(t/3600));$('#mm').textContent=p2(Math.floor(t%3600/60));$('#ss').textContent=p2(t%60)}
 tick();setInterval(tick,1000);
-const fl=$('#film');let fo=0;function film(){fl.innerHTML=[0,1,2].map(k=>'<img src="img/'+photos[(fo+k)%photos.length][0]+'.jpg" alt="">').join('')}film();
-setInterval(()=>{if(cur!==1)return;const im=[...fl.children];im.forEach(i=>i.style.opacity=0);setTimeout(()=>{fo=(fo+3)%photos.length;film()},600)},3200);
+const fl=$('#film'),fx=fl.getContext('2d'),fimgs=photos.map(p=>{const i=new Image();i.src='img/'+p[0]+'.jpg';return i});let foff=0,flast=0;
+function drawFilm(t){if(cur!==1){flast=0;return}const W=fl.clientWidth,H=fl.clientHeight;if(!W)return;const d=Math.min(devicePixelRatio,2);
+  if(fl.width!==Math.round(W*d)){fl.width=Math.round(W*d);fl.height=Math.round(H*d)}
+  fx.setTransform(d,0,0,d,0,0);const dt=flast?Math.min(64,t-flast):16;flast=t;foff+=dt*.045;
+  fx.fillStyle='#151515';fx.fillRect(0,0,W,H);fx.fillStyle='#ece6dc';
+  const ps=18,po=foff%ps;for(let x=-po;x<W+ps;x+=ps){fx.beginPath();fx.roundRect(x-12,4,9,6,2);fx.fill();fx.beginPath();fx.roundRect(x-12,H-10,9,6,2);fx.fill()}
+  const fw=132,fh=96,gap=8,st=fw+gap,n=fimgs.length,total=st*n,o=foff%total,y=(H-fh)/2;
+  const j0=Math.floor(foff/st);for(let j=j0-1;j<=j0+Math.ceil(W/st)+1;j++){const x=j*st-foff+4;const idx=((j%n)+n)%n,im=fimgs[idx];
+    fx.fillStyle='#2a2a2a';fx.fillRect(x,y,fw,fh);
+    if(im.complete&&im.naturalWidth){const r=Math.max(fw/im.naturalWidth,fh/im.naturalHeight),sw=fw/r,sh=fh/r;fx.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,x,y,fw,fh)}}}
 
 /* polaroids */
 const st=$('#stack');let order=photos.map((_,i)=>i),seen=1;
