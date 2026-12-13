@@ -1,1 +1,1 @@
-{"versionCode": 137, "versionName": "3.38.2", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Refused downloads get a fresh link by themselves first; quality list stops blinking (3.38.2) (#118)"}
+{"versionCode": 138, "versionName": "3.38.3", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "The playing file isn't opened before downloading; refusals by bot protection are named (3.38.3) (#119)"}
