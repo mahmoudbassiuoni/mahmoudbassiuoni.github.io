@@ -16,6 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 
 <meta name="claude:search" content="Engineering portfolio of a mechanical production and design engineer. It shows real photos of CNC fiber-laser cut steel parts, CAD and nesting files, sheet-metal design, a lathe gearbox design, mechanisms and SolidWorks drawings, with short project videos. It looks like a clean industrial sheet-steel page with a laser-red accent.">
+<script>if(location.hash.length>1)document.documentElement.classList.add("prefocus")</script>
+<style>html.prefocus body>*:not(#focusView):not(script):not(style){display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -449,7 +451,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('.vchip');if(!c)r
 vb.addEventListener('click',()=>{edit=!edit;vb.textContent=edit?'Done editing':'Show / hide items';vn.textContent=edit?'Tap a green or red label to show or hide that item.':'';applyVis()});
 if(window.claude&&window.claude.use){window.claude.use('artifact').then(a=>{if(a){art=a;document.getElementById('visBar').hidden=false}}).catch(()=>{})}
 lb.querySelector('button').addEventListener('click',()=>lb.close());
-const goHash=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const el=document.getElementById(id);if(!el||el.tagName==='HEADER')return;
+const goHash=()=>{const un=()=>document.documentElement.classList.remove('prefocus');const id=decodeURIComponent(location.hash.slice(1));if(!id)return un();const el=document.getElementById(id);if(!el||el.tagName==='HEADER')return un();
   let unit=el;if(el.tagName==='H3'&&!el.closest('#certs'))unit=el.closest('.two')||el.parentElement;
   const cert=el.tagName==='FIGURE'&&el.closest('#certs');
   const v=document.createElement('div');v.id='focusView';
@@ -459,10 +461,10 @@ const goHash=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)ret
   if(cert){const im=el.querySelector('img');body.innerHTML='<div class="w fcert"><figure><img alt=""><figcaption></figcaption></figure></div>';body.querySelector('img').src=im.src;body.querySelector('img').alt=im.alt;body.querySelector('figcaption').textContent=im.alt;}
   else{const c=unit.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));c.querySelectorAll('.vchip').forEach(n=>n.remove());c.classList.remove('vh');
     if(c.tagName==='SECTION'||c.tagName==='FOOTER'){body.appendChild(c)}else{const sec=document.createElement('section');const w=document.createElement('div');w.className='w';w.appendChild(c);sec.appendChild(w);body.appendChild(sec)}}
-  document.body.appendChild(v);document.body.classList.add('focusing');try{history.scrollRestoration='manual'}catch(e){};scrollTo(0,0);setTimeout(()=>scrollTo(0,0),60);setTimeout(()=>scrollTo(0,0),400);
+  document.body.appendChild(v);document.body.classList.add('focusing');un();try{history.scrollRestoration='manual'}catch(e){};scrollTo(0,0);setTimeout(()=>scrollTo(0,0),60);setTimeout(()=>scrollTo(0,0),400);
   v.querySelector('.fbar a').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',home);v.remove();document.body.classList.remove('focusing');scrollTo(0,0)});
 };
-if(document.readyState==='complete')goHash();else addEventListener('load',goHash);
+try{goHash()}catch(e){document.documentElement.classList.remove('prefocus')}
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close();});
 }
 </script>
