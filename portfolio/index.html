@@ -297,13 +297,28 @@ footer p{margin:8px 0}
 </style>
 <style>
 [id]{scroll-margin-top:64px}
-#certs .grid figure img{object-fit:contain;background:#fff;aspect-ratio:1.45;cursor:zoom-in}
+#certs .grid figure{cursor:zoom-in}#certs .grid figure img{object-fit:contain;background:#fff;aspect-ratio:1.45;cursor:zoom-in}
 .flash{animation:flash 2.2s ease-out}
 @keyframes flash{0%,40%{box-shadow:0 0 0 4px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
 </style>
 <section id="certs"><div class="w">
-  <h2>Training certificates</h2>
-  <p class="lede">Industrial and institute training I completed during my studies. Tap a certificate to open it full size.</p>
+  <h2>Degree, awards &amp; certificates</h2>
+  <p class="lede">My degree, academic awards and the training I completed during my studies. Tap any document to open it full size. Personal ID numbers are blurred.</p>
+  <h3 style="margin:22px 0 10px">Degree and professional membership</h3>
+  <div class="grid">
+    <figure id="cert-bsc"><img loading="lazy" src="img/cert_bsc.jpg" alt="B.Sc. degree certificate, Faculty of Engineering, Kafrelsheikh University: Mechanical Engineering (Production &amp; Design), June 2025, Excellent with Honors"><figcaption>B.Sc. Mechanical Engineering (Production &amp; Design), 2025: Excellent with Honors</figcaption></figure>
+    <figure id="cert-syndicate"><img loading="lazy" src="img/cert_syndicate_card.jpg" alt="Egyptian Engineers Syndicate membership card, Mechanical division, Kafrelsheikh branch, member since 2025"><figcaption>Egyptian Engineers Syndicate: member, Mechanical division (2025)</figcaption></figure>
+  </div>
+  <h3 style="margin:26px 0 10px">Academic excellence awards</h3>
+  <div class="grid">
+    <figure id="award-syndicate"><img loading="lazy" src="img/award_syndicate.jpg" alt="Engineers Syndicate, Kafrelsheikh: certificate of appreciation for graduating B.Sc. Production &amp; Mechanical Design Engineering with Excellent with Honors, 2025"><figcaption>Engineers Syndicate, Kafrelsheikh: honors graduate, 2025</figcaption></figure>
+    <figure id="award-2024"><img loading="lazy" src="img/award_2024.jpg" alt="Faculty of Engineering, Kafrelsheikh University: academic excellence among the top students of the Mechanical Engineering Department, 2023/2024"><figcaption>Faculty of Engineering: among the top students of the Mechanical Dept., 2023/2024</figcaption></figure>
+    <figure id="award-2023"><img loading="lazy" src="img/award_2023.jpg" alt="Mechanical Engineering Department: certificate of appreciation for academic excellence, 2022/2023"><figcaption>Mechanical Dept.: academic excellence, 2022/2023</figcaption></figure>
+    <figure id="award-2022"><img loading="lazy" src="img/award_2022.jpg" alt="Mechanical Engineering Department: certificate of appreciation for academic excellence, second year, 2021/2022"><figcaption>Mechanical Dept.: academic excellence, 2021/2022</figcaption></figure>
+    <figure id="award-2021"><img loading="lazy" src="img/award_2021.jpg" alt="Faculty of Engineering: certificate of appreciation for academic excellence, first year, 2020/2021"><figcaption>Faculty of Engineering: academic excellence, 2020/2021</figcaption></figure>
+    <figure id="award-rep"><img loading="lazy" src="img/award_rep.jpg" alt="Faculty of Engineering: certificate of appreciation for representing my class and organising class affairs with the department"><figcaption>Faculty of Engineering: class representative</figcaption></figure>
+  </div>
+  <h3 style="margin:26px 0 10px">Training certificates</h3>
   <div class="grid">
     <figure id="cert-cmrdi"><img loading="lazy" src="img/cert_cmrdi.jpg" alt="CMRDI (Central Metallurgical R&amp;D Institute), Manufacturing Technology Institute: training, 2–13 Feb 2025"><figcaption>CMRDI, Manufacturing Technology Institute: training, 2–13 Feb 2025</figcaption></figure>
     <figure id="cert-gb"><img loading="lazy" src="img/cert_gb.jpg" alt="GB Academy: Mechanical Advanced Course, theory and practice, 16 Jun – 22 Jul 2024"><figcaption>GB Academy: Mechanical Advanced Course, 16 Jun – 22 Jul 2024</figcaption></figure>
@@ -402,7 +417,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('.vchip');if(!c)r
 vb.addEventListener('click',()=>{edit=!edit;vb.textContent=edit?'Done editing':'Show / hide items';vn.textContent=edit?'Tap a green or red label to show or hide that item.':'';applyVis()});
 if(window.claude&&window.claude.use){window.claude.use('artifact').then(a=>{if(a){art=a;document.getElementById('visBar').hidden=false}}).catch(()=>{})}
 lb.querySelector('button').addEventListener('click',()=>lb.close());
-const goHash=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const el=document.getElementById(id);if(!el)return;el.classList.remove('vh');let p=el.closest('.vh');if(p)p.classList.remove('vh');const a=el.closest('details');if(a)a.open=true;if(el.closest('#acad')&&document.getElementById('acad').style.display==='none'){document.getElementById('acadBtn').click();}setTimeout(()=>{el.scrollIntoView({block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2300);if(id.startsWith('cert-')){const im=el.querySelector('img');li.src=im.src;lp.textContent=im.alt;if(!lb.open)lb.showModal();}},250);};
+const goHash=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const el=document.getElementById(id);if(!el)return;el.classList.remove('vh');let p=el.closest('.vh');if(p)p.classList.remove('vh');const a=el.closest('details');if(a)a.open=true;if(el.closest('#acad')&&document.getElementById('acad').style.display==='none'){document.getElementById('acadBtn').click();}setTimeout(()=>{el.scrollIntoView({block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2300);if(el.tagName==='FIGURE'&&el.closest('#certs')){const im=el.querySelector('img');li.src=im.src;lp.textContent=im.alt;if(!lb.open)lb.showModal();}},250);};
 addEventListener('hashchange',goHash);if(document.readyState==='complete')goHash();else addEventListener('load',goHash);
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close();});
 }
