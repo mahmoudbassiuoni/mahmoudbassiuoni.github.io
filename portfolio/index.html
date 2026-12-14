@@ -24,12 +24,12 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;font-weight:700}
-h2{font-size:clamp(32px,5vw,48px)}h3{font-size:26px}
+h2{font-size:clamp(32px,5vw,50px);letter-spacing:-.005em}h3{font-size:26px}
 a{color:var(--blue)}img,video{display:block;width:100%;height:auto}
 .w{max-width:1240px;margin:0 auto;padding:0 20px}
-section{padding:64px 0;border-top:1px solid var(--line)}
+section{padding:76px 0;border-top:1px solid var(--line)}
 .lede{color:var(--mute);max-width:68ch;margin:12px 0 28px}
-figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:3px;overflow:hidden}
 figcaption{padding:9px 12px;font-size:14px;color:var(--mute);background:var(--panel)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -47,9 +47,20 @@ nav b,nav a{flex:none}
 @media(max-width:700px){.pnl{grid-template-columns:1fr}.pnl>figure:first-child{max-width:260px}}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center;padding:48px 20px 56px}
 .hero h1{font-size:clamp(44px,7vw,76px)}
-.role{font-size:20px;font-weight:600;color:var(--red);margin:12px 0 14px}
+.role{font-size:20px;font-weight:600;color:var(--red);margin:14px 0 14px;max-width:34ch;line-height:1.35}
 .hero p{max-width:56ch;color:var(--mute)}
-.contact{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;font-weight:500}
+.contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;font-weight:600}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:3px;color:var(--ink);text-decoration:none;font-size:15px}
+.btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tblock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:22px 0 0;border:1.5px solid var(--ink);max-width:620px}
+.tblock div{padding:9px 13px;border-bottom:1px solid var(--ink)}
+.tblock div:nth-child(odd){border-right:1px solid var(--ink)}
+.tblock div:nth-last-child(-n+2){border-bottom:0}
+.tblock dt{font-size:12.5px;color:var(--mute);letter-spacing:.02em}
+.tblock dd{margin:2px 0 0;font-weight:600;font-size:15px;line-height:1.35}
+@media(max-width:520px){.tblock{grid-template-columns:1fr}.tblock div:nth-child(odd){border-right:0}.tblock div:nth-last-child(2){border-bottom:1px solid var(--ink)}}
 .contact span,.contact a{white-space:nowrap}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pair figure:first-child{background:var(--cad)}
@@ -61,9 +72,19 @@ nav b,nav a{flex:none}
 <header class="w hero">
   <div>
     <h1>Mahmoud Bassiouni Nassar</h1>
-    <div class="role">Mechanical Engineer · Sheet Metal &amp; CNC Laser Cutting · SolidWorks &amp; AutoCAD</div>
+    <div class="role">Mechanical engineer for sheet-metal design, CNC fiber-laser cutting and CNC milling</div>
     <p>I am a Production &amp; Mechanical Design Engineer (B.Sc. 2025, Excellent with Honors, 92.75%). I turn customer drawings, sketches and worn parts into CAD files, nest them in CypCut and cut them on a 1.5 kW CNC fiber laser. I also work as a Teaching Assistant in Production Engineering &amp; Mechanical Design at Kafrelsheikh University.</p>
-    <div class="contact"><span>+20 101 469 6929</span><span>mahmoud.basiouny_a109@eng.kfs.edu.eg</span><a href="https://www.linkedin.com/in/mahmoud-bassiouni-nassar-992b64287">LinkedIn</a></div>
+    <dl class="tblock">
+      <div><dt>Degree</dt><dd>B.Sc. Production &amp; Mechanical Design, 2025, Excellent with Honors (1st in class)</dd></div>
+      <div><dt>Current role</dt><dd>Teaching Assistant, Faculty of Engineering, Kafrelsheikh University</dd></div>
+      <div><dt>Production work</dt><dd>1.5 kW fiber laser, CypCut nesting, EMAR CNC mill</dd></div>
+      <div><dt>Based in</dt><dd>Kafrelsheikh, Egypt</dd></div>
+    </dl>
+    <div class="contact">
+      <a class="btn pri" href="mailto:mahmoud.basiouny_a109@eng.kfs.edu.eg">Email me</a>
+      <a class="btn" href="https://wa.me/201014696929">WhatsApp +20 101 469 6929</a>
+      <a class="btn" href="https://www.linkedin.com/in/mahmoud-bassiouni-nassar-992b64287">LinkedIn</a>
+    </div>
   </div>
   <div class="pair">
     <figure><img src="img/cyp_plate2.jpg" alt="CypCut cutting preview of a steel plate"><figcaption>CypCut nesting preview</figcaption></figure>
@@ -102,7 +123,7 @@ ul.pts{padding-left:20px;margin:12px 0}ul.pts li{margin:4px 0}
 </style>
 <section id="laser"><div class="w">
   <h2>CNC fiber-laser cutting &amp; sheet-metal fabrication</h2>
-  <p class="lede">Real parts I drew, nested and cut for customers at a metal fabrication factory (10/2025 – present). Brackets, flanges, links, hooks, covers and machine parts in mild steel up to 15 mm, plus stainless-steel SS 304 work.</p>
+  <p class="lede">Real parts I drew, nested and cut for customers at a metal fabrication factory (10/2025 – 01/2026). Brackets, flanges, links, hooks, covers and machine parts in mild steel up to 15 mm, plus stainless-steel SS 304 work.</p>
   <div class="grid" id="parts"></div>
 
   <div class="two">
@@ -297,33 +318,44 @@ footer p{margin:8px 0}
 </style>
 <style>
 [id]{scroll-margin-top:64px}
-#certs .grid figure{cursor:zoom-in}#certs .grid figure img{object-fit:contain;background:#fff;aspect-ratio:1.45;cursor:zoom-in}
+#certs figure img{cursor:zoom-in}
+#certs .sub{font-size:24px;margin:34px 0 12px}
+#certs .docs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);gap:14px;align-items:start}
+#certs .stack{display:grid;gap:14px}
+#certs .gal{columns:3 280px;column-gap:14px}
+#certs .gal figure{break-inside:avoid;margin:0 0 14px}
+@media(max-width:640px){#certs .docs{grid-template-columns:1fr}}
 .flash{animation:flash 2.2s ease-out}
 @keyframes flash{0%,40%{box-shadow:0 0 0 4px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
+#focusView .fbar{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}
+#focusView .fbar .w{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+#focusView .fbar b{font-family:"Barlow Condensed";font-size:24px}
+#focusView .fbar span{color:var(--mute);margin-right:auto}
+#focusView section{border-top:0;padding-top:40px}
+#focusView .fcert{padding-top:28px;padding-bottom:48px}
+#focusView .fcert figure{max-width:1100px;margin:0 auto}
+#focusView .fcert img{max-height:calc(100vh - 170px);width:auto;max-width:100%;margin:0 auto;cursor:zoom-in}
+#focusView .fcert figcaption{text-align:center;font-size:15px}
+body.focusing>*:not(#focusView):not(dialog):not(script):not(style){display:none!important}
 </style>
 <section id="certs"><div class="w">
   <h2>Degree, awards &amp; certificates</h2>
-  <p class="lede">My degree, academic awards and the training I completed during my studies. Tap any document to open it full size. Personal ID numbers are blurred.</p>
-  <h3 style="margin:22px 0 10px">Degree and professional membership</h3>
-  <div class="grid">
+  <p class="lede">My degree, academic awards and the training I completed during my studies. Open any document to see it full size. Personal ID numbers are blurred.</p>
+  <h3 class="sub">Degree and professional membership</h3>
+  <div class="docs">
     <figure id="cert-bsc"><img loading="lazy" src="img/cert_bsc.jpg" alt="B.Sc. degree certificate, Faculty of Engineering, Kafrelsheikh University: Mechanical Engineering (Production &amp; Design), June 2025, Excellent with Honors"><figcaption>B.Sc. Mechanical Engineering (Production &amp; Design), 2025: Excellent with Honors</figcaption></figure>
-    <figure id="cert-syndicate"><img loading="lazy" src="img/cert_syndicate_card.jpg" alt="Egyptian Engineers Syndicate membership card, Mechanical division, Kafrelsheikh branch, member since 2025"><figcaption>Egyptian Engineers Syndicate: member, Mechanical division (2025)</figcaption></figure>
+    <div class="stack">
+      <figure id="cert-syndicate"><img loading="lazy" src="img/cert_syndicate_card.jpg" alt="Egyptian Engineers Syndicate membership card, Mechanical division, Kafrelsheikh branch, member since 2025"><figcaption>Egyptian Engineers Syndicate: member, Mechanical division (2025)</figcaption></figure>
+      <figure id="award-syndicate"><img loading="lazy" src="img/award_syndicate.jpg" alt="Engineers Syndicate, Kafrelsheikh: certificate of appreciation for graduating B.Sc. Production &amp; Mechanical Design Engineering with Excellent with Honors, 2025"><figcaption>Engineers Syndicate, Kafrelsheikh: honors graduate, 2025</figcaption></figure>
+    </div>
   </div>
-  <h3 style="margin:26px 0 10px">Academic excellence awards</h3>
-  <div class="grid">
-    <figure id="award-syndicate"><img loading="lazy" src="img/award_syndicate.jpg" alt="Engineers Syndicate, Kafrelsheikh: certificate of appreciation for graduating B.Sc. Production &amp; Mechanical Design Engineering with Excellent with Honors, 2025"><figcaption>Engineers Syndicate, Kafrelsheikh: honors graduate, 2025</figcaption></figure>
-    <figure id="award-2024"><img loading="lazy" src="img/award_2024.jpg" alt="Faculty of Engineering, Kafrelsheikh University: academic excellence among the top students of the Mechanical Engineering Department, 2023/2024"><figcaption>Faculty of Engineering: among the top students of the Mechanical Dept., 2023/2024</figcaption></figure>
-    <figure id="award-2023"><img loading="lazy" src="img/award_2023.jpg" alt="Mechanical Engineering Department: certificate of appreciation for academic excellence, 2022/2023"><figcaption>Mechanical Dept.: academic excellence, 2022/2023</figcaption></figure>
-    <figure id="award-2022"><img loading="lazy" src="img/award_2022.jpg" alt="Mechanical Engineering Department: certificate of appreciation for academic excellence, second year, 2021/2022"><figcaption>Mechanical Dept.: academic excellence, 2021/2022</figcaption></figure>
-    <figure id="award-2021"><img loading="lazy" src="img/award_2021.jpg" alt="Faculty of Engineering: certificate of appreciation for academic excellence, first year, 2020/2021"><figcaption>Faculty of Engineering: academic excellence, 2020/2021</figcaption></figure>
-    <figure id="award-rep"><img loading="lazy" src="img/award_rep.jpg" alt="Faculty of Engineering: certificate of appreciation for representing my class and organising class affairs with the department"><figcaption>Faculty of Engineering: class representative</figcaption></figure>
+  <h3 class="sub">Academic excellence awards</h3>
+  <div class="gal">
+    <figure id="award-2024"><img loading="lazy" src="img/award_2024.jpg" alt="Faculty of Engineering, Kafrelsheikh University: academic excellence among the top students of the Mechanical Engineering Department, 2023/2024"><figcaption>Faculty of Engineering: among the top students of the Mechanical Dept., 2023/2024</figcaption></figure><figure id="award-2023"><img loading="lazy" src="img/award_2023.jpg" alt="Mechanical Engineering Department: certificate of appreciation for academic excellence, 2022/2023"><figcaption>Mechanical Dept.: academic excellence, 2022/2023</figcaption></figure><figure id="award-2022"><img loading="lazy" src="img/award_2022.jpg" alt="Mechanical Engineering Department: certificate of appreciation for academic excellence, second year, 2021/2022"><figcaption>Mechanical Dept.: academic excellence, 2021/2022</figcaption></figure><figure id="award-2021"><img loading="lazy" src="img/award_2021.jpg" alt="Faculty of Engineering: certificate of appreciation for academic excellence, first year, 2020/2021"><figcaption>Faculty of Engineering: academic excellence, 2020/2021</figcaption></figure><figure id="award-rep"><img loading="lazy" src="img/award_rep.jpg" alt="Faculty of Engineering: certificate of appreciation for representing my class and organising class affairs with the department"><figcaption>Faculty of Engineering: class representative</figcaption></figure>
   </div>
-  <h3 style="margin:26px 0 10px">Training certificates</h3>
-  <div class="grid">
-    <figure id="cert-cmrdi"><img loading="lazy" src="img/cert_cmrdi.jpg" alt="CMRDI (Central Metallurgical R&amp;D Institute), Manufacturing Technology Institute: training, 2–13 Feb 2025"><figcaption>CMRDI, Manufacturing Technology Institute: training, 2–13 Feb 2025</figcaption></figure>
-    <figure id="cert-gb"><img loading="lazy" src="img/cert_gb.jpg" alt="GB Academy: Mechanical Advanced Course, theory and practice, 16 Jun – 22 Jul 2024"><figcaption>GB Academy: Mechanical Advanced Course, 16 Jun – 22 Jul 2024</figcaption></figure>
-    <figure id="cert-ppc"><img loading="lazy" src="img/cert_ppc.jpg" alt="Petroleum Pipelines Company, Delta Region: summer training, 4–29 Aug 2024, grade Excellent"><figcaption>Petroleum Pipelines Company: summer training, Aug 2024 (Excellent)</figcaption></figure>
-    <figure id="cert-mdepc"><img loading="lazy" src="img/cert_mdepc.jpg" alt="Middle Delta Electricity Production Co.: power-plant summer training, 20 Aug – 8 Sep 2022"><figcaption>Middle Delta Electricity Production Co.: power-plant training, 2022</figcaption></figure>
+  <h3 class="sub">Training certificates</h3>
+  <div class="gal">
+    <figure id="cert-cmrdi"><img loading="lazy" src="img/cert_cmrdi.jpg" alt="CMRDI (Central Metallurgical R&amp;D Institute), Manufacturing Technology Institute: training, 2–13 Feb 2025"><figcaption>CMRDI, Manufacturing Technology Institute: training, 2–13 Feb 2025</figcaption></figure><figure id="cert-gb"><img loading="lazy" src="img/cert_gb.jpg" alt="GB Academy: Mechanical Advanced Course, theory and practice, 16 Jun – 22 Jul 2024"><figcaption>GB Academy: Mechanical Advanced Course, 16 Jun – 22 Jul 2024</figcaption></figure><figure id="cert-ppc"><img loading="lazy" src="img/cert_ppc.jpg" alt="Petroleum Pipelines Company, Delta Region: summer training, 4–29 Aug 2024, grade Excellent"><figcaption>Petroleum Pipelines Company: summer training, Aug 2024 (Excellent)</figcaption></figure><figure id="cert-mdepc"><img loading="lazy" src="img/cert_mdepc.jpg" alt="Middle Delta Electricity Production Co.: power-plant summer training, 20 Aug – 8 Sep 2022"><figcaption>Middle Delta Electricity Production Co.: power-plant training, 2022</figcaption></figure>
   </div>
 </div></section>
 <section><div class="w">
@@ -417,8 +449,20 @@ document.addEventListener('click',e=>{const c=e.target.closest('.vchip');if(!c)r
 vb.addEventListener('click',()=>{edit=!edit;vb.textContent=edit?'Done editing':'Show / hide items';vn.textContent=edit?'Tap a green or red label to show or hide that item.':'';applyVis()});
 if(window.claude&&window.claude.use){window.claude.use('artifact').then(a=>{if(a){art=a;document.getElementById('visBar').hidden=false}}).catch(()=>{})}
 lb.querySelector('button').addEventListener('click',()=>lb.close());
-const goHash=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const el=document.getElementById(id);if(!el)return;el.classList.remove('vh');let p=el.closest('.vh');if(p)p.classList.remove('vh');const a=el.closest('details');if(a)a.open=true;if(el.closest('#acad')&&document.getElementById('acad').style.display==='none'){document.getElementById('acadBtn').click();}setTimeout(()=>{el.scrollIntoView({block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2300);if(el.tagName==='FIGURE'&&el.closest('#certs')){const im=el.querySelector('img');li.src=im.src;lp.textContent=im.alt;if(!lb.open)lb.showModal();}},250);};
-addEventListener('hashchange',goHash);if(document.readyState==='complete')goHash();else addEventListener('load',goHash);
+const goHash=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const el=document.getElementById(id);if(!el||el.tagName==='HEADER')return;
+  let unit=el;if(el.tagName==='H3'&&!el.closest('#certs'))unit=el.closest('.two')||el.parentElement;
+  const cert=el.tagName==='FIGURE'&&el.closest('#certs');
+  const v=document.createElement('div');v.id='focusView';
+  const home=location.pathname+location.search;
+  v.innerHTML='<div class="fbar"><div class="w"><b>Mahmoud Nassar</b><span>Mechanical engineer</span><a class="btn pri" href="'+home+'">Open full portfolio</a></div></div><div class="fbody"></div>';
+  const body=v.querySelector('.fbody');
+  if(cert){const im=el.querySelector('img');body.innerHTML='<div class="w fcert"><figure><img alt=""><figcaption></figcaption></figure></div>';body.querySelector('img').src=im.src;body.querySelector('img').alt=im.alt;body.querySelector('figcaption').textContent=im.alt;}
+  else{const c=unit.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));c.querySelectorAll('.vchip').forEach(n=>n.remove());c.classList.remove('vh');
+    if(c.tagName==='SECTION'||c.tagName==='FOOTER'){body.appendChild(c)}else{const sec=document.createElement('section');const w=document.createElement('div');w.className='w';w.appendChild(c);sec.appendChild(w);body.appendChild(sec)}}
+  document.body.appendChild(v);document.body.classList.add('focusing');try{history.scrollRestoration='manual'}catch(e){};scrollTo(0,0);setTimeout(()=>scrollTo(0,0),60);setTimeout(()=>scrollTo(0,0),400);
+  v.querySelector('.fbar a').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',home);v.remove();document.body.classList.remove('focusing');scrollTo(0,0)});
+};
+if(document.readyState==='complete')goHash();else addEventListener('load',goHash);
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close();});
 }
 </script>
