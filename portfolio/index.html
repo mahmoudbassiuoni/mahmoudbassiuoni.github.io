@@ -410,7 +410,10 @@ section > .w > .vtools{top:-8px;left:auto;right:18px}
 .edlg label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .edlg input,.edlg select,.edlg textarea{width:100%;min-height:40px;padding:6px 10px;border:1.5px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink);font:15px Barlow,"IBM Plex Sans Arabic",sans-serif}
 .edlg textarea{min-height:70px}
-.grid video{aspect-ratio:3/4;object-fit:cover}.row3 video{aspect-ratio:1;object-fit:cover}.cad video{aspect-ratio:4/3;object-fit:contain;background:#000}
+.grid video{aspect-ratio:3/4;object-fit:cover}
+figure[data-size]>img,figure[data-size]>video{aspect-ratio:auto!important;max-height:75vh;object-fit:contain!important;width:100%}
+body.vedit figure[draggable=true]{cursor:grab}
+figure.dragover{outline:3px dashed #ff5a3c;outline-offset:2px}.row3 video{aspect-ratio:1;object-fit:cover}.cad video{aspect-ratio:4/3;object-fit:contain;background:#000}
 figure{display:flex;flex-direction:column}figure>img,figure>video{flex:none}figcaption{flex:1;text-align:center}
 .vchip.off{background:#b3261e}
 #visBar{direction:rtl;position:fixed;left:16px;bottom:16px;z-index:20;display:flex;gap:10px;align-items:center;background:#14181e;color:#eef1f4;padding:8px 10px;border-radius:24px;box-shadow:0 4px 18px rgba(0,0,0,.3);font:500 14px Barlow,sans-serif}
@@ -492,7 +495,7 @@ function setA(){ad.style.display=shown?'':'none';ab.textContent=T(shown?'Hide ac
 ab.addEventListener('click',()=>{shown=!shown;setA();try{localStorage.setItem('acadHidden',shown?'0':'1')}catch(e){}});
 
 const V=JSON.parse(document.getElementById('vis').textContent||'{}');const H=new Set(V.hidden||[]);
-const L={order:{s:[],f:{}},added:[],secs:[],text:{},repl:{}};
+const L={order:{s:[],f:{}},added:[],secs:[],text:{},repl:{},size:{}};
 const keyOf=el=>{if(el.tagName==='SECTION')return 's:'+el.id;if(el.dataset.k)return 'f:'+el.dataset.k;const m=el.querySelector('img,video');return 'f:'+(m?(m.dataset.orig||m.getAttribute('src')):'')};
 const getItems=()=>[...document.querySelectorAll('section[id]'),...document.querySelectorAll('figure')].filter(el=>!el.closest('dialog')&&!el.closest('#focusView')&&keyOf(el)!=='f:');
 const blobs={};
@@ -514,7 +517,7 @@ function addFig(d){if(document.querySelector('[data-added="'+d.id+'"]'))return;c
   else{let g=w.querySelector(':scope > .grid.added');if(!g){g=document.createElement('div');g.className='grid added';g.style.marginTop='16px';w.appendChild(g)}g.appendChild(f)}
   const m=f.querySelector('img,video');m.dataset.orig=d.src;m.setAttribute('src',blobs[d.src]||d.src);
   if(m.tagName==='IMG')m.alt=d.cap||'';f.querySelector('figcaption').textContent=d.cap||'';if(!d.cap)f.querySelector('figcaption').remove();if(d.cap&&d.capAr)AR[d.cap]=d.capAr}
-function applyLayout(j){if(!j)return;L.order=j.order&&typeof j.order==='object'?{s:j.order.s||[],f:j.order.f||{}}:{s:[],f:{}};L.added=j.added||[];L.secs=j.secs||[];L.text=j.text||{};L.repl=j.repl||{};
+function applyLayout(j){if(!j)return;L.order=j.order&&typeof j.order==='object'?{s:j.order.s||[],f:j.order.f||{}}:{s:[],f:{}};L.added=j.added||[];L.secs=j.secs||[];L.text=j.text||{};L.repl=j.repl||{};L.size=j.size||{};
   L.secs.forEach(buildSec);L.added.forEach(addFig);
   const parents=[...new Set([...document.querySelectorAll('section[id]')].map(x=>x.parentNode))];
   parents.forEach(pn=>slotSort([...pn.children].filter(c=>c.tagName==='SECTION'&&c.id),c=>c.id,L.order.s));
@@ -522,10 +525,12 @@ function applyLayout(j){if(!j)return;L.order=j.order&&typeof j.order==='object'?
   Object.keys(L.repl).forEach(k=>{if(!k.startsWith('f:')){L.repl['f:'+k]=L.repl[k];delete L.repl[k]}});
   getItems().filter(x=>x.tagName==='FIGURE').forEach(f=>{const n=L.repl[keyOf(f)];const m=f.querySelector('img,video');if(n&&m)swapMedia(m,m.dataset.orig||m.getAttribute('src'),typeof n==='string'?{src:n}:n)});
   Object.entries(L.text).forEach(([k,v])=>setText(k,v));
+  getItems().filter(x=>x.tagName==='FIGURE').forEach(f=>setSize(f,L.size[keyOf(f)]||1));
   if(typeof LANG!=='undefined'&&LANG==='ar')translateTree(document.body)}
 function swapMedia(m,o,r){const wantV=r.kind?r.kind==='video':m.tagName==='VIDEO';let el=m;
   if(wantV!==(m.tagName==='VIDEO')){el=document.createElement(wantV?'video':'img');if(wantV){el.controls=true;el.muted=true;el.playsInline=true;el.preload='metadata'}else{el.loading='lazy';el.alt=m.getAttribute('alt')||''}m.replaceWith(el)}
   el.dataset.orig=o;el.setAttribute('src',blobs[r.src]||r.src);if(el.tagName==='VIDEO')el.removeAttribute('poster');return el}
+function setSize(f,n){f.dataset.size=n>1?n:'';f.style.gridColumn=n===2?'span 2':n===3?'1 / -1':''}
 function elOfKey(k){if(k.startsWith('s:'))return document.getElementById(k.slice(2));return getItems().find(f=>f.tagName==='FIGURE'&&keyOf(f)===k)}
 function setText(k,v){const el=elOfKey(k);if(!el||!v||!v.en)return;if(v.ar)AR[v.en]=v.ar;
   if(el.tagName==='SECTION'){const h=el.querySelector('h2');if(h)h.textContent=v.en}else{let c=el.querySelector('figcaption');if(!c){c=document.createElement('figcaption');el.appendChild(c)}c.textContent=v.en;const m=el.querySelector('img');if(m)m.alt=v.en}}
@@ -538,11 +543,12 @@ function applyVis(){
   getItems().forEach(el=>{const k=keyOf(el),hid=H.has(k);el.classList.toggle('vh',hid);
     let t=tools(el);
     if(edit){if(!t){t=document.createElement('span');t.className='vtools';const isS=el.tagName==='SECTION',canMove=isS||!!el.closest('section[id],header[id]');
-        t.innerHTML=(canMove?`<button type="button" class="vbtn" data-act="${isS?'up':'prev'}" aria-label="Move up">${isS?'▲':'◀'}</button><button type="button" class="vbtn" data-act="${isS?'down':'next'}" aria-label="Move down">${isS?'▼':'▶'}</button>`:'')+'<button type="button" class="vbtn" data-act="ren" aria-label="Rename">✎</button>'+(GH&&!isS?'<button type="button" class="vbtn" data-act="rep" aria-label="Replace photo">⇄</button>':'')+(el.dataset.added?'<button type="button" class="vbtn del" data-act="del" aria-label="Delete">✕</button>':'')+`<button type="button" class="vchip"></button>`;
+        t.innerHTML=(canMove?`<button type="button" class="vbtn" data-act="${isS?'up':'prev'}" aria-label="Move up">${isS?'▲':'◀'}</button><button type="button" class="vbtn" data-act="${isS?'down':'next'}" aria-label="Move down">${isS?'▼':'▶'}</button>`:'')+(isS?'':'<button type="button" class="vbtn" data-act="smaller" aria-label="Smaller">−</button><button type="button" class="vbtn" data-act="bigger" aria-label="Bigger">+</button>')+'<button type="button" class="vbtn" data-act="ren" aria-label="Rename">✎</button>'+(GH&&!isS?'<button type="button" class="vbtn" data-act="rep" aria-label="Replace photo">⇄</button>':'')+(el.dataset.added?'<button type="button" class="vbtn del" data-act="del" aria-label="Delete">✕</button>':'')+`<button type="button" class="vchip"></button>`;
         (el.tagName==='SECTION'?(el.querySelector(':scope > .w')||el):el).prepend(t)}
       const c=t.querySelector('.vchip');c.dataset.k=k;c.textContent=T(hid?'Hidden':'Shown');c.classList.toggle('off',hid)}
     else if(t)t.remove();});
   document.querySelectorAll('nav a[href^="#"]').forEach(a=>{a.style.display=H.has('s:'+a.getAttribute('href').slice(1))&&!edit?'none':''});
+  document.querySelectorAll('figure').forEach(f=>{if(edit&&f.closest('section[id],header[id]'))f.setAttribute('draggable','true');else f.removeAttribute('draggable')});
   document.body.classList.toggle('vedit',edit);if(typeof heroFit==='function')heroFit();
 }
 const recordSecs=()=>{L.order.s=[...document.querySelectorAll('section[id]')].filter(x=>!x.closest('#focusView')).map(x=>x.id)};
@@ -551,10 +557,15 @@ function moveEl(el,act){const isS=el.tagName==='SECTION';const sib=d=>{let x=d<0
   const o=sib(act==='up'||act==='prev'?-1:1);if(!o)return false;if(act==='up'||act==='prev')el.parentNode.insertBefore(el,o);else el.parentNode.insertBefore(o,el);
   if(isS)recordSecs();else recordFigs(el.parentNode);el.scrollIntoView({block:'nearest'});return true}
 applyVis();
+let dragEl=null;
+document.addEventListener('dragstart',e=>{const f=e.target.closest&&e.target.closest('figure');if(!edit||!f||!f.closest('section[id],header[id]'))return;dragEl=f;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','x')}catch(_){}});
+document.addEventListener('dragover',e=>{if(!dragEl)return;const f=e.target.closest('figure');if(f&&f!==dragEl&&f.parentNode===dragEl.parentNode){e.preventDefault();document.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover'));f.classList.add('dragover')}});
+document.addEventListener('drop',e=>{if(!dragEl)return;const f=e.target.closest('figure');document.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover'));if(f&&f!==dragEl&&f.parentNode===dragEl.parentNode){e.preventDefault();const b=f.getBoundingClientRect();const rtl=document.documentElement.dir==='rtl';const after=rtl?(e.clientX<b.left+b.width/2):(e.clientX>b.left+b.width/2);f.parentNode.insertBefore(dragEl,after?f.nextSibling:f);recordFigs(dragEl.parentNode);dirty++;upd()}dragEl=null});
+document.addEventListener('dragend',()=>{dragEl=null;document.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover'))});
 let art=null,dirty=0;const vb=document.getElementById('visBtn'),vs=document.getElementById('visSave'),vn=document.getElementById('visNote');
-const va=document.getElementById('visAdd'),vh=document.getElementById('visHid');const upd=()=>{vs.hidden=!dirty;va.hidden=!(edit&&GH);vh.hidden=!edit;vh.textContent='المخفي ('+H.size+')';va.textContent='+ إضافة';vs.textContent='احفظ ('+dirty+' تعديل)';if(edit)vn.textContent=dirty?'كمّل تعديلاتك، وفي الآخر احفظ مرة واحدة.':'الأسهم للتحريك، والزرار الأخضر/الأحمر للإظهار والإخفاء، ✎ للاسم، ⇄ للتبديل.'};
+const va=document.getElementById('visAdd'),vh=document.getElementById('visHid');const upd=()=>{vs.hidden=!dirty;va.hidden=!(edit&&GH);vh.hidden=!edit;vh.textContent='المخفي ('+H.size+')';va.textContent='+ إضافة';vs.textContent='احفظ ('+dirty+' تعديل)';if(edit)vn.textContent=dirty?'كمّل تعديلاتك، وفي الآخر احفظ مرة واحدة.':'اسحب الصورة لمكانها أو استخدم الأسهم، + و − للحجم، الأخضر/الأحمر للإظهار والإخفاء، ✎ للاسم، ⇄ للتبديل.'};
 async function saveVis(){if(!dirty)return true;vn.textContent='بيتحفظ…';vs.disabled=true;
-  const json=JSON.stringify({hidden:[...H],order:L.order,added:L.added,secs:L.secs,text:L.text,repl:L.repl});
+  const json=JSON.stringify({hidden:[...H],order:L.order,added:L.added,secs:L.secs,text:L.text,repl:L.repl,size:L.size});
   const html=SRC.replace(/<script type="application\/json" id="vis">[\s\S]*?<\/script>/,'<script type="application/json" id="vis">'+json+'<\/script>');
   try{if(GH){await ghSave(json)}else{await art.publish(html)}dirty=0;vs.disabled=false;upd();vn.textContent=GH?'اتحفظ. الزوار هيشوفوا التغيير خلال دقايق.':'اتحفظ على Claude. قول لـ Claude يحدّث لينك GitHub.';return true}catch(e){vs.disabled=false;vn.textContent=(e&&/^auth/.test(e.message))?'GitHub refused the save. Check that your key has Contents: Read and write on this repository. ('+e.message+')':'Could not save. ('+(e&&e.message)+')';return false}}
 /* GitHub admin (only on the public site) */
@@ -625,6 +636,7 @@ if(/github\.io$/.test(location.hostname)){let k=null;try{k=localStorage.getItem(
 document.addEventListener('click',e=>{const b=e.target.closest('.vtools button');if(!b)return;e.preventDefault();e.stopPropagation();
   const host=b.closest('.vtools').parentElement;const el=host.classList.contains('w')?host.parentElement:host;const act=b.dataset.act;
   if(b.classList.contains('vchip')){const k=b.dataset.k;H.has(k)?H.delete(k):H.add(k);dirty++}
+  else if(act==='bigger'||act==='smaller'){const k=keyOf(el);const n=Math.max(1,Math.min(3,(L.size[k]||1)+(act==='bigger'?1:-1)));if(n===(L.size[k]||1))return;if(n===1)delete L.size[k];else L.size[k]=n;setSize(el,n);dirty++}
   else if(act==='ren'){openRen(el);return}
   else if(act==='rep'){openRep(el);return}
   else if(act==='del'){if(el.tagName==='SECTION'){L.secs=L.secs.filter(x=>x.id!==el.id);L.added=L.added.filter(x=>x.sec!==el.id)}else{L.added=L.added.filter(x=>x.id!==el.dataset.added)}el.remove();recordSecs();dirty++}
