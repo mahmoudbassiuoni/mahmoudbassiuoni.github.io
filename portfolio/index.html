@@ -402,14 +402,15 @@ section > .w > .vtools{top:-8px;left:auto;right:18px}
 .edlg label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .edlg input,.edlg select,.edlg textarea{width:100%;min-height:40px;padding:6px 10px;border:1.5px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink);font:15px Barlow,"IBM Plex Sans Arabic",sans-serif}
 .edlg textarea{min-height:70px}
+.grid video{aspect-ratio:3/4;object-fit:cover}.row3 video{aspect-ratio:1;object-fit:cover}.cad video{aspect-ratio:4/3;object-fit:contain;background:#000}
 figure{display:flex;flex-direction:column}figure>img,figure>video{flex:none}figcaption{flex:1}
 .vchip.off{background:#b3261e}
-#visBar{position:fixed;left:16px;bottom:16px;z-index:20;display:flex;gap:10px;align-items:center;background:#14181e;color:#eef1f4;padding:8px 10px;border-radius:24px;box-shadow:0 4px 18px rgba(0,0,0,.3);font:500 14px Barlow,sans-serif}
+#visBar{direction:rtl;position:fixed;left:16px;bottom:16px;z-index:20;display:flex;gap:10px;align-items:center;background:#14181e;color:#eef1f4;padding:8px 10px;border-radius:24px;box-shadow:0 4px 18px rgba(0,0,0,.3);font:500 14px Barlow,sans-serif}
 #visBar[hidden]{display:none}
 #visBar button{min-height:36px;padding:0 14px;border-radius:18px;border:0;background:#ff5a3c;color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer}
 @media print{#visBar,.vchip{display:none!important}}
 </style>
-<div id="visBar" hidden><button id="visBtn" type="button">Show / hide items</button><button id="visSave" type="button" hidden>Save</button><button id="visAdd" type="button" hidden>+ Add</button><button id="visHid" type="button" hidden>Hidden items</button><span id="visNote"></span></div>
+<div id="visBar" hidden><button id="visBtn" type="button">تعديل البورتفوليو</button><button id="visSave" type="button" hidden>Save</button><button id="visAdd" type="button" hidden>+ Add</button><button id="visHid" type="button" hidden>Hidden items</button><span id="visNote"></span></div>
 <dialog id="adminDlg" style="max-width:420px;border:1.5px solid var(--ink);border-radius:4px;padding:22px;background:var(--panel);color:var(--ink)"><form method="dialog">
 <h3 style="font-size:24px;margin-bottom:8px">Admin sign-in</h3>
 <p style="margin:0 0 12px;color:var(--mute);font-size:15px">Paste your GitHub admin key to show or hide items on this portfolio. It stays on this device only.</p>
@@ -417,15 +418,20 @@ figure{display:flex;flex-direction:column}figure>img,figure>video{flex:none}figc
 <p class="msg" style="min-height:22px;margin:8px 0;color:var(--red);font-size:14px"></p>
 <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="cancel btn">Cancel</button><button type="submit" class="btn pri">Sign in</button></div>
 </form></dialog>
-<dialog id="addDlg" class="edlg"><form method="dialog">
-<h3 style="font-size:24px;margin-bottom:4px">Add to portfolio</h3>
-<label for="adSec">Where</label><select id="adSec"></select>
-<div id="adNew" hidden><label for="adT">New section title</label><input id="adT"><label for="adTa">Title in Arabic (optional)</label><input id="adTa" dir="rtl"><label for="adX">Short description (optional)</label><textarea id="adX"></textarea><label for="adXa">Description in Arabic (optional)</label><textarea id="adXa" dir="rtl"></textarea></div>
-<label for="adF">Photo or video (optional for a new section)</label><input id="adF" type="file" accept="image/*,video/mp4,video/webm">
-<label for="adC">Caption</label><input id="adC"><label for="adCa">Caption in Arabic (optional)</label><input id="adCa" dir="rtl">
+<dialog id="addDlg" class="edlg" dir="rtl" lang="ar"><form method="dialog">
+<h3 style="font-size:24px;margin-bottom:4px">إضافة للبورتفوليو</h3>
+<label>عايز تضيف إيه؟</label>
+<div style="display:flex;gap:16px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;color:var(--ink);margin:0"><input type="radio" name="adK" value="item" checked style="width:auto;min-height:0">صورة أو فيديو في قسم موجود</label><label style="display:flex;gap:6px;align-items:center;color:var(--ink);margin:0"><input type="radio" name="adK" value="sec" style="width:auto;min-height:0">قسم جديد</label></div>
+<div id="adItem"><label for="adSec">في أنهي قسم؟</label><select id="adSec"></select><label for="adPos">مكانها جوه القسم</label><select id="adPos"></select></div>
+<div id="adNew" hidden><label for="adT">عنوان القسم بالإنجليزي</label><input id="adT" dir="ltr"><label for="adTa">العنوان بالعربي (اختياري)</label><input id="adTa"><label for="adX">وصف قصير بالإنجليزي (اختياري)</label><textarea id="adX" dir="ltr"></textarea><label for="adXa">الوصف بالعربي (اختياري)</label><textarea id="adXa"></textarea><label for="adAfter">يتحط بعد أنهي قسم؟</label><select id="adAfter"></select></div>
+<label for="adF">الصورة أو الفيديو <span id="adFopt">(اختياري للقسم الجديد)</span></label><input id="adF" type="file" accept="image/*,video/mp4,video/webm">
+<label for="adC">الوصف اللي تحت الصورة بالإنجليزي</label><input id="adC" dir="ltr"><label for="adCa">الوصف بالعربي (اختياري)</label><input id="adCa">
 <p class="msg" style="min-height:22px;margin:10px 0;color:var(--red);font-size:14px"></p>
-<div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="cancel btn">Cancel</button><button type="submit" class="btn pri">Add</button></div>
+<div style="display:flex;gap:10px;justify-content:flex-start"><button type="submit" class="btn pri">إضافة</button><button type="button" class="cancel btn">إلغاء</button></div>
 </form></dialog>
+<dialog id="cropDlg" class="edlg" dir="rtl" lang="ar" style="max-width:min(980px,96vw)"><h3 style="font-size:24px;margin-bottom:4px">قص الصورة</h3><p style="margin:0 0 10px;color:var(--mute);font-size:14px">اسحب على الصورة علشان تحدد الجزء اللي عايزه، أو استخدمها كاملة.</p>
+<div style="display:flex;justify-content:center;background:#111;border-radius:3px;touch-action:none"><canvas id="cropCv" style="max-width:100%;cursor:crosshair;touch-action:none"></canvas></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn pri" data-c="crop">قص الجزء المحدد</button><button type="button" class="btn" data-c="full">استخدم الصورة كاملة</button><button type="button" class="btn" data-c="cancel">إلغاء</button></div></dialog>
 <dialog id="renDlg" class="edlg"><form method="dialog"><h3 style="font-size:24px;margin-bottom:4px">Rename</h3><label for="rnE">Name in English</label><input id="rnE"><label for="rnA">Name in Arabic (optional)</label><input id="rnA" dir="rtl"><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button type="button" class="cancel btn">Cancel</button><button type="submit" class="btn pri">Save name</button></div></form></dialog>
 <dialog id="hidDlg" class="edlg" style="max-width:560px"><h3 style="font-size:24px;margin-bottom:6px">Hidden items</h3><p class="hcount" style="margin:0 0 10px;color:var(--mute);font-size:14px"></p><div class="hlist" style="display:grid;gap:8px;max-height:60vh;overflow:auto"></div><div style="display:flex;justify-content:flex-end;margin-top:14px"><button type="button" class="cancel btn">Close</button></div></dialog>
 <dialog id="lb"><button aria-label="Close">×</button><img alt=""><p></p></dialog>
@@ -489,18 +495,27 @@ function slotSort(nodes,keyFn,list){if(nodes.length<2)return;const idx=n=>{const
 function figHTML(d){const src=blobs[d.src]||d.src;const m=d.kind==='video'?`<video src="${src}" data-src="${d.src}" controls muted playsinline preload="metadata"></video>`:`<img loading="lazy" src="${src}" data-src="${d.src}" alt="">`;return `<figure data-added="${d.id}">${m}<figcaption></figcaption></figure>`}
 function buildSec(d){let el=document.getElementById(d.id);if(el)return el;el=document.createElement('section');el.id=d.id;el.dataset.added='1';el.innerHTML='<div class="w"><h2></h2><p class="lede"></p><div class="grid added"></div></div>';
   el.querySelector('h2').textContent=d.title;const lp=el.querySelector('.lede');if(d.text)lp.textContent=d.text;else lp.remove();
-  if(d.titleAr)AR[d.title]=d.titleAr;if(d.text&&d.textAr)AR[d.text]=d.textAr;const first=document.querySelector('body > section[id]');first.parentNode.insertBefore(el,first);return el}
-function addFig(d){if(document.querySelector('[data-added="'+d.id+'"]'))return;const sec=document.getElementById(d.sec);if(!sec)return;const w=sec.querySelector(':scope > .w')||sec;let g=w.querySelector(':scope > .grid.added');if(!g){g=document.createElement('div');g.className='grid added';g.style.marginTop='16px';w.appendChild(g)}
-  g.insertAdjacentHTML('beforeend',figHTML(d));const f=g.lastElementChild,m=f.querySelector('img,video');m.setAttribute('src',d.src);if(blobs[d.src])m.src=blobs[d.src];
+  if(d.titleAr)AR[d.title]=d.titleAr;if(d.text&&d.textAr)AR[d.text]=d.textAr;
+  const ref=d.after&&document.getElementById(d.after);if(ref&&ref.tagName==='SECTION')ref.parentNode.insertBefore(el,ref.nextSibling);else{const first=document.querySelector('body > section[id]');first.parentNode.insertBefore(el,first)}return el}
+function addFig(d){if(document.querySelector('[data-added="'+d.id+'"]'))return;const sec=document.getElementById(d.sec);if(!sec)return;const w=sec.querySelector(':scope > .w')||sec;
+  const tmp=document.createElement('div');tmp.innerHTML=figHTML(d);const f=tmp.firstElementChild;
+  let ref=null;if(d.after&&d.after!=='^')ref=getItems().find(x=>x.tagName==='FIGURE'&&x.closest('section')===sec&&keyOf(x)===d.after);
+  if(ref)ref.parentNode.insertBefore(f,ref.nextSibling);
+  else if(d.after==='^'&&conts(sec)[0]){const c=conts(sec)[0];c.insertBefore(f,c.firstElementChild&&c.querySelector(':scope > figure'))}
+  else{let g=w.querySelector(':scope > .grid.added');if(!g){g=document.createElement('div');g.className='grid added';g.style.marginTop='16px';w.appendChild(g)}g.appendChild(f)}
+  const m=f.querySelector('img,video');m.dataset.orig=d.src;m.setAttribute('src',blobs[d.src]||d.src);
   if(m.tagName==='IMG')m.alt=d.cap||'';f.querySelector('figcaption').textContent=d.cap||'';if(!d.cap)f.querySelector('figcaption').remove();if(d.cap&&d.capAr)AR[d.cap]=d.capAr}
 function applyLayout(j){if(!j)return;L.order=j.order&&typeof j.order==='object'?{s:j.order.s||[],f:j.order.f||{}}:{s:[],f:{}};L.added=j.added||[];L.secs=j.secs||[];L.text=j.text||{};L.repl=j.repl||{};
   L.secs.forEach(buildSec);L.added.forEach(addFig);
   const parents=[...new Set([...document.querySelectorAll('section[id]')].map(x=>x.parentNode))];
   parents.forEach(pn=>slotSort([...pn.children].filter(c=>c.tagName==='SECTION'&&c.id),c=>c.id,L.order.s));
   Object.entries(L.order.f).forEach(([ck,list])=>{const [sid,i]=ck.split('#');const sec=document.getElementById(sid);if(!sec)return;const c=conts(sec)[+i];if(!c)return;slotSort([...c.children].filter(x=>x.tagName==='FIGURE'),keyOf,list)});
-  document.querySelectorAll('img,video').forEach(m=>{const o=m.dataset.orig||m.getAttribute('src');const n=L.repl[o];if(n){m.dataset.orig=o;m.setAttribute('src',blobs[n]||n);if(m.tagName==='VIDEO')m.removeAttribute('poster')}});
+  document.querySelectorAll('img,video').forEach(m=>{const o=m.dataset.orig||m.getAttribute('src');const n=L.repl[o];if(n)swapMedia(m,o,typeof n==='string'?{src:n}:n)});
   Object.entries(L.text).forEach(([k,v])=>setText(k,v));
   if(typeof LANG!=='undefined'&&LANG==='ar')translateTree(document.body)}
+function swapMedia(m,o,r){const wantV=r.kind?r.kind==='video':m.tagName==='VIDEO';let el=m;
+  if(wantV!==(m.tagName==='VIDEO')){el=document.createElement(wantV?'video':'img');if(wantV){el.controls=true;el.muted=true;el.playsInline=true;el.preload='metadata'}else{el.loading='lazy';el.alt=m.getAttribute('alt')||''}m.replaceWith(el)}
+  el.dataset.orig=o;el.setAttribute('src',blobs[r.src]||r.src);if(el.tagName==='VIDEO')el.removeAttribute('poster');return el}
 function elOfKey(k){if(k.startsWith('s:'))return document.getElementById(k.slice(2));return getItems().find(f=>f.tagName==='FIGURE'&&keyOf(f)===k)}
 function setText(k,v){const el=elOfKey(k);if(!el||!v||!v.en)return;if(v.ar)AR[v.en]=v.ar;
   if(el.tagName==='SECTION'){const h=el.querySelector('h2');if(h)h.textContent=v.en}else{let c=el.querySelector('figcaption');if(!c){c=document.createElement('figcaption');el.appendChild(c)}c.textContent=v.en;const m=el.querySelector('img');if(m)m.alt=v.en}}
@@ -525,11 +540,11 @@ function moveEl(el,act){const isS=el.tagName==='SECTION';const sib=d=>{let x=d<0
   if(isS)recordSecs();else recordFigs(el.parentNode);el.scrollIntoView({block:'nearest'});return true}
 applyVis();
 let art=null,dirty=0;const vb=document.getElementById('visBtn'),vs=document.getElementById('visSave'),vn=document.getElementById('visNote');
-const va=document.getElementById('visAdd'),vh=document.getElementById('visHid');const upd=()=>{vs.hidden=!dirty;va.hidden=!(edit&&GH);vh.hidden=!edit;vh.textContent='Hidden items ('+H.size+')';vs.textContent='Save '+dirty+' change'+(dirty>1?'s':'');if(edit)vn.textContent=dirty?'Keep editing, then save once.':'Use the arrows to move items and the labels to show or hide them.'};
-async function saveVis(){if(!dirty)return true;vn.textContent='Saving…';vs.disabled=true;
+const va=document.getElementById('visAdd'),vh=document.getElementById('visHid');const upd=()=>{vs.hidden=!dirty;va.hidden=!(edit&&GH);vh.hidden=!edit;vh.textContent='المخفي ('+H.size+')';va.textContent='+ إضافة';vs.textContent='احفظ ('+dirty+' تعديل)';if(edit)vn.textContent=dirty?'كمّل تعديلاتك، وفي الآخر احفظ مرة واحدة.':'الأسهم للتحريك، والزرار الأخضر/الأحمر للإظهار والإخفاء، ✎ للاسم، ⇄ للتبديل.'};
+async function saveVis(){if(!dirty)return true;vn.textContent='بيتحفظ…';vs.disabled=true;
   const json=JSON.stringify({hidden:[...H],order:L.order,added:L.added,secs:L.secs,text:L.text,repl:L.repl});
   const html=SRC.replace(/<script type="application\/json" id="vis">[\s\S]*?<\/script>/,'<script type="application/json" id="vis">'+json+'<\/script>');
-  try{if(GH){await ghSave(json)}else{await art.publish(html)}dirty=0;vs.disabled=false;upd();vn.textContent=GH?'Saved. Visitors see the change within a few minutes.':'Saved on Claude. Ask Claude to update the public GitHub link too.';return true}catch(e){vs.disabled=false;vn.textContent=(e&&/^auth/.test(e.message))?'GitHub refused the save. Check that your key has Contents: Read and write on this repository. ('+e.message+')':'Could not save. ('+(e&&e.message)+')';return false}}
+  try{if(GH){await ghSave(json)}else{await art.publish(html)}dirty=0;vs.disabled=false;upd();vn.textContent=GH?'اتحفظ. الزوار هيشوفوا التغيير خلال دقايق.':'اتحفظ على Claude. قول لـ Claude يحدّث لينك GitHub.';return true}catch(e){vs.disabled=false;vn.textContent=(e&&/^auth/.test(e.message))?'GitHub refused the save. Check that your key has Contents: Read and write on this repository. ('+e.message+')':'Could not save. ('+(e&&e.message)+')';return false}}
 /* GitHub admin (only on the public site) */
 const GHREPO='mahmoudbassiuoni/mahmoudbassiuoni.github.io',GHAPI='https://api.github.com/repos/'+GHREPO+'/contents/portfolio/';let GH=null;
 const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(escape(atob(t.replace(/\n/g,''))));
@@ -538,35 +553,56 @@ async function ghPut(path,text,msg){const cur=await gh(path);await gh(path,{meth
 async function ghSave(json){await ghPut('vis.json',json,'Portfolio: update hidden items');
   await ghPut('index.html',old=>old.replace(/<script type="application\/json" id="vis">[\s\S]*?<\/script>/,'<script type="application/json" id="vis">'+json+'<\/script>'),'Portfolio: update hidden items (page)')}
 function ghBar(){const bar=document.getElementById('visBar');bar.hidden=false;
-  if(!document.getElementById('ghOut')){const o=document.createElement('button');o.id='ghOut';o.type='button';o.textContent='Sign out';o.style.background='#3b4250';o.addEventListener('click',()=>{try{localStorage.removeItem('ghAdminKey')}catch(e){}location.href=location.pathname});bar.appendChild(o)}}
+  if(!document.getElementById('ghOut')){const o=document.createElement('button');o.id='ghOut';o.type='button';o.textContent='تسجيل خروج';o.style.background='#3b4250';o.addEventListener('click',()=>{try{localStorage.removeItem('ghAdminKey')}catch(e){}location.href=location.pathname});bar.appendChild(o)}}
 function curText(el){const n=el.tagName==='SECTION'?el.querySelector('h2'):el.querySelector('figcaption');if(!n)return '';return (n.firstChild&&ORIG.get(n.firstChild))||n.textContent}
 function openRen(el){const d=document.getElementById('renDlg'),k=keyOf(el),cur=L.text[k]||{};const en=d.querySelector('#rnE'),ar=d.querySelector('#rnA');en.value=cur.en||curText(el).trim();ar.value=cur.ar||AR[en.value]||'';d.showModal();
   d.querySelector('form').onsubmit=e=>{e.preventDefault();if(!en.value.trim())return;L.text[k]={en:en.value.trim(),ar:ar.value.trim()};setText(k,L.text[k]);if(LANG==='ar')translateTree(document.body);dirty++;applyVis();upd();d.close()};
   d.querySelector('.cancel').onclick=()=>d.close()}
 function openRep(el){const inp=document.createElement('input');inp.type='file';inp.accept='image/*,video/mp4,video/webm';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const m=el.querySelector('img,video');if(!m)return;
-  const isV=/^video\//.test(f.type);if(isV&&f.size>45e6){vn.textContent='This video is larger than 45 MB.';return}
-  if((m.tagName==='VIDEO')!==isV){vn.textContent=isV?'Choose a photo to replace a photo.':'Choose a video to replace a video.';return}
-  vn.textContent='Uploading…';try{const blob=await shrink(f);const path=(isV?'vid/':'img/')+'u_'+Date.now().toString(36)+'.'+(isV?(f.name.split('.').pop()||'mp4').toLowerCase():'jpg');await ghUpload(path,await readB64(blob));blobs[path]=URL.createObjectURL(blob);
-    const o=m.dataset.orig||m.getAttribute('src');const ad=L.added.find(x=>x.src===o);if(ad){ad.src=path;m.setAttribute('src',blobs[path])}else{L.repl[o]=path;m.dataset.orig=o;m.setAttribute('src',blobs[path]);if(isV)m.removeAttribute('poster')}
-    dirty++;applyVis();upd()}catch(err){vn.textContent=(/^auth/.test(err.message)?'GitHub refused the upload. Check that your key has Contents: Read and write on this repository. ':'Upload failed. ')+'('+err.message+')'}};inp.click()}
+  const isV=/^video\//.test(f.type);if(isV&&f.size>45e6){vn.textContent='الفيديو أكبر من 45 ميجا.';return}
+  let blob=f;if(!isV){blob=await cropImage(f);if(!blob)return}
+  vn.textContent='بيترفع…';try{blob=await shrink(blob);const path=(isV?'vid/':'img/')+'u_'+Date.now().toString(36)+'.'+(isV?(f.name.split('.').pop()||'mp4').toLowerCase():'jpg');await ghUpload(path,await readB64(blob));blobs[path]=URL.createObjectURL(blob);
+    const o=m.dataset.orig||m.getAttribute('src');const ad=L.added.find(x=>x.src===o);
+    if(ad){ad.src=path;ad.kind=isV?'video':'image';swapMedia(m,path,{src:path,kind:ad.kind});const nm=el.querySelector('img,video');nm.dataset.orig=path;nm.setAttribute('src',blobs[path])}
+    else{L.repl[o]={src:path,kind:isV?'video':'image'};swapMedia(m,o,L.repl[o])}
+    vn.textContent='اتبدّلت. دوس Save علشان تتحفظ.';dirty++;applyVis();upd()}catch(err){vn.textContent=(/^auth/.test(err.message)?'GitHub رفض الرفع. اتأكد إن المفتاح معاه Contents: Read and write. ':'الرفع فشل. ')+'('+err.message+')'}};inp.click()}
+function cropImage(file){return new Promise(async res=>{const d=document.getElementById('cropDlg'),cv=document.getElementById('cropCv'),cx=cv.getContext('2d');const bmp=await createImageBitmap(file);
+  const maxW=Math.min(900,innerWidth*.9),maxH=innerHeight*.58,k=Math.min(1,maxW/bmp.width,maxH/bmp.height);cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);let r=null,st=null;
+  const draw=()=>{cx.drawImage(bmp,0,0,cv.width,cv.height);if(r&&r.w>4&&r.h>4){cx.fillStyle='rgba(0,0,0,.55)';cx.beginPath();cx.rect(0,0,cv.width,cv.height);cx.rect(r.x,r.y+r.h,r.w,-r.h);cx.fill('evenodd');cx.strokeStyle='#ff5a3c';cx.lineWidth=2;cx.strokeRect(r.x,r.y,r.w,r.h)}};
+  const pt=e=>{const b=cv.getBoundingClientRect();return{x:Math.max(0,Math.min(cv.width,(e.clientX-b.left)*cv.width/b.width)),y:Math.max(0,Math.min(cv.height,(e.clientY-b.top)*cv.height/b.height))}};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);st=pt(e);r={x:st.x,y:st.y,w:0,h:0};draw()};
+  cv.onpointermove=e=>{if(!st)return;const q=pt(e);r={x:Math.min(st.x,q.x),y:Math.min(st.y,q.y),w:Math.abs(q.x-st.x),h:Math.abs(q.y-st.y)};draw()};
+  cv.onpointerup=()=>{st=null};draw();
+  const done=v=>{d.close();res(v)};
+  d.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const c=b.dataset.c;if(c==='cancel')return done(null);if(c==='full'||!r||r.w<5||r.h<5)return done(file);
+    const o=document.createElement('canvas');o.width=Math.round(r.w/k);o.height=Math.round(r.h/k);o.getContext('2d').drawImage(bmp,r.x/k,r.y/k,r.w/k,r.h/k,0,0,o.width,o.height);o.toBlob(bl=>done(bl),'image/jpeg',.92)});
+  d.oncancel=()=>res(null);d.showModal()})}
 async function ghUpload(path,b64){const r=await fetch('https://api.github.com/repos/'+GHREPO+'/contents/portfolio/'+path,{method:'PUT',headers:{'Authorization':'Bearer '+GH,'Accept':'application/vnd.github+json'},body:JSON.stringify({message:'Portfolio: add '+path,content:b64,branch:'main'})});if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error((r.status===401||r.status===403?'auth':'http')+': '+r.status+' '+m)}}
 const readB64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)});
-async function shrink(file){if(!/^image\//.test(file.type)||/gif|svg/.test(file.type))return file;const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}
-(()=>{const d=document.getElementById('addDlg'),sel=document.getElementById('adSec'),nw=document.getElementById('adNew'),msg=d.querySelector('.msg');
-  const fill=()=>{sel.innerHTML='<option value="__new">New section…</option>'+[...document.querySelectorAll('section[id]')].filter(x=>!x.closest('#focusView')&&x.querySelector('h2')).map(x=>`<option value="${x.id}">${x.querySelector('h2').textContent.replace(/[<>&]/g,'')}</option>`).join('');sel.value=sel.options[1]?sel.options[1].value:'__new';nw.hidden=sel.value!=='__new'};
-  sel.addEventListener('change',()=>{nw.hidden=sel.value!=='__new'});
-  document.getElementById('visAdd').addEventListener('click',()=>{fill();msg.textContent='';d.querySelector('form').reset();nw.hidden=sel.value!=='__new';d.showModal()});
+async function shrink(file){if(!/^image\//.test(file.type||'image/jpeg')||/gif|svg/.test(file.type))return file;const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}
+(()=>{const d=document.getElementById('addDlg'),sel=document.getElementById('adSec'),pos=document.getElementById('adPos'),aft=document.getElementById('adAfter'),it=document.getElementById('adItem'),nw=document.getElementById('adNew'),msg=d.querySelector('.msg');
+  const esc=x=>x.replace(/[<>&"]/g,'');const secs=()=>[...document.querySelectorAll('section[id]')].filter(x=>!x.closest('#focusView')&&x.querySelector('h2'));
+  const nm=el=>{const c=el.querySelector('figcaption');return c?c.textContent.trim().slice(0,70):'صورة بدون وصف'};
+  const fillPos=()=>{const sec=document.getElementById(sel.value);const figs=sec?getItems().filter(x=>x.tagName==='FIGURE'&&x.closest('section')===sec):[];
+    pos.innerHTML='<option value="^">في أول القسم</option>'+figs.map((f,i)=>`<option value="${esc(keyOf(f))}">بعد: ${esc(nm(f))}</option>`).join('')+'<option value="$" selected>في آخر القسم</option>'};
+  const mode=()=>d.querySelector('input[name=adK]:checked').value;
+  const sync=()=>{const m=mode();it.hidden=m!=='item';nw.hidden=m!=='sec';document.getElementById('adFopt').hidden=m!=='sec'};
+  const fill=()=>{const S=secs();sel.innerHTML=S.map(x=>`<option value="${x.id}">${esc(x.querySelector('h2').textContent)}</option>`).join('');aft.innerHTML='<option value="">في أول الصفحة</option>'+S.filter(x=>x.parentNode===document.body).map(x=>`<option value="${x.id}">بعد: ${esc(x.querySelector('h2').textContent)}</option>`).join('');fillPos()};
+  sel.addEventListener('change',fillPos);d.querySelectorAll('input[name=adK]').forEach(r=>r.addEventListener('change',sync));
+  document.getElementById('visAdd').addEventListener('click',()=>{d.querySelector('form').reset();fill();sync();msg.textContent='';d.showModal()});
   d.querySelector('.cancel').addEventListener('click',()=>d.close());
-  d.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();const f=document.getElementById('adF').files[0];let secId=sel.value;
-    if(secId==='__new'&&!v('adT')){msg.textContent='Write a title for the new section.';return}
-    if(secId!=='__new'&&!f){msg.textContent='Choose a photo or video to add.';return}
-    if(f&&/^video\//.test(f.type)&&f.size>45e6){msg.textContent='This video is larger than 45 MB. Shorten or compress it first.';return}
-    msg.textContent='Uploading…';try{
-      if(secId==='__new'){const sd={id:'u-'+Date.now().toString(36),title:v('adT'),titleAr:v('adTa'),text:v('adX'),textAr:v('adXa')};L.secs.push(sd);buildSec(sd);secId=sd.id}
-      if(f){const isV=/^video\//.test(f.type);const blob=await shrink(f);const ext=isV?(f.name.split('.').pop()||'mp4').toLowerCase():'jpg';const path=(isV?'vid/':'img/')+'u_'+Date.now().toString(36)+'.'+ext;
-        await ghUpload(path,await readB64(blob));blobs[path]=URL.createObjectURL(blob);const it={id:'a'+Date.now().toString(36),sec:secId,src:path,kind:isV?'video':'image',cap:v('adC'),capAr:v('adCa')};L.added.push(it);addFig(it)}
-      recordSecs();dirty++;if(LANG==='ar')translateTree(document.body);applyVis();upd();d.close();document.getElementById(secId).scrollIntoView({block:'start'})}
-    catch(err){msg.textContent=(/^auth/.test(err.message)?'GitHub refused the upload. Check that your key has Contents: Read and write on this repository. ':'Upload failed. ')+'('+err.message+')'}})})();
+  d.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();let f=document.getElementById('adF').files[0];const m=mode();
+    if(m==='sec'&&!v('adT')){msg.textContent='اكتب عنوان القسم الجديد.';return}
+    if(m==='item'&&!f){msg.textContent='اختار صورة أو فيديو.';return}
+    const isV=f&&/^video\//.test(f.type);if(isV&&f.size>45e6){msg.textContent='الفيديو أكبر من 45 ميجا، صغّره الأول.';return}
+    let blob=f;if(f&&!isV){d.close();blob=await cropImage(f);if(!blob){d.showModal();return}d.showModal()}
+    msg.textContent='بيترفع…';try{let secId=sel.value,after=pos.value==='$'?'':pos.value;
+      if(m==='sec'){const sd={id:'u-'+Date.now().toString(36),title:v('adT'),titleAr:v('adTa'),text:v('adX'),textAr:v('adXa'),after:aft.value};L.secs.push(sd);buildSec(sd);secId=sd.id;after=''}
+      if(blob){blob=await shrink(blob);const path=(isV?'vid/':'img/')+'u_'+Date.now().toString(36)+'.'+(isV?(f.name.split('.').pop()||'mp4').toLowerCase():'jpg');
+        await ghUpload(path,await readB64(blob));blobs[path]=URL.createObjectURL(blob);const item={id:'a'+Date.now().toString(36),sec:secId,after,src:path,kind:isV?'video':'image',cap:v('adC'),capAr:v('adCa')};L.added.push(item);addFig(item);
+        const fe=document.querySelector('[data-added="'+item.id+'"]');if(fe)recordFigs(fe.parentNode)}
+      recordSecs();dirty++;if(LANG==='ar')translateTree(document.body);applyVis();upd();d.close();const tgt=document.querySelector('[data-added]:last-of-type')||document.getElementById(secId);(document.getElementById(secId)).scrollIntoView({block:'start'})}
+    catch(err){msg.textContent=(/^auth/.test(err.message)?'GitHub رفض الرفع. اتأكد إن المفتاح معاه Contents: Read and write. ':'الرفع فشل. ')+'('+err.message+')'}})})();
 async function ghSignIn(key){const r=await fetch('https://api.github.com/repos/'+GHREPO,{headers:{'Authorization':'Bearer '+key,'Accept':'application/vnd.github+json'}});if(!r.ok)return false;const j=await r.json();return !!(j.permissions&&j.permissions.push)}
 if(/github\.io$/.test(location.hostname)){let k=null;try{k=localStorage.getItem('ghAdminKey')}catch(e){}
   const wantAdmin=new URLSearchParams(location.search).has('admin');
@@ -595,7 +631,7 @@ function openHidden(){const d=document.getElementById('hidDlg'),list=d.querySele
     if(m)r.appendChild(th);r.append(t,g,sh);list.appendChild(r)});
   d.querySelector('.cancel').onclick=()=>d.close();d.showModal()}
 vh.addEventListener('click',openHidden);
-vb.addEventListener('click',async()=>{let sv=false;if(edit&&dirty){if(!await saveVis())return;sv=true}edit=!edit;vb.textContent=edit?'Save and finish':'Show / hide items';if(!edit&&!sv)vn.textContent='';upd();applyVis()});
+vb.addEventListener('click',async()=>{let sv=false;if(edit&&dirty){if(!await saveVis())return;sv=true}edit=!edit;vb.textContent=edit?'احفظ وخلّص':'تعديل البورتفوليو';if(!edit&&!sv)vn.textContent='';upd();applyVis()});
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 if(window.claude&&window.claude.use){window.claude.use('artifact').then(a=>{if(a){art=a;document.getElementById('visBar').hidden=false}}).catch(()=>{})}
 lb.querySelector('button').addEventListener('click',()=>lb.close());
