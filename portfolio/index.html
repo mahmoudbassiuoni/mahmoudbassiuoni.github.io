@@ -412,6 +412,9 @@ section > .w > .vtools{top:-8px;left:auto;right:18px}
 .edlg textarea{min-height:70px}
 .grid video{aspect-ratio:3/4;object-fit:cover}
 figure[data-size]>img,figure[data-size]>video{max-height:80vh;width:100%}
+.vflex{display:flex!important;flex-wrap:wrap;align-items:stretch;columns:auto!important}
+.vflex>figure{flex:none;margin:0!important}
+@media(max-width:560px){.vflex>figure{width:calc(50% - 6px)!important}}
 .vgrip{position:absolute;bottom:6px;right:6px;z-index:5;width:26px;height:26px;border-radius:4px;background:#ff5a3c;cursor:nwse-resize;touch-action:none;box-shadow:0 0 0 2px #fff}
 html[dir=rtl] .vgrip{right:auto;left:6px;cursor:nesw-resize}
 body.vedit figure>figcaption{padding-inline:38px}
@@ -534,14 +537,19 @@ function applyLayout(j){if(!j)return;L.order=j.order&&typeof j.order==='object'?
   Object.keys(L.repl).forEach(k=>{if(!k.startsWith('f:')){L.repl['f:'+k]=L.repl[k];delete L.repl[k]}});
   getItems().filter(x=>x.tagName==='FIGURE').forEach(f=>{const n=L.repl[keyOf(f)];const m=f.querySelector('img,video');if(n&&m)swapMedia(m,m.dataset.orig||m.getAttribute('src'),typeof n==='string'?{src:n}:n)});
   Object.entries(L.text).forEach(([k,v])=>setText(k,v));
-  getItems().filter(x=>x.tagName==='FIGURE').forEach(f=>setSize(f,L.size[keyOf(f)]||1));
+  getItems().filter(x=>x.tagName==='FIGURE').forEach(f=>setSize(f,L.size[keyOf(f)]||null));
+  document.querySelectorAll('.vflex').forEach(c=>[...c.children].filter(x=>x.tagName==='FIGURE'&&!(L.size[keyOf(x)]||{}).w).forEach(x=>applyW(x,25)));
   if(typeof LANG!=='undefined'&&LANG==='ar')translateTree(document.body)}
 function swapMedia(m,o,r){const wantV=r.kind?r.kind==='video':m.tagName==='VIDEO';let el=m;
   if(wantV!==(m.tagName==='VIDEO')){el=document.createElement(wantV?'video':'img');if(wantV){el.controls=true;el.muted=true;el.playsInline=true;el.preload='metadata'}else{el.loading='lazy';el.alt=m.getAttribute('alt')||''}m.replaceWith(el)}
   el.dataset.orig=o;el.setAttribute('src',blobs[r.src]||r.src);if(el.tagName==='VIDEO')el.removeAttribute('poster');return el}
+const isHero=f=>!!f.closest('.pair');
+function applyW(f,w){const g=parseFloat(getComputedStyle(f.parentElement).columnGap)||12;f.style.width='calc('+w+'% - '+(g*(1-w/100)).toFixed(2)+'px)'}
 function setSize(f,v){if(typeof v==='number')v=v===2?{c:2}:v===3?{c:'full'}:null;const m=f.querySelector(':scope > img, :scope > video');
-  if(!v){f.removeAttribute('data-size');f.style.gridColumn='';if(m){m.style.removeProperty('aspect-ratio');m.style.removeProperty('object-fit');m.style.removeProperty('height')}return}
-  f.dataset.size='1';f.style.gridColumn=v.c==='full'?'1 / -1':(v.c>1?'span '+v.c:'');if(m&&v.r){m.style.setProperty('aspect-ratio',String(v.r),'important');m.style.setProperty('object-fit','contain','important');m.style.setProperty('height','auto','important')}}
+  if(!v){f.removeAttribute('data-size');f.style.gridColumn='';f.style.width='';if(m){m.style.removeProperty('aspect-ratio');m.style.removeProperty('object-fit');m.style.removeProperty('height')}return}
+  f.dataset.size='1';
+  if(v.w&&!isHero(f)){f.parentElement.classList.add('vflex');applyW(f,v.w);f.style.gridColumn=''}else f.style.gridColumn=v.c==='full'?'1 / -1':(v.c>1?'span '+v.c:'');
+  if(m&&v.r){m.style.setProperty('aspect-ratio',String(v.r),'important');m.style.setProperty('object-fit','contain','important');m.style.setProperty('height','auto','important')}}
 function gridInfo(c){const cs=getComputedStyle(c);if(cs.display==='contents')return gridInfo(c.parentElement);const t=cs.gridTemplateColumns;const n=t&&t!=='none'?t.split(' ').length:1;const gap=parseFloat(cs.columnGap)||0;const w=c.getBoundingClientRect().width;return{n,gap,col:(w-gap*(n-1))/n}}
 function elOfKey(k){if(k.startsWith('s:'))return document.getElementById(k.slice(2));return getItems().find(f=>f.tagName==='FIGURE'&&keyOf(f)===k)}
 function setText(k,v){const el=elOfKey(k);if(!el||!v||!v.en)return;if(v.ar)AR[v.en]=v.ar;
@@ -571,19 +579,32 @@ function moveEl(el,act){const isS=el.tagName==='SECTION';const sib=d=>{let x=d<0
 applyVis();
 let rs=null;
 document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.vgrip');if(!g||!edit)return;e.preventDefault();e.stopPropagation();const f=g.parentElement,m=f.querySelector(':scope > img, :scope > video');if(!m)return;
-  const gi=gridInfo(f.parentElement),fr=f.getBoundingClientRect(),mr=m.getBoundingClientRect();g.setPointerCapture(e.pointerId);
-  const tag=document.createElement('span');tag.className='vsizetag';f.appendChild(tag);rs={f,m,g,gi,x:e.clientX,y:e.clientY,w:fr.width,h:mr.height,tag,rtl:document.documentElement.dir==='rtl'};f.removeAttribute('draggable')},true);
+  const par=f.parentElement,hero=isHero(f);const fr=f.getBoundingClientRect(),mr=m.getBoundingClientRect();g.setPointerCapture(e.pointerId);
+  let row=[],cw=0,base={};
+  if(!hero){const kids=[...par.children].filter(x=>x.tagName==='FIGURE'&&x.offsetParent!==null);cw=par.getBoundingClientRect().width;
+    if(!par.classList.contains('vflex')){const tops={};kids.forEach(x=>{const t=Math.round(x.getBoundingClientRect().top);tops[t]=(tops[t]||0)+1});const perRow=Math.max(...Object.values(tops));const spans=kids.map(x=>{const gi=gridInfo(par);return Math.max(1,Math.round((x.getBoundingClientRect().width+gi.gap)/(gi.col+gi.gap)))});par.classList.add('vflex');kids.forEach((x,i)=>{const pc=+(100*spans[i]/Math.max(perRow,1)).toFixed(2);applyW(x,pc);const k=keyOf(x);L.size[k]={...(L.size[k]||{}),w:pc};delete L.size[k].c})}
+    const top=f.getBoundingClientRect().top;row=kids.filter(x=>Math.abs(x.getBoundingClientRect().top-top)<6);
+    row.forEach(x=>{base[keyOf(x)]=(L.size[keyOf(x)]||{}).w||+(100*x.getBoundingClientRect().width/cw).toFixed(2)})}
+  const tag=document.createElement('span');tag.className='vsizetag';f.appendChild(tag);
+  rs={f,m,g,hero,par,row,cw,base,gi:hero?gridInfo(par):null,x:e.clientX,y:e.clientY,w:fr.width,h:mr.height,tag,rtl:document.documentElement.dir==='rtl'};f.removeAttribute('draggable')},true);
 const vguide=document.createElement('div');vguide.style.cssText='position:fixed;height:0;border-top:2px dashed #ff5a3c;z-index:30;pointer-events:none;display:none';document.body.appendChild(vguide);
 const snapH=(rs,h)=>{const top=rs.m.getBoundingClientRect().top,fr=rs.f.getBoundingClientRect(),capH=fr.bottom-rs.m.getBoundingClientRect().bottom;const T=8;let best=null;
   const sec=rs.f.closest('section[id],header[id]');[...(sec?sec.querySelectorAll('figure'):[])].forEach(o=>{if(o===rs.f||o.offsetParent===null)return;const ob=o.getBoundingClientRect();if(ob.bottom<top-40||ob.top>top+h+400)return;const om=o.querySelector(':scope > img, :scope > video');
     const c=[];if(om){const mb=om.getBoundingClientRect();c.push(mb.bottom,mb.top)}c.push(ob.bottom-capH,ob.top-capH);
     c.forEach(y=>{const d=Math.abs(top+h-y);if(d<T&&(!best||d<best.d))best={d,y,o}})});
   if(best){const cr=(sec.querySelector(':scope > .w')||sec).getBoundingClientRect();vguide.style.display='block';vguide.style.top=best.y+'px';vguide.style.left=cr.left+'px';vguide.style.width=cr.width+'px';return best.y-top}vguide.style.display='none';return h};
-document.addEventListener('pointermove',e=>{if(!rs)return;const {f,m,gi}=rs;let w=rs.w+(e.clientX-rs.x)*(rs.rtl?-1:1),h=Math.max(60,rs.h+(e.clientY-rs.y));
-  const c=Math.max(1,Math.min(gi.n,Math.round((w+gi.gap)/(gi.col+gi.gap))));const cw=c*gi.col+(c-1)*gi.gap;h=snapH(rs,h);const r=+(cw/h).toFixed(3);
-  f.style.gridColumn=c>=gi.n&&gi.n>1?'1 / -1':(c>1?'span '+c:'');m.style.setProperty('aspect-ratio',String(r),'important');m.style.setProperty('object-fit','contain','important');m.style.setProperty('height','auto','important');f.dataset.size='1';
-  rs.c=c;rs.r=r;rs.tag.textContent=(gi.n>1?c+' من '+gi.n+' أعمدة · ':'')+'الارتفاع '+Math.round(h)+'px'});
-document.addEventListener('pointerup',e=>{if(!rs)return;const {f,tag}=rs;tag.remove();vguide.style.display='none';if(rs.r){const k=keyOf(f);L.size[k]={c:rs.c>=rs.gi.n&&rs.gi.n>1?'full':rs.c,r:rs.r};dirty++;upd()}f.setAttribute('draggable','true');rs=null});
+document.addEventListener('pointermove',e=>{if(!rs)return;const {f,m}=rs;let w=rs.w+(e.clientX-rs.x)*(rs.rtl?-1:1),h=Math.max(60,rs.h+(e.clientY-rs.y));h=snapH(rs,h);
+  if(rs.hero){const gi=rs.gi;const c=Math.max(1,Math.min(gi.n,Math.round((w+gi.gap)/(gi.col+gi.gap))));const cw=c*gi.col+(c-1)*gi.gap;rs.c=c;rs.r=+(cw/h).toFixed(3);f.style.gridColumn=c>=gi.n&&gi.n>1?'1 / -1':(c>1?'span '+c:'');rs.tag.textContent='الارتفاع '+Math.round(h)+'px'}
+  else{const k=keyOf(f),others=rs.row.filter(x=>x!==f);const otherBase=others.reduce((t,x)=>t+rs.base[keyOf(x)],0);
+    const minP=8,maxP=others.length?100-minP*others.length:100;let pc=Math.max(minP,Math.min(maxP,100*w/rs.cw));
+    if(!others.length)pc=Math.max(minP,Math.min(100,100*w/rs.cw));
+    const left=Math.max(0,(others.length?100:(rs.base[k]+otherBase))-pc);rs.widths={[k]:+pc.toFixed(2)};
+    others.forEach(x=>{const kx=keyOf(x);const v=otherBase?left*rs.base[kx]/otherBase:left/others.length;rs.widths[kx]=+Math.max(minP,v).toFixed(2);applyW(x,rs.widths[kx])});
+    applyW(f,pc);const realW=pc/100*rs.cw;rs.r=+(realW/h).toFixed(3);rs.tag.textContent='العرض '+Math.round(pc)+'% · الارتفاع '+Math.round(h)+'px'}
+  m.style.setProperty('aspect-ratio',String(rs.r),'important');m.style.setProperty('object-fit','contain','important');m.style.setProperty('height','auto','important');f.dataset.size='1'});
+document.addEventListener('pointerup',e=>{if(!rs)return;const {f,tag}=rs;tag.remove();vguide.style.display='none';
+  if(rs.r){const k=keyOf(f);if(rs.hero)L.size[k]={c:rs.c>=rs.gi.n&&rs.gi.n>1?'full':rs.c,r:rs.r};else{Object.entries(rs.widths||{}).forEach(([kx,w])=>{L.size[kx]={...(L.size[kx]||{}),w}});L.size[k]={...(L.size[k]||{}),r:rs.r};delete L.size[k].c}dirty++;upd()}
+  f.setAttribute('draggable','true');rs=null});
 let dragEl=null;
 document.addEventListener('dragstart',e=>{const f=e.target.closest&&e.target.closest('figure');if(!edit||!f||!f.closest('section[id],header[id]'))return;dragEl=f;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','x')}catch(_){}});
 document.addEventListener('dragover',e=>{if(!dragEl)return;const f=e.target.closest('figure');if(f&&f!==dragEl&&f.parentNode===dragEl.parentNode){e.preventDefault();document.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover'));f.classList.add('dragover')}});
