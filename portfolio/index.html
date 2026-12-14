@@ -414,6 +414,7 @@ section > .w > .vtools{top:-8px;left:auto;right:18px}
 figure[data-size]>img,figure[data-size]>video{max-height:80vh;width:100%}
 .vgrip{position:absolute;bottom:6px;right:6px;z-index:5;width:26px;height:26px;border-radius:4px;background:#ff5a3c;cursor:nwse-resize;touch-action:none;box-shadow:0 0 0 2px #fff}
 html[dir=rtl] .vgrip{right:auto;left:6px;cursor:nesw-resize}
+body.vedit figure>figcaption{padding-inline:38px}
 .vgrip::after{content:'';position:absolute;inset:6px;border-right:2px solid #fff;border-bottom:2px solid #fff}
 html[dir=rtl] .vgrip::after{border-right:0;border-left:2px solid #fff}
 .vsizetag{position:absolute;bottom:38px;right:6px;z-index:5;background:#14181e;color:#fff;font:600 12px Barlow,sans-serif;padding:2px 8px;border-radius:10px}
@@ -572,11 +573,17 @@ let rs=null;
 document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.vgrip');if(!g||!edit)return;e.preventDefault();e.stopPropagation();const f=g.parentElement,m=f.querySelector(':scope > img, :scope > video');if(!m)return;
   const gi=gridInfo(f.parentElement),fr=f.getBoundingClientRect(),mr=m.getBoundingClientRect();g.setPointerCapture(e.pointerId);
   const tag=document.createElement('span');tag.className='vsizetag';f.appendChild(tag);rs={f,m,g,gi,x:e.clientX,y:e.clientY,w:fr.width,h:mr.height,tag,rtl:document.documentElement.dir==='rtl'};f.removeAttribute('draggable')},true);
+const vguide=document.createElement('div');vguide.style.cssText='position:fixed;height:0;border-top:2px dashed #ff5a3c;z-index:30;pointer-events:none;display:none';document.body.appendChild(vguide);
+const snapH=(rs,h)=>{const top=rs.m.getBoundingClientRect().top,fr=rs.f.getBoundingClientRect(),capH=fr.bottom-rs.m.getBoundingClientRect().bottom;const T=8;let best=null;
+  const sec=rs.f.closest('section[id],header[id]');[...(sec?sec.querySelectorAll('figure'):[])].forEach(o=>{if(o===rs.f||o.offsetParent===null)return;const ob=o.getBoundingClientRect();if(ob.bottom<top-40||ob.top>top+h+400)return;const om=o.querySelector(':scope > img, :scope > video');
+    const c=[];if(om){const mb=om.getBoundingClientRect();c.push(mb.bottom,mb.top)}c.push(ob.bottom-capH,ob.top-capH);
+    c.forEach(y=>{const d=Math.abs(top+h-y);if(d<T&&(!best||d<best.d))best={d,y,o}})});
+  if(best){const cr=(sec.querySelector(':scope > .w')||sec).getBoundingClientRect();vguide.style.display='block';vguide.style.top=best.y+'px';vguide.style.left=cr.left+'px';vguide.style.width=cr.width+'px';return best.y-top}vguide.style.display='none';return h};
 document.addEventListener('pointermove',e=>{if(!rs)return;const {f,m,gi}=rs;let w=rs.w+(e.clientX-rs.x)*(rs.rtl?-1:1),h=Math.max(60,rs.h+(e.clientY-rs.y));
-  const c=Math.max(1,Math.min(gi.n,Math.round((w+gi.gap)/(gi.col+gi.gap))));const cw=c*gi.col+(c-1)*gi.gap;const r=+(cw/h).toFixed(3);
+  const c=Math.max(1,Math.min(gi.n,Math.round((w+gi.gap)/(gi.col+gi.gap))));const cw=c*gi.col+(c-1)*gi.gap;h=snapH(rs,h);const r=+(cw/h).toFixed(3);
   f.style.gridColumn=c>=gi.n&&gi.n>1?'1 / -1':(c>1?'span '+c:'');m.style.setProperty('aspect-ratio',String(r),'important');m.style.setProperty('object-fit','contain','important');m.style.setProperty('height','auto','important');f.dataset.size='1';
   rs.c=c;rs.r=r;rs.tag.textContent=(gi.n>1?c+' من '+gi.n+' أعمدة · ':'')+'الارتفاع '+Math.round(h)+'px'});
-document.addEventListener('pointerup',e=>{if(!rs)return;const {f,tag}=rs;tag.remove();if(rs.r){const k=keyOf(f);L.size[k]={c:rs.c>=rs.gi.n&&rs.gi.n>1?'full':rs.c,r:rs.r};dirty++;upd()}f.setAttribute('draggable','true');rs=null});
+document.addEventListener('pointerup',e=>{if(!rs)return;const {f,tag}=rs;tag.remove();vguide.style.display='none';if(rs.r){const k=keyOf(f);L.size[k]={c:rs.c>=rs.gi.n&&rs.gi.n>1?'full':rs.c,r:rs.r};dirty++;upd()}f.setAttribute('draggable','true');rs=null});
 let dragEl=null;
 document.addEventListener('dragstart',e=>{const f=e.target.closest&&e.target.closest('figure');if(!edit||!f||!f.closest('section[id],header[id]'))return;dragEl=f;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','x')}catch(_){}});
 document.addEventListener('dragover',e=>{if(!dragEl)return;const f=e.target.closest('figure');if(f&&f!==dragEl&&f.parentNode===dragEl.parentNode){e.preventDefault();document.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover'));f.classList.add('dragover')}});
