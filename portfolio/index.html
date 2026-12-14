@@ -57,7 +57,7 @@ nav b,nav a{flex:none}
 .pair figure:first-child img{object-fit:contain}
 @media(max-width:820px){.hero{grid-template-columns:1fr}}
 </style>
-<nav><div class="w"><b>Mahmoud Nassar</b><a href="#laser">Laser &amp; sheet metal</a><a href="#panel">Electrical panel</a><a href="#cad">CAD files</a><a href="#models">3D models</a><a href="#door">CNC milling</a><a href="#grad">Research</a><a href="#acad-head">Academic</a><a href="#contact">Contact</a></div></nav>
+<nav><div class="w"><b>Mahmoud Nassar</b><a href="#laser">Laser &amp; sheet metal</a><a href="#panel">Electrical panel</a><a href="#cad">CAD files</a><a href="#models">3D models</a><a href="#door">CNC milling</a><a href="#grad">Research</a><a href="#acad-head">Academic</a><a href="#certs">Certificates</a><a href="#contact">Contact</a></div></nav>
 <header class="w hero">
   <div>
     <h1>Mahmoud Bassiouni Nassar</h1>
@@ -107,14 +107,14 @@ ul.pts{padding-left:20px;margin:12px 0}ul.pts li{margin:4px 0}
 
   <div class="two">
     <div>
-      <h3>Reverse engineering from worn parts and paper templates</h3>
+      <h3 id="reverse">Reverse engineering from worn parts and paper templates</h3>
       <p class="lede" style="margin-bottom:10px">Many customers arrive with a broken part or a hand-cut paper template. I measure and trace it, rebuild the geometry in SolidWorks or AutoCAD, check the fit, and send a clean DXF to the laser.</p>
       <ul class="pts"><li>Dimensioning worn or deformed parts to recover the original design</li><li>Turning paper and cardboard templates into accurate vectors</li><li>Matching hole positions and bend lines to the customer's assembly</li></ul>
     </div>
     <div class="row3" id="re"></div>
   </div>
 
-  <div class="two">
+  <div class="two" id="grill">
     <figure><video src="vid/grill.mp4" poster="vid/grill.jpg" controls muted playsinline preload="none"></video><figcaption>Sheet-metal grill body and lid, SolidWorks Sheet Metal assembly</figcaption></figure>
     <div>
       <h3>Sheet-metal design: model, unfold, cut, bend</h3>
@@ -295,6 +295,22 @@ footer h2{color:var(--bg)}
 footer a{color:var(--bg)}
 footer p{margin:8px 0}
 </style>
+<style>
+[id]{scroll-margin-top:64px}
+#certs .grid figure img{object-fit:contain;background:#fff;aspect-ratio:1.45;cursor:zoom-in}
+.flash{animation:flash 2.2s ease-out}
+@keyframes flash{0%,40%{box-shadow:0 0 0 4px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
+</style>
+<section id="certs"><div class="w">
+  <h2>Training certificates</h2>
+  <p class="lede">Industrial and institute training I completed during my studies. Tap a certificate to open it full size.</p>
+  <div class="grid">
+    <figure id="cert-cmrdi"><img loading="lazy" src="img/cert_cmrdi.jpg" alt="CMRDI (Central Metallurgical R&amp;D Institute), Manufacturing Technology Institute: training, 2–13 Feb 2025"><figcaption>CMRDI, Manufacturing Technology Institute: training, 2–13 Feb 2025</figcaption></figure>
+    <figure id="cert-gb"><img loading="lazy" src="img/cert_gb.jpg" alt="GB Academy: Mechanical Advanced Course, theory and practice, 16 Jun – 22 Jul 2024"><figcaption>GB Academy: Mechanical Advanced Course, 16 Jun – 22 Jul 2024</figcaption></figure>
+    <figure id="cert-ppc"><img loading="lazy" src="img/cert_ppc.jpg" alt="Petroleum Pipelines Company, Delta Region: summer training, 4–29 Aug 2024, grade Excellent"><figcaption>Petroleum Pipelines Company: summer training, Aug 2024 (Excellent)</figcaption></figure>
+    <figure id="cert-mdepc"><img loading="lazy" src="img/cert_mdepc.jpg" alt="Middle Delta Electricity Production Co.: power-plant summer training, 20 Aug – 8 Sep 2022"><figcaption>Middle Delta Electricity Production Co.: power-plant training, 2022</figcaption></figure>
+  </div>
+</div></section>
 <section><div class="w">
   <h2>Software</h2>
   <div class="sw" id="sw"></div>
@@ -386,6 +402,8 @@ document.addEventListener('click',e=>{const c=e.target.closest('.vchip');if(!c)r
 vb.addEventListener('click',()=>{edit=!edit;vb.textContent=edit?'Done editing':'Show / hide items';vn.textContent=edit?'Tap a green or red label to show or hide that item.':'';applyVis()});
 if(window.claude&&window.claude.use){window.claude.use('artifact').then(a=>{if(a){art=a;document.getElementById('visBar').hidden=false}}).catch(()=>{})}
 lb.querySelector('button').addEventListener('click',()=>lb.close());
+const goHash=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const el=document.getElementById(id);if(!el)return;el.classList.remove('vh');let p=el.closest('.vh');if(p)p.classList.remove('vh');const a=el.closest('details');if(a)a.open=true;if(el.closest('#acad')&&document.getElementById('acad').style.display==='none'){document.getElementById('acadBtn').click();}setTimeout(()=>{el.scrollIntoView({block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2300);if(id.startsWith('cert-')){const im=el.querySelector('img');li.src=im.src;lp.textContent=im.alt;if(!lb.open)lb.showModal();}},250);};
+addEventListener('hashchange',goHash);if(document.readyState==='complete')goHash();else addEventListener('load',goHash);
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close();});
 }
 </script>
