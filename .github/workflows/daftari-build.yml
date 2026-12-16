@@ -41,15 +41,23 @@ jobs:
           trim() { printf '%s' "$1" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; }
           export DAFTARI_KS_PASS="$(trim "$P1")"
           [ -n "$P2" ] && export DAFTARI_KEY_PASS="$(trim "$P2")"
-          ./gradlew --no-daemon -q assembleRelease
+          ./gradlew --no-daemon -q assembleSiteRelease assembleUptodownRelease
       - name: Check signature (must be the same key as the installed app)
         if: steps.sec.outputs.ok == 'true'
         run: |
-          APK=daftari-src/android-app/app/build/outputs/apk/release/app-release.apk
           AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
-          SHA=$($AS verify --print-certs "$APK" | grep -m1 'SHA-1 digest' | sed 's/.*: //')
-          echo "cert $SHA"
-          [ "$SHA" = "04c32e41d96af5c5f9947299f7e18a31b2c2a9b2" ] || { echo "::error::wrong signing key"; exit 1; }
+          for APK in daftari-src/android-app/app/build/outputs/apk/site/release/app-site-release.apk daftari-src/android-app/app/build/outputs/apk/uptodown/release/app-uptodown-release.apk; do
+            SHA=$($AS verify --print-certs "$APK" | grep -m1 'SHA-1 digest' | sed 's/.*: //')
+            echo "cert $SHA  $APK"
+            [ "$SHA" = "04c32e41d96af5c5f9947299f7e18a31b2c2a9b2" ] || { echo "::error::wrong signing key"; exit 1; }
+          done
+      # the Uptodown APK is not put on the site: download it from this run's Artifacts and upload it to Uptodown
+      - name: Keep the Uptodown APK
+        if: steps.sec.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: daftari-uptodown
+          path: daftari-src/android-app/app/build/outputs/apk/uptodown/release/app-uptodown-release.apk
       - name: Publish APK and version.json
         if: steps.sec.outputs.ok == 'true'
         run: |
@@ -58,7 +66,7 @@ jobs:
           CODE=$(grep -oP "versionCode\s+\K[0-9]+" $G); NAME=$(grep -oP "versionName\s+'\K[^']+" $G)
           OLD=$(python3 -c "import json;print(json.load(open('version.json'))['code'])")
           if [ "$CODE" -le "$OLD" ]; then echo "version $CODE is not newer than $OLD — built and checked only"; echo "skip=1" >> "$GITHUB_ENV"; exit 0; fi
-          cp daftari-src/android-app/app/build/outputs/apk/release/app-release.apk daftari.apk
+          cp daftari-src/android-app/app/build/outputs/apk/site/release/app-site-release.apk daftari.apk
           python3 - "$CODE" "$NAME" <<'PY'
           import json, sys
           v = json.load(open('version.json', encoding='utf-8'))

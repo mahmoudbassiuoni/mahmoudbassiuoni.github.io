@@ -28,9 +28,27 @@ android {
         applicationId 'com.mahmoud.daftari'
         minSdk 24
         targetSdk 36
-        versionCode 57
-        versionName '2.3.24'
+        versionCode 58
+        versionName '2.3.25'
         resValue 'string', 'upd_json', 'https://mahmoudbassiuoni.github.io/version.json'
+    }
+
+    buildFeatures { buildConfig true }
+
+    // Two builds from the same code, same package name and same key:
+    //   site     = the APK on mahmoudbassiuoni.github.io, updates itself from version.json (as before)
+    //   uptodown = for Uptodown (and other stores): no self-update, no install-other-apps permission;
+    //              the store delivers updates.
+    flavorDimensions 'store'
+    productFlavors {
+        site {
+            dimension 'store'
+            buildConfigField 'boolean', 'SELF_UPDATE', 'true'
+        }
+        uptodown {
+            dimension 'store'
+            buildConfigField 'boolean', 'SELF_UPDATE', 'false'
+        }
     }
 
     signingConfigs {

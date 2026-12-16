@@ -186,9 +186,11 @@ public class MainActivity extends Activity {
 
         setupWeb();
         takeIntent(getIntent());
-        UpdJob.ensure(this);
-        UpdJob.channel(this);
-        Push.subscribe(this);
+        if (BuildConfig.SELF_UPDATE) {   // store builds get updates from the store
+            UpdJob.ensure(this);
+            UpdJob.channel(this);
+            Push.subscribe(this);
+        }
 
         if (Build.VERSION.SDK_INT >= 33) {
             backCb = this::handleBack;
@@ -231,6 +233,7 @@ public class MainActivity extends Activity {
     }
 
     void checkUpdate(boolean force) {
+        if (!BuildConfig.SELF_UPDATE) return;
         long now = System.currentTimeMillis();
         if (!force && now - updLastCheck < 5 * 60_000L) return;
         updLastCheck = now;
@@ -255,6 +258,7 @@ public class MainActivity extends Activity {
     }
 
     void maybeBlockForUpdate() {
+        if (!BuildConfig.SELF_UPDATE) return;
         String b = appPrefs().getString("upd", null);
         if (b == null || isFinishing()) return;
         try {
@@ -641,8 +645,8 @@ public class MainActivity extends Activity {
         // app on screen: record bank messages the moment they arrive
         NotiL.live = () -> ui.post(() -> { if (web != null) web.evaluateJavascript("window.__bankPull&&window.__bankPull()", null); });
         NotiL.clearNote(this);
-        UpdJob.live = () -> ui.post(() -> { appPrefs(); maybeBlockForUpdate(); });
-        if (updPendingPermission && (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls())) {
+        if (BuildConfig.SELF_UPDATE) UpdJob.live = () -> ui.post(() -> { appPrefs(); maybeBlockForUpdate(); });
+        if (BuildConfig.SELF_UPDATE && updPendingPermission && (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls())) {
             updPendingPermission = false;
             try {
                 String url = new JSONObject(appPrefs().getString("upd", "{}")).optString("url", "https://mahmoudbassiuoni.github.io/daftari.apk");
@@ -925,7 +929,10 @@ public class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface public boolean selfUpdate() { return BuildConfig.SELF_UPDATE; }
+
         @JavascriptInterface public void previewUpdate() {
+            if (!BuildConfig.SELF_UPDATE) return;
             ui.post(() -> {
                 try {
                     updPreview = true;
@@ -1019,6 +1026,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public String testUpdNote() {
+            if (!BuildConfig.SELF_UPDATE) return "off";
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm == null || !nm.areNotificationsEnabled()) return "off";
             UpdJob.notifyUpdate(MainActivity.this, "تجربة", "• ده شكل الإشعار اللي هيوصلك لما ينزل تحديث");
