@@ -1,4 +1,6 @@
-# Publishes the Firestore rules of the Firebase project shared by two apps (uses secret FCM_SA):
+# Publishes the Firestore rules of the Firebase project shared by two apps.
+# Uses secret RULES_SA (a service account that may only publish rules) when it is set,
+# otherwise FCM_SA as before, so the push key does not need the rules permission.
 #   firebase/firestore.rules -> Daftari (edit this one for Daftari)
 #   firebase/rasd.rules      -> Rasd    (added automatically; Daftari edits can never drop it)
 name: Deploy Firestore rules
@@ -11,9 +13,9 @@ jobs:
   rules:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - env:
-          FCM_SA: ${{ secrets.FCM_SA }}
+          FCM_SA: ${{ secrets.RULES_SA || secrets.FCM_SA }}
         run: |
           pip install -q google-auth requests
           python3 - <<'PY'
