@@ -1,1 +1,1 @@
-{"versionCode": 144, "versionName": "3.38.9", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Release build instead of debug: hidden files can't be read over USB (3.38.9) (#125)"}
+{"versionCode": 145, "versionName": "4.0.0", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Websites can't put files in the hidden files without a tap (4.0.0) (#126)"}
