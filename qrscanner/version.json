@@ -1,1 +1,1 @@
-{"versionCode": 146, "versionName": "4.0.1", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Updater fallback finds the real file, tests run before every build, README matches how updates ship (4.0.1) (#127)"}
+{"versionCode": 147, "versionName": "4.0.2", "apkUrl": "https://mahmoudbassiuoni.github.io/qrscanner/app.apk", "releaseNotes": "Hidden files are encrypted on the phone (4.0.2) (#128)"}
