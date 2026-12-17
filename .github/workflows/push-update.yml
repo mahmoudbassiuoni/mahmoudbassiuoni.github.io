@@ -1,12 +1,15 @@
 # Sends an instant "new update" notification to every phone with Daftari
-# whenever version.json changes. Needs the repo secret FCM_SA
-# (Firebase service-account JSON). Without it, this step is skipped.
+# whenever version.json changes. Signs in to Google Cloud without a key (app-push),
+# or with the old FCM_SA secret if that fails. Without either, this step is skipped.
 name: Notify new Daftari version
 on:
   push:
     branches: [main]
     paths: [version.json, push-test.txt]
   workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write   # keyless sign-in to Google Cloud
 jobs:
   notify:
     runs-on: ubuntu-latest
@@ -14,11 +17,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+      - name: Sign in to Google Cloud without a key
+        id: gcp
+        continue-on-error: true   # if it fails, the steps below fall back to the old key secret
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/539562884900/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: app-push@daftari-515600.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/firebase.messaging,https://www.googleapis.com/auth/datastore
+          create_credentials_file: false
       - name: Send push to topic "updates"
         env:
           FCM_SA: ${{ secrets.FCM_SA }}
+          GCP_TOKEN: ${{ steps.gcp.outputs.access_token }}
+          GCP_PROJECT: daftari-515600
         run: |
-          if [ -z "$FCM_SA" ]; then echo "FCM_SA secret not set — skipping"; exit 0; fi
+          if [ -z "$GCP_TOKEN$FCM_SA" ]; then echo "FCM_SA secret not set — skipping"; exit 0; fi
           pip install -q google-auth requests
           python3 - <<'PY'
           import json, os, subprocess, requests
@@ -46,16 +61,19 @@ jobs:
                       print('wait:', e)
                   time.sleep(15)
               time.sleep(20)
-          sa = json.loads(os.environ['FCM_SA'])
-          cred = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/firebase.messaging'])
-          cred.refresh(Request())
+          if os.environ.get('GCP_TOKEN'):   # keyless sign-in (Workload Identity Federation)
+              pid = os.environ['GCP_PROJECT']; token = os.environ['GCP_TOKEN']; print('auth: keyless')
+          else:                             # old way: service-account key in the FCM_SA secret
+              sa = json.loads(os.environ['FCM_SA']); pid = sa['project_id']
+              cred = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/firebase.messaging'])
+              cred.refresh(Request()); token = cred.token; print('auth: key secret')
           notes = (v.get('notes') or 'افتح دفتري ونزّل التحديث').replace('• ', '')
           msg = {'message': {
               'topic': 'updates',
               'notification': {'title': 'تجربة إشعارات دفتري ✅' if test else 'تحديث جديد لدفتري (%s)' % v.get('name', ''), 'body': 'لو الإشعار ده وصلك، يبقى إشعارات التحديث الفورية شغالة' if test else notes},
               'data': {'code': '0' if test else str(v.get('code', '')), 'name': str(v.get('name', ''))},
               'android': {'priority': 'high', 'notification': {'channel_id': 'daftari_updates', 'color': '#0C3B3A'}}}}
-          r = requests.post('https://fcm.googleapis.com/v1/projects/%s/messages:send' % sa['project_id'],
-                            headers={'Authorization': 'Bearer ' + cred.token}, json=msg, timeout=30)
+          r = requests.post('https://fcm.googleapis.com/v1/projects/%s/messages:send' % pid,
+                            headers={'Authorization': 'Bearer ' + token}, json=msg, timeout=30)
           print(r.status_code, r.text[:300]); r.raise_for_status()
           PY
