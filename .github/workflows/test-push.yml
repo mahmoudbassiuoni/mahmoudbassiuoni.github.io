@@ -1,0 +1,38 @@
+# One-off: sends ONE test notification to topic "rasd-admin" (only the admin's own phone
+# subscribes to it) to prove the keyless sign-in as app-push can send pushes.
+# Runs only on pushes to this working branch; it is not on main.
+name: Test keyless push (admin only)
+on:
+  push:
+    branches: [claude/project-thread-1igek8]
+    paths: [.github/workflows/test-push.yml]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sign in to Google Cloud without a key
+        id: gcp
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/539562884900/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: app-push@daftari-515600.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/firebase.messaging
+          create_credentials_file: false
+      - name: Send one test push to the admin
+        env:
+          GCP_TOKEN: ${{ steps.gcp.outputs.access_token }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request
+          msg = {'message': {'topic': 'rasd-admin',
+                 'notification': {'title': 'تجربة إشعار رصد ✅', 'body': 'لو الإشعار ده وصلك، يبقى الإشعارات من غير مفتاح شغالة'},
+                 'data': {'req': '1', 'e': '(تجربة)', 'k': 'app'},
+                 'android': {'priority': 'high', 'notification': {'channel_id': 'rasd_reqs', 'color': '#2F6BFF', 'icon': 'ic_stat'}}}}
+          req = urllib.request.Request('https://fcm.googleapis.com/v1/projects/daftari-515600/messages:send',
+                data=json.dumps(msg).encode(), headers={'Authorization': 'Bearer ' + os.environ['GCP_TOKEN'], 'Content-Type': 'application/json'})
+          r = urllib.request.urlopen(req, timeout=30); print('auth: keyless'); print('push', r.status)
+          PY
