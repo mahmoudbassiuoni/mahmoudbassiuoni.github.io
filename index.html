@@ -327,6 +327,37 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
 .ailog .chip{white-space:normal;text-align:start;line-height:1.5}
 .bars .br.on .t span{font-weight:700}
 .catpick{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 2px}.catpick .chip{min-height:34px;padding:5px 11px;font-size:13.5px}.catpick .chip.on{background:var(--cc,var(--hero));border-color:var(--cc,var(--hero));color:#fff}.catpick .chip b{font-weight:700}
+.ailog,.aib,.aib.u,.aib.a{all:unset}
+#aiFab{position:fixed;inset-inline-end:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:6;width:54px;height:54px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--hero) 55%,#5fd3b8),var(--hero) 70%);box-shadow:0 10px 24px rgb(12 59 58/.38),inset 0 1px 0 rgb(255 255 255/.22);transition:transform .15s}
+#aiFab:active{transform:scale(.93)}#aiFab .i{width:26px;height:26px;color:#fff;fill:rgb(255 255 255/.28)}
+body.booting #aiFab{display:none}
+.card.aicard{display:flex;flex-direction:column;height:min(90vh,780px);max-height:none;padding:0;overflow:hidden}
+.aihd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card);flex:none}
+.aihd div{flex:1;min-width:0;line-height:1.35}.aihd b{display:block;font-size:16px}.aihd small{color:var(--mute);font-size:12.5px;display:flex;align-items:center;gap:5px}
+.aihd small:before{content:"";width:7px;height:7px;border-radius:50%;background:#2fbf71}
+.aihd .ib{width:38px;height:38px;min-height:0}
+.aiav{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--hero) 55%,#5fd3b8),var(--hero) 70%)}
+.aiav .i{width:22px;height:22px;color:#fff;fill:rgb(255 255 255/.28)}.aiav.sm{width:28px;height:28px}.aiav.sm .i{width:16px;height:16px}.aiav.lg{width:64px;height:64px}.aiav.lg .i{width:34px;height:34px}
+.ailog{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:auto;padding:14px 12px 10px;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--bg)}
+.aim{display:flex;align-items:flex-end;gap:7px;justify-content:flex-start}.aim.a{flex-direction:row-reverse}
+.aib{display:block;max-width:82%;padding:10px 14px;border-radius:20px;line-height:1.75;white-space:pre-wrap;word-break:break-word;font-size:15px;box-sizing:border-box}
+.aib.u{background:var(--hero);color:#fff;border-end-start-radius:6px}
+.aib.a{background:var(--card);color:var(--ink);border:1px solid var(--line);border-end-end-radius:6px;box-shadow:0 1px 2px rgb(0 0 0/.05)}
+.aib.er{border-color:color-mix(in srgb,var(--minus) 55%,transparent);background:color-mix(in srgb,var(--minus) 7%,var(--card))}
+.aidots{display:flex;gap:5px;padding:14px 16px}.aidots i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:aiB 1.2s infinite ease-in-out}.aidots i:nth-child(2){animation-delay:.15s}.aidots i:nth-child(3){animation-delay:.3s}
+@keyframes aiB{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.aiact{display:block;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--soft);border:1px solid var(--line);white-space:normal;font-size:14px}
+.aiact span{display:block;margin-bottom:8px;font-weight:600}.aiact .btns{display:flex;gap:6px;margin:0}.aiact .btn{flex:1}
+.aiact .done{color:var(--plus);font-weight:700}
+.aiwel{margin:auto 0;text-align:center;padding:10px 6px}.aiwel .aiav{margin:0 auto 10px}.aiwel b{font-size:18px;display:block}.aiwel p{color:var(--mute);margin:6px auto 14px;max-width:34em;line-height:1.7}
+.aisug{display:grid;gap:8px}.aisug button{font:inherit;font-size:14.5px;text-align:start;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px 14px;line-height:1.5}
+.aisug button:active{background:var(--soft)}
+.aiin{display:flex;align-items:flex-end;gap:8px;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);flex:none}
+.aiin textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;line-height:1.5;max-height:120px;padding:10px 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);outline:none;box-sizing:border-box}
+.aiin textarea:focus{border-color:var(--hero)}
+.aisend{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;background:var(--hero);color:#fff}
+.aisend .i{width:22px;height:22px;color:#fff;transform:scaleX(-1)}.aisend:disabled{opacity:.45}
+@media(prefers-reduced-motion:reduce){.aidots i{animation:none}.ailog{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -353,6 +384,7 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
   <div id="sres" hidden></div>
   <main id="view"></main>
 </div>
+<button id="aiFab" type="button" aria-label="اسأل دفتري" title="اسأل دفتري"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></button>
 <nav><div class="in">
   <button data-v="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
   <button data-v="daily"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h13a3 3 0 0 1 0 6H3"/><circle cx="16" cy="13" r="1"/></svg>محفظتي</button>
@@ -605,7 +637,7 @@ function save(which='L'){
 }
 
 /* ---------- auto categories (work offline, learn from your corrections) ---------- */
-Object.assign(IC,{spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.4A9 9 0 0 1 20.6 9H15z"/>'});
+Object.assign(IC,{send:'<path d="M21 3L3 10.5l7.2 2.3L12.5 20z"/><path d="M21 3L10.2 12.8"/>',key:'<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3M14 8l2 2"/>',spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.4A9 9 0 0 1 20.6 9H15z"/>'});
 const CATS=[
  {id:'food',n:'أكل وشرب',c:'#d0860a',k:'اكل اكلت اكله غدا غداء فطار فطور عشا عشاء مطعم ماركت سوبرماركت سوبر_ماركت بقاله خضار خضروات فاكهه عيش خبز لحمه لحوم فراخ سمك كشري فول طعميه شاورما بيتزا برجر كريب حلويات حلواني ساندوتش سندوتش سندويتش طلبات talabat breadfast بريدفاست ماكدونالدز كنتاكي kfc mcdonald كارفور carrefour هايبر تموين جبنه بيض لبن زبادي رز مكرونه سكر وجبه سناكس شيبسي عصير مياه_معدنيه حواوشي كبده مشويات فطير جزار فرارجي شاي اندومي'},
  {id:'cafe',n:'كافيهات وخروجات',c:'#b24f86',k:'كافيه قهوه كوفي coffee ستاربكس starbucks سينما خروجه فسحه ملاهي بلايستيشن شيشه'},
@@ -702,9 +734,10 @@ function aiRun(a){if(!aiActDesc(a))return false;
  if(a.type==='recat'){let n=0;for(const id of a.ids)for(const e of S.exp)if(e.id===id){e.cat=a.cat;n++}save();render();toast('اتغيّر قسم '+n.toLocaleString('ar-EG')+' مصروف',true);return true}
  if(a.type==='learn'){if(!S.catL||typeof S.catL!=='object')S.catL={};S.catL[ckey(a.note)]=a.cat;save();render();toast('تمام، هفتكرها',true);return true}
  if(a.type==='setBudget'){S.budget=Math.round(+a.amount)||0;save();render();toast(S.budget?'اتحطت الميزانية':'اتشالت الميزانية',true);return true}return false}
-const aiBubble=(m,i)=>m.r==='u'?`<div class="aib u">${esc(m.t)}</div>`:`<div class="aib a${m.err?' er':''}">${esc(m.t)}${(m.acts||[]).map((a,j)=>{const d=aiActDesc(a);if(!d)return '';return `<div class="aiact"><span>${esc(d)}</span>${a.done===1?'<b class="pl">✓ اتعمل</b>':a.done===-1?'<small class="muted">اتلغى</small>':`<button class="btn sm" data-act="aiDo" data-i="${i}" data-j="${j}">نفّذ</button><button class="btn ghost sm" data-act="aiNo" data-i="${i}" data-j="${j}">لأ</button>`}</div>`}).join('')}</div>`;
+const aiAv=c=>`<span class="aiav${c?' '+c:''}">${ic('spark')}</span>`;
+const aiBubble=(m,i)=>m.r==='u'?`<div class="aim u"><div class="aib u">${esc(m.t)}</div></div>`:`<div class="aim a">${aiAv('sm')}<div class="aib a${m.err?' er':''}">${esc(m.t)}${(m.acts||[]).map((a,j)=>{const d=aiActDesc(a);if(!d)return '';return `<div class="aiact"><span>${esc(d)}</span>${a.done===1?'<div class="done">✓ اتعمل</div>':a.done===-1?'<small class="muted">اتلغى</small>':`<div class="btns"><button class="btn sm" data-act="aiDo" data-i="${i}" data-j="${j}">نفّذ</button><button class="btn ghost sm" data-act="aiNo" data-i="${i}" data-j="${j}">لأ</button></div>`}</div>`}).join('')}</div></div>`;
 const AI_SUG=['صرفت كام الشهر ده، وأكتر قسم بصرف فيه إيه؟','قارن مصروفي الشهر ده باللي فات','مين عليه فلوس ليا ومين ليه عندي؟','اقترح عليا إزاي أوفّر الشهر الجاي','سجّل ٥٠ جنيه مواصلات النهارده'];
-function aiLogHTML(){return aiMsgs.length?aiMsgs.map(aiBubble).join('')+(aiBusy?'<div class="aib a aityping">بيفكّر…</div>':''):`<div class="box" style="padding:14px"><b>اسألني عن فلوسك</b><p class="muted" style="margin:4px 0 10px">بقرا حساباتك ومصاريفك وأرد عليك. ولو طلبت مني أسجّل أو أعدّل حاجة، بجهزها وإنت توافق عليها بزرار.</p><div class="chips" style="flex-wrap:wrap">${AI_SUG.map(q=>`<button type="button" class="chip" data-act="aiAsk" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`}
+function aiLogHTML(){return aiMsgs.length?aiMsgs.map(aiBubble).join('')+(aiBusy?`<div class="aim a">${aiAv('sm')}<div class="aib a aidots"><i></i><i></i><i></i></div></div>`:''):`<div class="aiwel">${aiAv('lg')}<b>أهلًا، أنا مساعد دفتري</b><p>اسألني عن مصاريفك وحساباتك وهرد عليك من أرقامك. ولو طلبت مني أسجّل أو أعدّل حاجة، بجهزها وإنت توافق عليها بزرار.</p><div class="aisug">${AI_SUG.map(q=>`<button type="button" data-act="aiAsk" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`}
 function aiPaint(){const L=$('aiLog');if(!L||!open||open.kind!=='ai')return;L.innerHTML=aiLogHTML();L.scrollTop=L.scrollHeight;const b=$('aiSend');if(b)b.disabled=aiBusy}
 async function aiAsk(q){q=String(q||'').trim();if(!q||aiBusy)return;if(!aiKey())return show({kind:'ai'});
  aiMsgs.push({r:'u',t:q.slice(0,1000)});aiBusy=true;aiSave();aiPaint();
@@ -1278,7 +1311,7 @@ function renderSheetKeep(){const c=$('card');if(!c||!c.querySelector('form'))ret
  for(const id in st.v){const e=$(id);if(!e||!c.contains(e))continue;if(e.type==='checkbox'||e.type==='radio'){if(e.checked!==st.v[id]){e.checked=st.v[id];e.dispatchEvent(new Event('change',{bubbles:true}))}}else if(e.type!=='file'&&e.value!==st.v[id]){e.value=st.v[id];e.dispatchEvent(new Event('input',{bubbles:true}))}}
  if(st.f){const e=$(st.f);if(e&&c.contains(e)){try{e.focus({preventScroll:true});if(st.sel)e.setSelectionRange(st.sel[0],st.sel[1])}catch(x){}}}c.scrollTop=st.scroll}
 function renderSheet(){
- const c=$('card'),k=open.kind;
+ const c=$('card'),k=open.kind;c.classList.toggle('aicard',k==='ai'&&!!aiKey()&&!open.key);
  if(k==='newP'){
   c.innerHTML=head('حساب جديد')+`<button class="btn" data-act="pickC" style="width:100%;margin-bottom:10px">${ic('book')}اختار من جهات الاتصال</button><form id="fNew" class="form"><label>الاسم</label><input id="nName" list="dl" autocomplete="off" value="${esc(open.name||'')}" placeholder="اكتب أو اختار من الأرقام">
   <datalist id="dl">${C.slice(0,3000).map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist>
@@ -1844,11 +1877,12 @@ function renderSheet(){
     let why='';try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',{headers:{'x-goog-api-key':v}});if(r.ok)ok=true;else{const j=await r.json().catch(()=>({}));why=String((j.error&&j.error.message)||'').slice(0,200);ok=(r.status===400||r.status===401||r.status===403)?false:null}}catch(x){ok=null}
     if(ok===false){if(b){b.disabled=false;b.textContent='احفظ'}const ke=$('aiKErr');if(ke){ke.hidden=false;ke.innerHTML='<b>جوجل رفضت المفتاح ده.</b> اتأكد إنك نسخت المفتاح نفسه كله من صفحة «API keys» (دوس زرار النسخ جنبه)، مش اسم المشروع ولا رقمه.'+(/location|region|country/i.test(why)?'<br>جوجل بتقول إن Gemini مش متاح من مكانك دلوقتي.':'')+(why?'<small dir="ltr" style="display:block;margin-top:6px;opacity:.75">'+esc(why)+'</small>':'')}return toast('جوجل رفضت المفتاح ده')}
     LS.set(AIK,v);open={kind:'ai'};renderSheet();toast(ok?'المفتاح شغّال ✅ اسأل اللي انت عايزه':'اتحفظ المفتاح. مقدرتش أجرّبه دلوقتي (النت؟)')};return}
-  c.innerHTML=head(ic('spark')+' مساعد دفتري')+`<div id="aiLog" class="ailog">${aiLogHTML()}</div>
-  <form id="fAi" class="form aiin"><input id="aiQ" autocomplete="off" maxlength="1000" placeholder="اسأل عن فلوسك…"><button class="btn" id="aiSend" ${aiBusy?'disabled':''}>ابعت</button></form>
-  <div class="btns" style="margin-top:8px">${aiMsgs.length?'<button type="button" class="btn ghost sm" data-act="aiClear">محادثة جديدة</button>':''}<button type="button" class="btn ghost sm" data-act="aiKeySet">المفتاح</button></div>`;
-  const L=$('aiLog');L.scrollTop=L.scrollHeight;
-  $('fAi').onsubmit=e=>{e.preventDefault();const q=$('aiQ').value;$('aiQ').value='';aiAsk(q)};return}
+  c.innerHTML=`<div class="aihd">${aiAv('')}<div><b>مساعد دفتري</b><small>بيرد من حساباتك</small></div>${aiMsgs.length?`<button type="button" class="ib" data-act="aiClear" aria-label="محادثة جديدة" title="محادثة جديدة">${ic('edit')}</button>`:''}<button type="button" class="ib" data-act="aiKeySet" aria-label="المفتاح" title="المفتاح">${ic('key')}</button><button type="button" class="ib" data-act="close" aria-label="إغلاق" style="font-size:26px">×</button></div>
+  <div id="aiLog" class="ailog">${aiLogHTML()}</div>
+  <form id="fAi" class="aiin"><textarea id="aiQ" rows="1" maxlength="1000" enterkeyhint="send" placeholder="اكتب سؤالك…"></textarea><button class="aisend" id="aiSend" aria-label="ابعت" ${aiBusy?'disabled':''}>${ic('send')}</button></form>`;
+  const L=$('aiLog');L.scrollTop=L.scrollHeight;const Q=$('aiQ'),fit=()=>{Q.style.height='auto';Q.style.height=Math.min(120,Q.scrollHeight)+'px'};
+  Q.addEventListener('input',fit);Q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('fAi').requestSubmit?$('fAi').requestSubmit():$('fAi').dispatchEvent(new Event('submit',{cancelable:true}))}});
+  $('fAi').onsubmit=e=>{e.preventDefault();const q=Q.value;Q.value='';fit();aiAsk(q)};return}
  if(k==='settings'){
   setTimeout(()=>{const so=$('secOn');if(so)so.onchange=()=>{LS.set('daftar_secure',so.checked?1:null);try{NAT.setSecure(!!so.checked)}catch(e){}toast(so.checked?'تمام، محتوى دفتري مش هيظهر في الشاشات الأخيرة ولا في سكرين شوت':'اتلغت')}});
   const AC=acct();
@@ -2045,7 +2079,7 @@ document.addEventListener('click',async e=>{
  const ds=e.target.closest('[data-dayset]');if(ds){dayV=ds.dataset.dayset;render();return}
  const dr=e.target.closest('[data-delrec]');if(dr){snap();S.rec=S.rec.filter(r=>r.id!==dr.dataset.delrec);save();renderSheet();toast('اتمسحت',true);return}
  const del=e.target.closest('[data-del]');if(del){snap();const id=del.dataset.del;S.tx=S.tx.filter(t=>t.id!==id);S.exp=S.exp.filter(x=>x.id!==id&&x.of!==id);S.mv=S.mv.filter(x=>x.id!==id);save();render();toast('اتمسح',true);return}
- if(e.target.closest('#fab')){show({kind:'quick'});return}
+ if(e.target.closest('#fab')){show({kind:'quick'});return}if(e.target.closest('#aiFab')){show({kind:'ai'});return}
  if(e.target.closest('#gear')){show({kind:'settings'});return}
  if(e.target.closest('#bell')){show({kind:'rems'});return}
  if(e.target.closest('#bkBtn')){show({kind:'bkSheet'});return}
