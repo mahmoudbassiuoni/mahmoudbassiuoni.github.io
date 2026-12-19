@@ -320,7 +320,7 @@ details ol{margin:8px 0 2px;padding-inline-start:20px;color:var(--mute)}
 .uct{display:flex;flex-direction:column;gap:2px;min-width:0;margin-bottom:8px}.uct b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}.uct small{color:var(--mute);font-size:13px;white-space:nowrap}
 .ucr select{width:100%;max-width:none;display:block}
 .card,.dc-list,.dc-log{overscroll-behavior:contain}
-html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
+html.lock,html.lock body{overscroll-behavior:none}
 .rfcard{padding:14px 16px;margin-bottom:12px}.rfcard>b{display:flex;align-items:center;gap:6px}.rfcard>b .i{width:18px;height:18px}.rfcard p{margin:4px 0 8px;font-size:13px}
 .rfp{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.rfp>div:first-child{min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px}.rfp small{color:var(--mute);font-size:12.5px}.rfp .btns{flex:none;display:flex;gap:6px;margin:0}
 .rfl{display:block;color:var(--plus);font-size:12px;margin-top:1px}
@@ -331,7 +331,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 #aiFab.has::after{content:"";position:absolute;top:2px;inset-inline-end:2px;width:13px;height:13px;border-radius:50%;background:#ff5a5f;border:2px solid var(--bg)}
 body.booting #aiFab{display:none}
 @keyframes dcSpin{to{transform:rotate(360deg)}}
-.card.aicard{display:flex;flex-direction:column;height:min(92vh,820px);max-height:none;padding:0;overflow:hidden;will-change:transform}
+.card.aicard{display:flex;flex-direction:column;height:min(92vh,820px);height:min(92dvh,820px);max-height:none;padding:0;overflow:hidden;will-change:transform}
 .card.aicard::before{margin:8px auto 0;width:44px;height:5px;background:color-mix(in srgb,var(--mute) 55%,transparent)}
 .dc-hd{display:flex;align-items:center;gap:6px;padding:6px 10px 10px;background:var(--bg);flex:none;touch-action:none}
 .dc-hb{flex:none;width:42px;height:42px;border-radius:14px;border:0;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);font:inherit}
@@ -473,7 +473,7 @@ body.booting #aiFab{display:none}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='١٩ ديسمبر - ٩';
+const VER='١٩ ديسمبر - ١٠';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -745,7 +745,14 @@ const catOf=e=>e&&catValid(e.cat)?e.cat:catAuto(e||{});
 function catSet(e,id,learn){if(!e)return;if(!catValid(id)){delete e.cat;return}e.cat=id;if(learn){const k=ckey(e.note);if(k){if(!S.catL||typeof S.catL!=='object')S.catL={};S.catL[k]=id}}}
 // money that came back (refunds, returned transfers) is linked to the expense it returns: spending counts the net only; wallet balances stay as they are
 let _rfV=0,_rfC=null;
-try{const sh=document.getElementById('sheet');if(sh)new MutationObserver(()=>document.documentElement.classList.toggle('lock',sh.classList.contains('on'))).observe(sh,{attributes:true,attributeFilter:['class']})}catch(e){}
+// keep the page behind an open sheet still, without jumping to the top: pin the body where it was and put it back on close
+let _lkY=null;
+function lockBg(on){const b=document.body;if(!b)return;if(on&&_lkY===null){_lkY=window.scrollY||window.pageYOffset||0;Object.assign(b.style,{position:'fixed',top:(-_lkY)+'px',left:'0',right:'0',width:'100%'})}
+ else if(!on&&_lkY!==null){const y=_lkY;_lkY=null;Object.assign(b.style,{position:'',top:'',left:'',right:'',width:''});try{window.scrollTo(0,y)}catch(e){}}document.documentElement.classList.toggle('lock',!!on)}
+try{const sh=document.getElementById('sheet');if(sh)new MutationObserver(()=>lockBg(sh.classList.contains('on'))).observe(sh,{attributes:true,attributeFilter:['class']})}catch(e){}
+// keyboard opening shrinks the chat: keep the newest message in view
+function aiPin(){const L=document.getElementById('aiLog');if(L&&L._nb!==false)L.scrollTop=L.scrollHeight}
+try{window.addEventListener('resize',()=>{aiPin();setTimeout(aiPin,120)});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{aiPin();setTimeout(aiPin,120)})}catch(e){}
 function rfMap(){if(_rfC&&_rfC.S===S&&_rfC.n===S.mv.length&&_rfC.v===_rfV)return _rfC.m;const m={};for(const x of S.mv)if(x.k==='in'&&x.rf)m[x.rf]=Math.round(((m[x.rf]||0)+(+x.amt||0))*100)/100;_rfC={S,n:S.mv.length,v:_rfV,m};return m}
 const rfBack=e=>rfMap()[e.id]||0,xa=e=>{const a=+e.amt||0,r=rfBack(e);return r?Math.max(0,Math.round((a-r)*100)/100):a},ia=x=>x.rf?0:(+x.amt||0);
 const rfWords=s=>new Set(cnorm(s).split(' ').filter(w=>w.length>2&&!/^(تحويل|من|الى|الي|لـ|فلوس|دخلت|رجوع|انستاباي|instapay|ميزه|فيزا|محفظه|كاش|بنك)$/.test(w)));
@@ -2226,8 +2233,8 @@ function renderSheet(){
   c.innerHTML=`<div class="dc-hd"><button type="button" class="dc-hb" data-act="aiHist" aria-label="المحادثات">${ic('hist')}</button><div class="dc-tt"><b>مساعد دفتري</b><small><i class="dc-on"></i>Gemini</small></div><button type="button" class="dc-hb" id="aiNewB" data-act="aiNew" aria-label="محادثة جديدة">${ic('newc')}</button><button type="button" class="dc-hb" data-act="close" aria-label="قفل">${ic('chev')}</button></div>
   <div id="aiLog" class="dc-log">${aiLogHTML()}</div>
   <form id="fAi" class="dc-in"><div id="aiMicN" class="dc-micn" hidden></div><div id="aiPend" class="dc-pend" hidden></div><div class="dc-box"><button type="submit" class="dc-send" id="aiSend" aria-label="ابعت">${ic('send')}</button><textarea id="aiQ" rows="1" maxlength="2000" enterkeyhint="send" placeholder="اسأل عن فلوسك…"></textarea><span id="aiMicT" class="dc-mict" hidden></span>${aiMicOk()?`<button type="button" class="dc-plus dc-mic" id="aiMicB" data-act="aiMic" aria-label="اتكلم بالصوت">${ic('mic')}</button>`:''}<button type="button" class="dc-plus" data-act="aiAttach" aria-label="إضافة صورة أو ملف">${ic('plus')}</button><input type="file" id="aiFile" multiple accept="image/*,application/pdf,audio/*,video/*,text/*,.csv,.json,.md,.docx,.xlsx,.pptx" hidden></div><small class="dc-note">المساعد ممكن يغلط، راجع الأرقام المهمة.</small></form>`;
-  const L=$('aiLog');L.scrollTop=L.scrollHeight;aiLP(L);if(aiMic){aiMicUI()}aiSendBtn();aiPend2();const Q=$('aiQ'),fit=()=>{Q.style.height='auto';Q.style.height=Math.min(140,Q.scrollHeight)+'px'};
-  Q.addEventListener('input',()=>{fit();aiDraft[aiCur||'_']=Q.value});if(aiDraft[aiCur||'_']){Q.value=aiDraft[aiCur||'_'];fit()}Q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('fAi').requestSubmit?$('fAi').requestSubmit():$('fAi').dispatchEvent(new Event('submit',{cancelable:true}))}});
+  const L=$('aiLog');L.scrollTop=L.scrollHeight;L._nb=true;L.addEventListener('scroll',()=>{L._nb=L.scrollHeight-L.scrollTop-L.clientHeight<140},{passive:true});aiLP(L);if(aiMic){aiMicUI()}aiSendBtn();aiPend2();const Q=$('aiQ'),fit=()=>{Q.style.height='auto';Q.style.height=Math.min(140,Q.scrollHeight)+'px'};
+  Q.addEventListener('focus',()=>{aiPin();setTimeout(aiPin,200);setTimeout(aiPin,450)});Q.addEventListener('input',()=>{fit();aiDraft[aiCur||'_']=Q.value});if(aiDraft[aiCur||'_']){Q.value=aiDraft[aiCur||'_'];fit()}Q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('fAi').requestSubmit?$('fAi').requestSubmit():$('fAi').dispatchEvent(new Event('submit',{cancelable:true}))}});
   $('aiFile').addEventListener('change',async()=>{const F=$('aiFile'),fs=[...(F.files||[])];F.value='';await aiAddFiles(fs)});
   $('fAi').onsubmit=e=>{e.preventDefault();if(aiMic)aiMicCancel();if(aiJob()){try{aiJob().ctl&&aiJob().ctl.abort()}catch(x){}return}const q=Q.value;if(!q.trim()&&!aiPend.length)return;Q.value='';fit();delete aiDraft[aiCur||'_'];aiAsk(q)};return}
  if(k==='settings'){
