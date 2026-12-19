@@ -443,7 +443,7 @@ body.booting #aiFab{display:none}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='١٩ ديسمبر - ٥';
+const VER='١٩ ديسمبر - ٦';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -757,6 +757,8 @@ const AI_TOOLS=[{functionDeclarations:[
  {name:'set_budget',description:'يجهز تغيير ميزانية الشهر.',parameters:{type:'OBJECT',properties:{amount:{type:'NUMBER'}},required:['amount']}}]}];
 const aiFromCall=f=>{const a=(f&&f.args)||{};switch(f&&f.name){case 'add_expense':return {type:'addExpense',amount:a.amount,note:a.note,date:a.date,wallet:a.wallet,cat:a.category};case 'set_category':return {type:'recat',ids:a.expense_ids,cat:a.category};case 'learn_category':return {type:'learn',note:a.note,cat:a.category};case 'set_budget':return {type:'setBudget',amount:a.amount}}return null};
 function aiSys(){return `إنت «مساعد دفتري»، مساعد فلوس جوه تطبيق دفتري. رد بالعامية المصرية، ودود ومختصر.
+- شغلك في حدود دفتري وفلوس المستخدم بس: مصاريفه ورصيده ومحافظه وديونه وسلفه، الميزانية والتوفير والتحويش والأقساط والجمعيات، نصايح تنظيم الفلوس، وإزاي يستخدم مميزات دفتري (${(typeof TOOLS!=='undefined'?TOOLS.map(t=>t[2]):[]).slice(0,18).join('، ')}).
+- أي سؤال برّه ده (برمجة أو عمل تطبيقات أو مواقع، مذاكرة، أخبار، رياضة، طبخ، كتابة قصص أو شعر، ترجمة، أسئلة عامة) متجاوبش عليه حتى لو سهل: اعتذر في سطر واحد بلطف إنك بتساعد في دفتري وفلوسه بس، واقترح سؤال عن فلوسه.
 - اعتمد على بيانات المستخدم اللي تحت بس، ومتخترعش أرقام. لو المعلومة مش موجودة قول كده.
 - لو السؤال دردشة عادية رد في سطر أو اتنين. استخدم Markdown بسيط: **غامق** للأرقام المهمة، ونقط (-)، وجدول صغير لو بتقارن أرقام.
 - المبالغ بـ ${S.cur}. people: الرصيد الموجب = الشخص عليه فلوس للمستخدم، والسالب = المستخدم عليه للشخص. المحافظ اللي فيها inside جزء من محفظة أكبر.
@@ -773,9 +775,12 @@ async function aiModels(force){const c=LS.get('daftar_aimodels2');if(!force&&Arr
  const ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0),pre=n=>/preview|exp/.test(n),lite=n=>/lite/.test(n);
  const sc=n=>ver(n)*10-(pre(n)?400:0)-(/latest/.test(n)?1:0)-(/-\d{3,}$/.test(n)?2:0);
  const main=L.filter(n=>!lite(n)).sort((a,b)=>sc(b)-sc(a)),li=L.filter(lite).sort((a,b)=>sc(b)-sc(a));
- const top=[];if(main[0])top.push(main[0]);if(li[0])top.push(li[0]);for(const n of [...main.slice(1),...li.slice(1)])if(top.length<3&&!top.includes(n))top.push(n);
+ const top=[];if(li[0])top.push(li[0]);if(main[0])top.push(main[0]);for(const n of [...main.slice(1),...li.slice(1)])if(top.length<3&&!top.includes(n))top.push(n);
  if(!top.length){const e=new Error('model');e.why='مفيش موديل Gemini Flash متاح للمفتاح ده';throw e}
  LS.set('daftar_aimodels2',top);LS.set('daftar_aimodel',top[0]);return top}
+function aiOrder(models){const good=LS.get('daftar_aimodel'),sl=LS.get('daftar_aislow')||{},now=Date.now(),isSlow=m=>sl[m]&&now-sl[m]<6*3600e3;
+ const L=models.slice();L.sort((a,b)=>(a===good?-2:0)+(isSlow(a)?3:0)-((b===good?-2:0)+(isSlow(b)?3:0)));return L}
+const aiMarkSlow=m=>{const sl=LS.get('daftar_aislow')||{};sl[m]=Date.now();LS.set('daftar_aislow',sl)};
 const aiThink=(m,lv)=>/gemini-2\.5-flash/.test(m)?(lv?null:{thinkingBudget:0}):/gemini-[3-9]/.test(m)?(lv===0?{thinkingLevel:'minimal'}:lv===1?{thinkingLevel:'low'}:null):null;
 const aiMName=m=>String(m||'').replace(/^gemini-/,'').replace(/-preview.*$/,'').replace(/-(\d{2,})$/,'').replace(/-/g,' ').replace(/\b(\w)/g,c=>c.toUpperCase());
 function aiSSE(raw,onPart){for(const line of String(raw).split('\n')){const l=line.trim();if(!l.startsWith('data:'))continue;let o;try{o=JSON.parse(l.slice(5))}catch(e){continue}
@@ -784,30 +789,30 @@ const aiWait=(ms,J)=>new Promise((res,rej)=>{const t=setTimeout(res,ms);if(J&&J.
 function aiLink(J){if(typeof AbortController==='undefined')return null;const c=new AbortController();if(J&&J.ctl){if(J.ctl.signal.aborted)c.abort();else J.ctl.signal.addEventListener('abort',()=>c.abort(),{once:true})}return c}
 async function aiFetchT(url,opt,ms,J){const c=aiLink(J);let tmo=false;const t=setTimeout(()=>{tmo=true;try{c&&c.abort()}catch(x){}},ms);
  try{return await fetch(url,{...opt,signal:c?c.signal:undefined})}catch(e){if(tmo){const x=new Error('slow');x.name='AbortError';x.tmo=1;throw x}throw e}finally{clearTimeout(t)}}
-const AI_T={head:14000,first:18000,gap:15000,all:45000};
+const AI_T={head:7000,first:9000,head2:14000,first2:18000,gap:15000,all:45000};
 async function aiStream(body,onText,J){const key=aiKey(),T0=Date.now();let text='',calls=[],last=null,all429=true;const tr=[];if(J)J.tr=tr;
  const onPart=p=>{if(p.text){if(!text&&J)J.ttft=Date.now()-T0;text+=p.text;onText(text)}if(p.functionCall)calls.push(p.functionCall)};
- let models=await aiModels(false),fresh=false;
- for(let mi=0;mi<models.length;mi++){const mdl=models[mi];let lv=0;
+ let models=aiOrder(await aiModels(false)),fresh=false;
+ for(let mi=0;mi<models.length;mi++){const mdl=models[mi],last1=mi===models.length-1;let lv=0;
   for(let tries=0;tries<2;tries++){if(Date.now()-T0>AI_T.all){last=last||new Error('slow');break}
    const b={...body,generationConfig:{...body.generationConfig}};const th=aiThink(mdl,lv);if(th)b.generationConfig.thinkingConfig=th;else delete b.generationConfig.thinkingConfig;
    const t1=Date.now(),c=aiLink(J);let tmo='',timer=null;const arm=(ms,why)=>{clearTimeout(timer);timer=setTimeout(()=>{tmo=why;try{c&&c.abort()}catch(x){}},ms)};
-   arm(AI_T.head,'head');let r;
+   arm(last1?AI_T.head2:AI_T.head,'head');let r;
    try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(b),signal:c?c.signal:undefined})}
-   catch(e){clearTimeout(timer);if(tmo){tr.push({m:mdl,w:'slow',ms:Date.now()-t1});last=new Error('slow');all429=false;if(J)J.note='الموديل ده بطيء، بجرّب موديل أسرع…';break}
+   catch(e){clearTimeout(timer);if(tmo){tr.push({m:mdl,w:'slow',ms:Date.now()-t1});aiMarkSlow(mdl);last=new Error('slow');all429=false;if(J)J.note='الموديل ده بطيء، بجرّب موديل أسرع…';break}
     if(e&&e.name==='AbortError')throw e;tr.push({m:mdl,w:'net',ms:Date.now()-t1});last=new Error('net');all429=false;if(tries<1){await aiWait(800,J);continue}break}
-   if(r.status===404){clearTimeout(timer);tr.push({m:mdl,w:404,ms:Date.now()-t1});if(!fresh){fresh=true;LS.set('daftar_aimodels2',null);models=await aiModels(true);mi=-1;break}last=aiE(404,{});all429=false;break}
+   if(r.status===404){clearTimeout(timer);tr.push({m:mdl,w:404,ms:Date.now()-t1});if(!fresh){fresh=true;LS.set('daftar_aimodels2',null);models=aiOrder(await aiModels(true));mi=-1;break}last=aiE(404,{});all429=false;break}
    if(!r.ok){clearTimeout(timer);const j=await r.json().catch(()=>({}));const e=aiE(r.status,j);
     if(r.status===400&&th&&/think/i.test(e.why)){lv++;tries--;continue}
     tr.push({m:mdl,w:r.status,ms:Date.now()-t1});
     if(r.status===429||r.status>=500){last=e;if(r.status!==429)all429=false;if(J)J.note=tries<1?'سيرفر جوجل مشغول، بحاول تاني…':'بجرّب موديل تاني…';if(tries<1){await aiWait(r.status===429?1500:700,J);continue}break}
     throw e}
    if(J)J.note='';
-   try{if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';arm(AI_T.first,'first');
+   try{if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';arm(last1?AI_T.first2:AI_T.first,'first');
      for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const k=buf.lastIndexOf('\n');if(k>=0){aiSSE(buf.slice(0,k),onPart);buf=buf.slice(k+1)}if(text||calls.length)arm(AI_T.gap,'gap')}
      aiSSE(buf,onPart)}
-    else{arm(AI_T.first,'first');aiSSE(await r.text(),onPart)}}
-   catch(e){clearTimeout(timer);if(tmo){tr.push({m:mdl,w:'slow',ms:Date.now()-t1});if(text||calls.length){LS.set('daftar_aimodel',mdl);return {text,calls,model:mdl,cut:1}}last=new Error('slow');all429=false;if(J)J.note='الموديل ده بطيء، بجرّب موديل أسرع…';break}throw e}
+    else{arm(last1?AI_T.first2:AI_T.first,'first');aiSSE(await r.text(),onPart)}}
+   catch(e){clearTimeout(timer);if(tmo){tr.push({m:mdl,w:'slow',ms:Date.now()-t1});aiMarkSlow(mdl);if(text||calls.length){LS.set('daftar_aimodel',mdl);return {text,calls,model:mdl,cut:1}}last=new Error('slow');all429=false;if(J)J.note='الموديل ده بطيء، بجرّب موديل أسرع…';break}throw e}
    clearTimeout(timer);tr.push({m:mdl,w:'ok',ms:Date.now()-t1});LS.set('daftar_aimodel',mdl);return {text,calls,model:mdl}}}
  if(last&&last.st===429&&all429){last.message='quota'}throw last||new Error('model')}
 const aiClean=t=>{const m=String(t||'').match(/\n?[ \t]*\**(?:اقتراحات|أسئلة مقترحة)\**\s*[:：]([\s\S]*)$/);let x=m?t.slice(0,m.index):String(t||'');x=x.replace(/\n?[ \t]*(?:ا|اق|اقت|اقتر|اقترا|اقتراح|اقتراحا|اقتراحات)$/,'');return {text:x.trim(),sug:m?m[1].split(/[|\n]/).map(s=>s.replace(/^[\s\-•*\d.)]+/,'').trim()).filter(s=>s.length>1&&s.length<90).slice(0,3):[]}};
@@ -817,7 +822,21 @@ function aiWTot(id,seen){seen=seen||{};if(seen[id])return 0;seen[id]=1;return wb
 const AI_FILL=new Set('كم كام هو هي ايه اي قد قديش في فى على علي عندي عندى معايا معي معاي دلوقتي دلوقت الان الآن حاليا يا بقى بتاعي بتاعتي ده دي دا كله كلها كلهم اجمالي مجموع كل الكل لي ليا انا من و او ف بس عايز اعرف قولي قلي وريني شوف فلوس فلوسي الفلوس رصيد رصيدي الرصيد ارصده ارصدتي ارصدة حسابي حساباتي فاضل باقي موجود موجوده'.split(' '));
 const AI_GW={visa:/فيزا|visa|بنك|بنوك|بنكي|البنكيه|الحسابات البنكيه/,cash:/نقدي|نقدا|كاش|cash|جيبي|السايل/,mob:/محافظ الموبايل|محفظه الموبايل|المحافظ|فودافون كاش|اتصالات كاش|اورنج كاش/};
 function aiLeft(qn,drop){let t=' '+qn+' ';for(const d of drop)t=t.split(d).join(' ');return t.split(/\s+/).filter(w=>w&&!AI_FILL.has(w)&&!AI_FILL.has(w.replace(/^(ال|وال|بال|فال|لل)/,''))&&w.length>2)}
-function aiLocal(q){const qn=cnorm(q);if(!qn||qn.length>80)return null;if(qn.split(' ').some(w=>/^(و|ف)?(سجل|ضيف|اضف|زود|غير|عدل|امسح|احذف|حط|اعمل|خلي|حول|انقل|قارن|ليه|اقترح|نصيحه|ازاي|توقع|خطه)/.test(w)))return null;
+const AI_HI=new Set('السلام عليكم ورحمه الله وبركاته سلام اهلا اهلين هاي هلا hi hello hey صباح مساء الخير النور الفل عامل عامله ايه ازيك ازايك اخبارك اخبار كله تمام يعني الحمد لله شكرا متشكر متشكرين تسلم تسلمي ميرسي اوك ok okay حلو جميل برافو عاش يا باشا ريس زعيم معلم حبيبي صاحبي انت مين بتعمل وانت كويس كويسه بخير طيب ماشي جامد'.split(' '));
+const AI_SUG0=['صرفت كام الشهر ده؟','إجمالي فلوسي كام؟','ازاي أنظم ميزانيتي؟'];
+const AI_MONEY=/فلوس|مصروف|مصاريف|ميزاني|ادخار|توفير|وفر|رصيد|دفتري|جنيه|سعر|تكلف|قسط|اقساط|جمعي|سلف|محفظ|فيزا|بنك|مرتب|دخل|صرف|ديون|دين |حساب|تحويش|فاتور|اشتراك|ميزان/;
+function aiChat(qn){const ws=qn.split(' ').filter(Boolean);if(!ws.length||ws.length>7||!ws.every(w=>AI_HI.has(w)))return null;
+ if(/مين/.test(qn))return {t:'أنا مساعد دفتري. بقولك رصيدك ومصاريفك وديونك في ثانية، وبساعدك تنظم ميزانيتك وتسجّل مصاريفك. اسألني أي حاجة في فلوسك.',sug:AI_SUG0,chat:1};
+ if(/شكر|متشكر|تسلم|ميرسي|برافو|عاش/.test(qn))return {t:'العفو! لو احتجت أي حاجة في حساباتك أنا موجود.',sug:AI_SUG0,chat:1};
+ if(/عامل|ازيك|ازايك|اخبار|كويس|بخير|بتعمل/.test(qn))return {t:'الحمد لله تمام! جاهز أساعدك في فلوسك. تحب تعرف صرفت كام الشهر ده؟',sug:AI_SUG0,chat:1};
+ if(/سلام|اهلا|اهلين|هاي|هلا|hi|hello|hey|صباح|مساء/.test(qn))return {t:/صباح/.test(qn)?'صباح النور! تحب نبص على مصاريفك النهارده؟':/مساء/.test(qn)?'مساء النور! تحب نبص على مصاريفك النهارده؟':/سلام/.test(qn)?'وعليكم السلام! أنا مساعد دفتري، اسألني عن فلوسك ومصاريفك.':'أهلًا بيك! أنا مساعد دفتري، اسألني عن فلوسك ومصاريفك.',sug:AI_SUG0,chat:1};
+ return {t:'تمام! لو عايز حاجة في حساباتك قولّي.',sug:AI_SUG0,chat:1}}
+function aiOff(qn){if(AI_MONEY.test(qn+' '))return null;
+ const make=/(^| )(اعمل|عاوز اعمل|عايز اعمل|ابني|ابرمج|برمج|اصمم|صمم|انشئ|اكتب|اكتبلي|اعملي|اعملّي)( |$)/.test(qn)&&/ابليكيشن|ابلكيشن|ابلكيشين|تطبيق|موقع|ويب|برنامج|كود|app|website|لعبه/.test(qn);
+ const topic=/(^| )(ال|بال|وال)?(كود|برمجه|بايثون|python|جافا|java|javascript|html|css|react|فلاتر|flutter|ترجم|ترجملي|ترجمه|قصيده|شعر|قصه|نكته|وصفه|اطبخ|طبخ|ماتش|الكوره|كوره|الدوري|فيلم|مسلسل|اغنيه|سياسه|الانتخابات|واجب|امتحان|مذاكره|اذاكر|chatgpt|الطقس)( |$)/.test(qn);
+ if(!make&&!topic)return null;
+ return {t:'أنا مساعد دفتري، فبساعدك بس في حاجات فلوسك والتطبيق: مصاريفك ورصيدك وديونك، الميزانية والتوفير، وإزاي تستخدم دفتري. اسألني مثلًا:',sug:['ازاي أنظم ميزانيتي الشهر ده؟','صرفت كام الشهر ده؟','ازاي أوفّر من مصاريفي؟'],off:1}}
+function aiLocal(q){const qn=cnorm(q);if(!qn)return null;{const c=aiChat(qn)||aiOff(qn);if(c)return c}if(qn.length>80)return null;if(qn.split(' ').some(w=>/^(و|ف)?(سجل|ضيف|اضف|زود|غير|عدل|امسح|احذف|حط|اعمل|خلي|حول|انقل|قارن|ليه|اقترح|نصيحه|ازاي|توقع|خطه)/.test(w)))return null;
  const C=S.cur,line=(n,v)=>`- ${n}: **${aiNum(v)}** ${C}`;
  if(/رصيد|معايا كام|معي كام|معاي كام|فلوسي|كل الفلوس|اجمالي الفلوس|فاضل معايا|فلوس معايا/.test(qn)&&!/صرف|مصروف|مصاريف|عليه|عليا|ليا عند|مديون/.test(qn)){
   const hit=[],drop=['معايا كام','معي كام','كل الفلوس','اجمالي الفلوس','فاضل معايا','فلوس معايا'];
@@ -885,7 +904,7 @@ const aiFTile=(a,x)=>{const k=aiKind(a.n,a.mime),K=AI_K[k]||AI_K.file;return `<d
 const aiAttHTML=att=>{att=att||[];if(!att.length)return '';const im=att.filter(a=>a.th),fs=att.filter(a=>!a.th);
  return `<div class="dc-atts">${im.length?`<div class="dc-imgs n${Math.min(im.length,3)}">${im.map(a=>`<button type="button" class="dc-im" data-act="aiImg" aria-label="${esc(a.n)}"><img src="${esc(a.th)}" alt="${esc(a.n)}"></button>`).join('')}</div>`:''}${fs.map(a=>aiFTile(a)).join('')}</div>`};
 function aiWhy(m){const tr=m.tr||[];if(m.loc)return '';const b=tr.some(x=>x.w===503||x.w===500||x.w===502||x.w===429),sl=tr.some(x=>x.w==='slow');if(b&&sl)return 'جوجل كان مشغول وبطيء، فجرّبت تاني وبموديل تاني';if(b)return 'جوجل كان مشغول، فحاولت تاني';if(sl)return 'موديل كان بطيء، فجرّبت موديل أسرع';if((m.ttft||0)>8000)return 'جوجل اتأخر في أول كلمة';return ''}
-function aiMsLine(m){if(m.loc)return `<span class="dc-ms fast">${ic('spark')}فوري · من حساباتك</span>`;if(!m.ms)return '';const w=m.ms>8000?aiWhy(m):'';
+function aiMsLine(m){if(m.loc)return `<span class="dc-ms fast">${ic('spark')}${m.loc===1?'فوري · من حساباتك':'فوري'}</span>`;if(!m.ms)return '';const w=m.ms>8000?aiWhy(m):'';
  return `<span class="dc-ms${m.ms>15000?' slow':''}" title="${esc((m.tr||[]).map(x=>aiMName(x.m)+' '+x.w+' '+aiSec(x.ms)+'ث').join(' · '))}">${ic('clock')}${aiSec(m.ms)} ث${m.mdl?' · '+esc(aiMName(m.mdl)):''}${w?' · '+esc(w):''}</span>`}
 function aiMsgHTML(m,i){const last=i===aiMsgs.length-1&&!aiJob();
  if(m.r==='u')return `<div class="dc-m u"><div class="dc-ub">${aiAttHTML(m.att)}${m.t?`<div>${esc(m.t)}</div>`:''}</div></div>`;
@@ -925,7 +944,7 @@ async function aiGo(){const chat=aiEnsure(),msgs=chat.m,J={t0:Date.now(),live:''
  for(const m of msgs)if(m.att)for(const a of m.att){delete a._d;delete a._t}
  delete aiJobs[chat.id];if(!here()){aiUnread=true;try{toast('مساعد دفتري رد عليك')}catch(x){}}aiSave(chat);aiPaint()}
 async function aiAsk(q){q=String(q||'').trim();if(!q&&!aiPend.length)return;if(aiJob())return;
- if(!aiPend.length){let L=null;try{L=aiLocal(q)}catch(e){L=null}if(L){const t0=performance.now();aiEnsure();aiMsgs.push({r:'u',t:q.slice(0,2000)});aiMsgs.push({r:'a',t:L.t,sug:L.sug||[],acts:[],loc:1,ms:Math.max(1,Math.round(performance.now()-t0))});aiSave();aiPaint();return}}
+ if(!aiPend.length){let L=null;try{L=aiLocal(q)}catch(e){L=null}if(L){const t0=performance.now();aiEnsure();aiMsgs.push({r:'u',t:q.slice(0,2000)});aiMsgs.push({r:'a',t:L.t,sug:L.sug||[],acts:[],loc:(L.off||L.chat)?2:1,ms:Math.max(1,Math.round(performance.now()-t0))});aiSave();aiPaint();return}}
  if(!aiKey())return show({kind:'ai'});const att=aiPend.splice(0);aiEnsure();aiMsgs.push(att.length?{r:'u',t:q.slice(0,2000),att}:{r:'u',t:q.slice(0,2000)});aiPend2();return aiGo()}
 function aiCopy(t){const done=()=>toast('اتنسخ');try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>fb());return}}catch(e){}fb();function fb(){const x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy');done()}catch(e){toast('مقدرتش أنسخ')}x.remove()}}
 const AI_MAXF=5,AI_MAXB=15e6;
