@@ -27,7 +27,7 @@ test('the Rasd file goes to the assistant as code,grade,note with its id, named 
 test('tool calls become prepared changes for codes in the file only', () => {
   const { A } = app();
   const g = A.aiFromCall({ name: 'set_grades', args: { file_id: 'f1', changes: [{ code: '1001', grade: 8 }, { code: '9999', grade: 5 }, { code: 'Ali', grade: 3 }] } });
-  assert.equal(g.type, 'g'); assert.equal(g.done, 0); assert.deepEqual(g.ch.map((x) => x.c), ['1001']);
+  assert.equal(g.type, 'g'); assert.equal(g.done, 0); assert.deepEqual(g.ch.map((x) => x.c), ['1001']); assert.equal(g.ch[0].o, 7, 'the old grade is kept for the card');
   assert.equal(A.aiFromCall({ name: 'set_grades', args: { file_id: 'nope', changes: [{ code: '1001', grade: 8 }] } }), null);
   assert.equal(A.aiFromCall({ name: 'delete_codes', args: { file_id: 'f1', codes: ['9999'] } }), null);
   assert.equal(A.aiFromCall({ name: 'something_else', args: { file_id: 'f1' } }), null);
