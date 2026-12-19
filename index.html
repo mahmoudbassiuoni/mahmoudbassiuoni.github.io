@@ -473,7 +473,7 @@ body.booting #aiFab{display:none}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='١٩ ديسمبر - ١٠';
+const VER='١٩ ديسمبر - ١١';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -1066,7 +1066,10 @@ function aiMicUI(){const b=$('aiMicB');if(b){b.classList.toggle('on',!!aiMic);b.
  const Q=$('aiQ');if(Q)Q.placeholder=aiMic?'بسمعك… اتكلم، ودوس على المربع لما تخلص':'اسأل عن فلوسك…';const B=Q&&Q.closest('.dc-box');if(B)B.classList.toggle('rec',!!aiMic)}
 function aiMicNote(k){const n=$('aiMicN');if(!n)return;n.hidden=!k;n.innerHTML=k==='blocked'?`<span>إذن المايك مقفول. افتحه من إعدادات التطبيق ← الأذونات ← الميكروفون.</span><button type="button" class="btn sm ghost" data-act="aiMicSet">افتح الإعدادات</button>`:k==='perm'?'<span>محتاج إذن المايك عشان أسمعك. دوس على المايك تاني واختار «سماح».</span>':''}
 const aiJoin=(a,b)=>[String(a||'').trim(),String(b||'').trim()].filter(Boolean).join(' ');
-function aiMicShow(){const Q=$('aiQ');if(!Q||!aiMic)return;Q.value=aiJoin(aiMic.base,aiMic.live);aiDraft[aiCur||'_']=Q.value;Q.dispatchEvent(new Event('input'))}
+function aiMicShow(){const Q=$('aiQ');if(!Q||!aiMic)return;Q.value=aiJoin(aiMic.base,aiMic.live);aiDraft[aiCur||'_']=Q.value;aiMic.prog=1;try{Q.dispatchEvent(new Event('input'))}finally{aiMic.prog=0}}
+const aiWds=t=>String(t||'').trim().split(/\s+/).filter(Boolean);
+function aiSkip(t){const M=aiMic;if(!M||!M.skip)return String(t||'').trim();const s=M.skip.trim();t=String(t||'').trim();if(t.startsWith(s))return t.slice(s.length).trim();return aiWds(t).slice(aiWds(s).length).join(' ')}
+function aiMicEdit(){const Q=$('aiQ');if(!aiMic||aiMic.prog||!Q)return;aiMic.base=Q.value.trim();aiMic.skip=aiMic.cur||'';aiMic.live=''}
 function aiMicEnd(snd){if(!aiMic)return;if(aiMic.live){aiMic.base=aiJoin(aiMic.base,aiMic.live);aiMic.live='';aiMicShow()}clearInterval(aiMic.tick);clearTimeout(aiMic.to);aiMic.live='';aiMic=null;aiMicUI();if(snd!==false)aiClick(false)}
 function aiMicCancel(){if(!aiMic)return;try{if(aiMicN())DaftariNative.micCancel();else if(aiMic.r){aiMic.stopping=1;aiMic.r.abort()}}catch(e){}aiMicEnd(false)}
 function aiWebStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,M=aiMic;if(!SR||!M)return false;const r=new SR();r.lang='ar-EG';r.interimResults=true;r.continuous=true;M.r=r;let done=0;
@@ -1080,9 +1083,9 @@ function aiMicStop(){if(!aiMic)return;aiMic.stopping=1;try{if(aiMicN())DaftariNa
 window.__mic=(ev,t)=>{if(ev==='perm'||ev==='blocked'){aiMicEnd(false);return aiMicNote(ev)}if(ev==='na'){aiMicEnd(false);return toast('الكلام بالصوت محتاج تطبيق Google على الموبايل')}
  if(!aiMic)return;if(!$('aiQ')){aiMicCancel();return}
  if(ev==='ready'){aiMicNote('');return}
- if(ev==='part'){aiMic.live=t||'';aiMicShow();return}
- if(ev==='seg'){aiMic.base=aiJoin(aiMic.base,t);aiMic.live='';aiMicShow();return}
- if(ev==='final'){aiMic.base=aiJoin(aiMic.base,t||aiMic.live);aiMic.live='';aiMicShow();aiMicEnd();return}
+ if(ev==='part'){aiMic.cur=t||'';aiMic.live=aiSkip(t);aiMicShow();return}
+ if(ev==='seg'){aiMic.base=aiJoin(aiMic.base,aiSkip(t));aiMic.live='';aiMic.skip='';aiMic.cur='';aiMicShow();return}
+ if(ev==='final'){aiMic.base=aiJoin(aiMic.base,t?aiSkip(t):aiMic.live);aiMic.skip='';aiMic.cur='';aiMic.live='';aiMicShow();aiMicEnd();return}
  if(ev==='done'){aiMicEnd();return}
  if(ev==='err'){const c=String(t);if(aiMic.live){aiMic.base=aiJoin(aiMic.base,aiMic.live);aiMic.live='';aiMicShow()}aiMicEnd();if(c==='9')return aiMicNote('perm');toast(c==='2'||c==='1'?'التعرّف على الصوت محتاج نت':'حصلت مشكلة في المايك، جرّب تاني')}};
 function aiMemHTML(){const f=aiMem().f,since=+LS.get('daftar_aimemsince')||0,pc=aiChats.filter(c=>c.at>=since&&c.m.some(m=>m.r==='u')).length,fd=n=>new Date(n).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
@@ -2234,7 +2237,7 @@ function renderSheet(){
   <div id="aiLog" class="dc-log">${aiLogHTML()}</div>
   <form id="fAi" class="dc-in"><div id="aiMicN" class="dc-micn" hidden></div><div id="aiPend" class="dc-pend" hidden></div><div class="dc-box"><button type="submit" class="dc-send" id="aiSend" aria-label="ابعت">${ic('send')}</button><textarea id="aiQ" rows="1" maxlength="2000" enterkeyhint="send" placeholder="اسأل عن فلوسك…"></textarea><span id="aiMicT" class="dc-mict" hidden></span>${aiMicOk()?`<button type="button" class="dc-plus dc-mic" id="aiMicB" data-act="aiMic" aria-label="اتكلم بالصوت">${ic('mic')}</button>`:''}<button type="button" class="dc-plus" data-act="aiAttach" aria-label="إضافة صورة أو ملف">${ic('plus')}</button><input type="file" id="aiFile" multiple accept="image/*,application/pdf,audio/*,video/*,text/*,.csv,.json,.md,.docx,.xlsx,.pptx" hidden></div><small class="dc-note">المساعد ممكن يغلط، راجع الأرقام المهمة.</small></form>`;
   const L=$('aiLog');L.scrollTop=L.scrollHeight;L._nb=true;L.addEventListener('scroll',()=>{L._nb=L.scrollHeight-L.scrollTop-L.clientHeight<140},{passive:true});aiLP(L);if(aiMic){aiMicUI()}aiSendBtn();aiPend2();const Q=$('aiQ'),fit=()=>{Q.style.height='auto';Q.style.height=Math.min(140,Q.scrollHeight)+'px'};
-  Q.addEventListener('focus',()=>{aiPin();setTimeout(aiPin,200);setTimeout(aiPin,450)});Q.addEventListener('input',()=>{fit();aiDraft[aiCur||'_']=Q.value});if(aiDraft[aiCur||'_']){Q.value=aiDraft[aiCur||'_'];fit()}Q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('fAi').requestSubmit?$('fAi').requestSubmit():$('fAi').dispatchEvent(new Event('submit',{cancelable:true}))}});
+  Q.addEventListener('focus',()=>{aiPin();setTimeout(aiPin,200);setTimeout(aiPin,450)});Q.addEventListener('input',()=>{fit();aiDraft[aiCur||'_']=Q.value;aiMicEdit()});if(aiDraft[aiCur||'_']){Q.value=aiDraft[aiCur||'_'];fit()}Q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('fAi').requestSubmit?$('fAi').requestSubmit():$('fAi').dispatchEvent(new Event('submit',{cancelable:true}))}});
   $('aiFile').addEventListener('change',async()=>{const F=$('aiFile'),fs=[...(F.files||[])];F.value='';await aiAddFiles(fs)});
   $('fAi').onsubmit=e=>{e.preventDefault();if(aiMic)aiMicCancel();if(aiJob()){try{aiJob().ctl&&aiJob().ctl.abort()}catch(x){}return}const q=Q.value;if(!q.trim()&&!aiPend.length)return;Q.value='';fit();delete aiDraft[aiCur||'_'];aiAsk(q)};return}
  if(k==='settings'){

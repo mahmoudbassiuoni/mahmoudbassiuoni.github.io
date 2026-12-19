@@ -704,7 +704,7 @@ public class MainActivity extends Activity {
     // ---------- voice input (speech to text, Egyptian Arabic) ----------
     // Dictation stays open until the user taps stop: on silence or no-match the recognizer is restarted.
     // The recognizer's own beep is muted while dictating; the page plays its own soft tick.
-    boolean micOn;
+    boolean micOn, micPlain;
     final java.util.ArrayList<Integer> micMuted = new java.util.ArrayList<>();
 
     void micEv(String ev, String text) {
@@ -746,6 +746,7 @@ public class MainActivity extends Activity {
 
     void micGo() {
         micDrop();
+        micPlain = false;
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { micKill(); micEv("na", ""); return; }
         micOn = true;
         micMute(true);
@@ -771,6 +772,7 @@ public class MainActivity extends Activity {
                 @Override public void onBufferReceived(byte[] b) { }
                 @Override public void onEndOfSpeech() { }
                 @Override public void onError(int code) {
+                    if (micOn && (code == 12 || code == 13) && !micPlain) { micPlain = true; micRestart(60); return; }
                     if (micOn && (code == 5 || code == 6 || code == 7 || code == 8 || code == 11)) { micRestart(code == 8 ? 400 : 120); return; }
                     boolean was = micOn;
                     micKill();
@@ -789,6 +791,15 @@ public class MainActivity extends Activity {
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-EG");
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ar-EG");
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            if (!micPlain) {
+                // Arabic (Egypt) first, but also understand English when he speaks it (newer Android / Google speech services; others ignore these extras)
+                java.util.ArrayList<String> langs = new java.util.ArrayList<>(java.util.Arrays.asList("ar-EG", "en-US"));
+                i.putExtra("android.speech.extra.ENABLE_LANGUAGE_DETECTION", true);
+                i.putStringArrayListExtra("android.speech.extra.LANGUAGE_DETECTION_ALLOWED_LANGUAGES", langs);
+                i.putExtra("android.speech.extra.ENABLE_LANGUAGE_SWITCH", "balanced");
+                i.putStringArrayListExtra("android.speech.extra.LANGUAGE_SWITCH_ALLOWED_LANGUAGES", langs);
+                i.putExtra("android.speech.extra.EXTRA_ADDITIONAL_LANGUAGES", new String[]{"en-US"});
+            }
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L);
