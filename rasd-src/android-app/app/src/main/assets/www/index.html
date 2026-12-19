@@ -406,6 +406,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
 .pwr{text-align:center;padding:4px 0 34px}
 /* home page squeezed to the screen height by homeFit(): less empty space first */
 .hfit .tiles{padding-top:10px}.hfit .minirow{margin-top:10px;padding-top:12px;padding-bottom:12px}.hfit .mini .c{width:48px;height:48px}.hfit .pwr{padding-bottom:12px}
+/* still too tall with the smallest tiles (short phones): a smaller banner too */
+.hfit2 .banner{padding-top:8px;padding-bottom:10px}.hfit2 .qr{width:56px;height:56px}.hfit2 .wm b{font-size:38px}.hfit2 .wm .ln{margin:6px 0 4px}.hfit2 .tiles{padding-top:6px}.hfit2 .mini .c{width:44px;height:44px}.hfit2 .minirow{padding-top:8px}
 </style>
 </head>
 <body>
@@ -1646,12 +1648,12 @@ document.addEventListener('touchend',e=>pgEnd(e,false),{passive:true});document.
 window.addEventListener('resize',()=>{pgFit(false);homeFit()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(homeFit);
 /* the home page fits the screen with no scrolling: if it is taller than the screen (shared-sheet row on,
-   short phone), trim the empty space, then shrink the tile pictures (not below 56px) until it fits */
+   short phone), trim the empty space, then shrink the tile pictures (not below 56px), then the banner too */
 function homeFit(){if(view!=='home')return;const w=document.querySelector('#app .hm'),ts=w&&w.querySelector('.tiles');if(!ts)return;
-  w.classList.remove('hfit');ts.style.removeProperty('--ti');
+  w.classList.remove('hfit','hfit2');ts.style.removeProperty('--ti');
   const se=document.scrollingElement||document.documentElement,over=()=>se.scrollHeight-innerHeight,rows=Math.max(1,Math.ceil(ts.children.length/3));
-  if(over()<=0)return;w.classList.add('hfit');
-  for(let i=0;i<4&&over()>0;i++){const s=ts.querySelector('.tile svg');if(!s)break;const cur=s.getBoundingClientRect().width,nx=Math.max(56,Math.floor(cur-over()/rows)-1);if(nx>=cur)break;ts.style.setProperty('--ti',nx+'px')}}
+  const shrink=()=>{ts.style.removeProperty('--ti');for(let i=0;i<4&&over()>0;i++){const s=ts.querySelector('.tile svg');if(!s)break;const cur=s.getBoundingClientRect().width,nx=Math.max(56,Math.floor(cur-over()/rows)-1);if(nx>=cur)break;ts.style.setProperty('--ti',nx+'px')}};
+  if(over()<=0)return;w.classList.add('hfit');shrink();if(over()<=0)return;w.classList.add('hfit2');shrink()}
 catLongPress(document.getElementById('app'),'.cchip[data-cf]:not([data-cf="all"]):not([data-cf="none"])');
 function go(v){if(v!=='shsheet'){shMode=false;if(shUnsub){shUnsub();shUnsub=null}}if(v==='home'||v==='cont')archView=null;if(v==='browse'||v==='cont')setTimeout(upSync,300);if(v!=='preview')pvFrom=v==='browse'||v==='cont'?pvFrom:null;view=v;q='';gq='';selMode=false;sel.clear();if(v==='preview')cur=D.last;if(v!=='settings')draft=null;render();scrollTo(0,0)}
 document.addEventListener('click',e=>{

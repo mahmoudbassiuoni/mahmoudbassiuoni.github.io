@@ -49,6 +49,7 @@ test('home page fits the screen with no vertical scroll', async (t) => {
     return;
   }
   testPage();
+  const bad = [];
   try {
     for (const [w, h] of sizes()) {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
@@ -64,13 +65,13 @@ test('home page fits the screen with no vertical scroll', async (t) => {
         const r = await page.evaluate((x) => window.__rasdT.home(x), o);
         const label = `${w}x${h} shared=${o.shared} last=${o.last}`;
         console.log(label, JSON.stringify(r));
-        if (o.shared) assert.ok(r.row, `${label}: shared-sheet row missing`);
-        assert.ok(r.sh <= r.ih, `${label}: page is ${r.sh}px on a ${r.ih}px screen (scrolls ${r.sh - r.ih}px)`);
+        if (o.shared && !r.row) bad.push(`${label}: shared-sheet row missing`);
+        if (r.sh > r.ih) bad.push(`${label}: page is ${r.sh}px on a ${r.ih}px screen (scrolls ${r.sh - r.ih}px)`);
       }
       // a roomy screen without the shared row keeps the full-size home page
       if (h >= 840) {
         const r = await page.evaluate(() => window.__rasdT.home({ shared: false, last: false }));
-        assert.ok(!r.fit && !r.ti, `${w}x${h}: home page was squeezed though it already fit`);
+        if (r.fit || r.ti) bad.push(`${w}x${h}: home page was squeezed though it already fit`);
       }
       assert.deepEqual(errs.filter((e) => !/fetch|network|Failed to load|import|firebase/i.test(e)), [], `${w}x${h}: page errors`);
       await ctx.close();
@@ -83,6 +84,7 @@ test('home page fits the screen with no vertical scroll', async (t) => {
     await page.waitForFunction(() => window.__rasdT, null, { timeout: 15000 });
     console.log('360x568 (may scroll)', JSON.stringify(await page.evaluate(() => window.__rasdT.home({ shared: true, last: true }))));
     await ctx.close();
+    assert.deepEqual(bad, [], 'home page scrolls or changed where it should not');
   } finally {
     await b.close();
     fs.rmSync(TMP, { force: true });
