@@ -16,6 +16,12 @@ const { pathToFileURL } = require('node:url');
 const WWW = path.join(__dirname, '..', 'rasd-src', 'android-app', 'app', 'src', 'main', 'assets', 'www');
 const TMP = path.join(WWW, '__ai_test.html');
 const SHOTS = process.env.SHOTS ? path.resolve(process.env.SHOTS) : '';
+// SHOTS_LOG=1 also prints each screenshot into the log (small JPEG, base64) for a quick look without the artifact
+async function shot(page, name) {
+  if (!SHOTS) return;
+  await page.screenshot({ path: path.join(SHOTS, name + '.png') });
+  if (process.env.SHOTS_LOG) console.log('SHOT ' + name + ' ' + (await page.screenshot({ type: 'jpeg', quality: 55, scale: 'css' })).toString('base64'));
+}
 
 // Daftari's assistant icons (the start of each path is enough to tell them apart)
 const ICON = { hist: 'M3.5 12a8.5 8.5 0 1 0 2.6-6.1', newc: 'M12 4.5H6.5a2 2 0 0 0-2 2v11', close: 'M6 9l6 6 6-6', send: 'M21 3L3 10.5l7.2 2.3L12.5 20z', copy: 'M16 8V5a1 1 0 0 0-1-1H5', clock: 'M12 7v5l3 2' };
@@ -94,26 +100,27 @@ test('assistant: sides follow the language, Daftari icons, fast streamed reply',
   try {
     for (const lang of ['ar', 'en']) {
       const { ctx, page, calls, errs } = await phone(b, { lang });
-      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `ai-${lang}-welcome.png`) });
+      await shot(page, `ai-${lang}-welcome`);
       const t0 = Date.now();
-      await page.evaluate(() => window.__rasdT.ask('zqxw something the built-in help does not know'));
+      await page.evaluate(() => window.__rasdT.ask('zqxw?'));
       await page.waitForFunction(() => window.__rasdT.done(), null, { timeout: 10000 });
       const took = Date.now() - t0;
       const last = await page.evaluate(() => window.__rasdT.last());
       const s = await page.evaluate(() => window.__rasdT.sides());
       const ic = await page.evaluate(() => window.__rasdT.icons());
       console.log(lang, 'reply in', took, 'ms', JSON.stringify(last), JSON.stringify(s));
-      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `ai-${lang}-chat.png`) });
+      await shot(page, `ai-${lang}-chat`);
       assert.ok(!last.err, `${lang}: reply is an error: ${last.t}`);
       assert.equal(calls[0], 'gemini-2.5-flash-lite', 'the light Flash model is asked first');
       assert.ok(took < 3000, `${lang}: reply took ${took} ms`);
       assert.equal(s.dir, lang === 'en' ? 'ltr' : 'rtl');
+      // the outer edge of each bubble sits at its own side of the chat
       if (lang === 'ar') {
-        assert.ok(s.u.l > s.mid, `ar: his message should be on the right (${JSON.stringify(s)})`);
-        assert.ok(s.a.r < s.mid + 40, `ar: the reply should be on the left (${JSON.stringify(s)})`);
+        assert.ok(s.u.r > s.mid + 100 && s.u.l > s.a.l, `ar: his message should be on the right (${JSON.stringify(s)})`);
+        assert.ok(s.a.l < s.mid - 100 && s.a.r < s.u.r, `ar: the reply should be on the left (${JSON.stringify(s)})`);
       } else {
-        assert.ok(s.u.r < s.mid, `en: his message should be on the left (${JSON.stringify(s)})`);
-        assert.ok(s.a.l > s.mid - 40, `en: the reply should be on the right (${JSON.stringify(s)})`);
+        assert.ok(s.u.l < s.mid - 100 && s.u.r < s.a.r, `en: his message should be on the left (${JSON.stringify(s)})`);
+        assert.ok(s.a.r > s.mid + 100 && s.a.l > s.u.l, `en: the reply should be on the right (${JSON.stringify(s)})`);
       }
       assert.ok(ic.hist.includes(ICON.hist) && ic.newc.includes(ICON.newc) && ic.close.includes(ICON.close), `${lang}: header icons`);
       assert.ok(ic.send.includes(ICON.send), `${lang}: send icon`);
