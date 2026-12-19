@@ -30,6 +30,9 @@ import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.os.CancellationSignal;
 import android.os.Handler;
 import android.os.Looper;
@@ -102,7 +105,8 @@ public class MainActivity extends Activity {
     // Firebase "Web client" (from google-services.json); the ID token is issued for it
     static final String WEB_CLIENT_ID = "539562884900-16omjdoeg9h6l95sfjem3n9i5tale3lb.apps.googleusercontent.com";
 
-    static final int RC_FILE = 11, RC_AUTH = 12, RC_CONTACTS = 13, RC_NOTIF = 14;
+    static final int RC_FILE = 11, RC_AUTH = 12, RC_CONTACTS = 13, RC_NOTIF = 14, RC_MIC = 15;
+    SpeechRecognizer mic;
 
     WebView web;
     FrameLayout root;
@@ -655,6 +659,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        micKill();
         NotiL.live = null;
         UpdJob.live = null;
         web.evaluateJavascript("window.__persist&&window.__persist()", null);
@@ -693,6 +698,56 @@ public class MainActivity extends Activity {
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCb);
         web.destroy();
         super.onDestroy();
+    }
+
+    // ---------- voice input (speech to text, Egyptian Arabic) ----------
+    void micEv(String ev, String text) {
+        js("window.__mic&&window.__mic(" + JSONObject.quote(ev) + "," + JSONObject.quote(text == null ? "" : text) + ")");
+    }
+
+    void micKill() {
+        if (mic != null) { try { mic.cancel(); mic.destroy(); } catch (Exception ignored) { } mic = null; }
+    }
+
+    void micStart() {
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, RC_MIC);
+            return;
+        }
+        micGo();
+    }
+
+    void micGo() {
+        micKill();
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { micEv("na", ""); return; }
+        try {
+            mic = SpeechRecognizer.createSpeechRecognizer(this);
+            mic.setRecognitionListener(new RecognitionListener() {
+                String best(Bundle b) {
+                    java.util.ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    return r == null || r.isEmpty() ? "" : r.get(0);
+                }
+                @Override public void onReadyForSpeech(Bundle p) { micEv("ready", ""); }
+                @Override public void onBeginningOfSpeech() { }
+                @Override public void onRmsChanged(float v) { }
+                @Override public void onBufferReceived(byte[] b) { }
+                @Override public void onEndOfSpeech() { }
+                @Override public void onError(int code) { micEv("err", String.valueOf(code)); micKill(); }
+                @Override public void onResults(Bundle b) { micEv("final", best(b)); micKill(); }
+                @Override public void onPartialResults(Bundle b) { String t = best(b); if (!t.isEmpty()) micEv("part", t); }
+                @Override public void onEvent(int t, Bundle b) { }
+            });
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-EG");
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ar-EG");
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+            mic.startListening(i);
+        } catch (Exception e) { micKill(); micEv("err", "0"); }
     }
 
     // ---------- helpers ----------
@@ -790,6 +845,11 @@ public class MainActivity extends Activity {
         if (rc == RC_CONTACTS && pendContacts != null) {
             String id = pendContacts; pendContacts = null;
             if (ok) readContacts(id); else cb(id, "null");
+        } else if (rc == RC_MIC) {
+            if (ok) micGo();
+            else if (Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+                    && getSharedPreferences("app", MODE_PRIVATE).getBoolean("askedMic2", false)) micEv("blocked", "");
+            else { getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("askedMic2", true).apply(); micEv("perm", ""); }
         } else if (rc == RC_NOTIF && pendNotif != null) {
             String id = pendNotif; pendNotif = null;
             cb(id, JSONObject.quote(ok ? "granted" : "denied"));
@@ -1004,6 +1064,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public String takeShortcut() { String k = pendShortcut; pendShortcut = null; return k; }
+
+        @JavascriptInterface public void micStart() { ui.post(() -> MainActivity.this.micStart()); }
+
+        @JavascriptInterface public void micStop() { ui.post(() -> { if (mic != null) try { mic.stopListening(); } catch (Exception ignored) { } }); }
+
+        @JavascriptInterface public void micCancel() { ui.post(MainActivity.this::micKill); }
 
         @JavascriptInterface public void haptic() {
             ui.post(() -> { try { web.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM >= 0 && Build.VERSION.SDK_INT >= 30 ? android.view.HapticFeedbackConstants.CONFIRM : android.view.HapticFeedbackConstants.KEYBOARD_TAP); } catch (Exception ignored) { } });
