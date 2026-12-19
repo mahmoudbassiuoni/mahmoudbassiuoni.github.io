@@ -1036,7 +1036,7 @@ function aiMicUI(){const b=$('aiMicB');if(b){b.classList.toggle('on',!!aiMic);b.
 function aiMicNote(k){const n=$('aiMicN');if(!n)return;n.hidden=!k;n.innerHTML=k==='blocked'?`<span>إذن المايك مقفول. افتحه من إعدادات التطبيق ← الأذونات ← الميكروفون.</span><button type="button" class="btn sm ghost" data-act="aiMicSet">افتح الإعدادات</button>`:k==='perm'?'<span>محتاج إذن المايك عشان أسمعك. دوس على المايك تاني واختار «سماح».</span>':''}
 const aiJoin=(a,b)=>[String(a||'').trim(),String(b||'').trim()].filter(Boolean).join(' ');
 function aiMicShow(){const Q=$('aiQ');if(!Q||!aiMic)return;Q.value=aiJoin(aiMic.base,aiMic.live);aiDraft[aiCur||'_']=Q.value;Q.dispatchEvent(new Event('input'))}
-function aiMicEnd(snd){if(!aiMic)return;clearInterval(aiMic.tick);clearTimeout(aiMic.to);aiMic.live='';aiMic=null;aiMicUI();if(snd!==false)aiClick(false)}
+function aiMicEnd(snd){if(!aiMic)return;if(aiMic.live){aiMic.base=aiJoin(aiMic.base,aiMic.live);aiMic.live='';aiMicShow()}clearInterval(aiMic.tick);clearTimeout(aiMic.to);aiMic.live='';aiMic=null;aiMicUI();if(snd!==false)aiClick(false)}
 function aiMicCancel(){if(!aiMic)return;try{if(aiMicN())DaftariNative.micCancel();else if(aiMic.r){aiMic.stopping=1;aiMic.r.abort()}}catch(e){}aiMicEnd(false)}
 function aiWebStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,M=aiMic;if(!SR||!M)return false;const r=new SR();r.lang='ar-EG';r.interimResults=true;r.continuous=true;M.r=r;let done=0;
  r.onresult=e=>{let fin='',live='';for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin=aiJoin(fin,x[0].transcript);else live=aiJoin(live,x[0].transcript)}if(fin)window.__mic('seg',fin);window.__mic('part',live)};
@@ -1051,7 +1051,7 @@ window.__mic=(ev,t)=>{if(ev==='perm'||ev==='blocked'){aiMicEnd(false);return aiM
  if(ev==='ready'){aiMicNote('');return}
  if(ev==='part'){aiMic.live=t||'';aiMicShow();return}
  if(ev==='seg'){aiMic.base=aiJoin(aiMic.base,t);aiMic.live='';aiMicShow();return}
- if(ev==='final'){aiMic.base=aiJoin(aiMic.base,t);aiMic.live='';aiMicShow();aiMicEnd();return}
+ if(ev==='final'){aiMic.base=aiJoin(aiMic.base,t||aiMic.live);aiMic.live='';aiMicShow();aiMicEnd();return}
  if(ev==='done'){aiMicEnd();return}
  if(ev==='err'){const c=String(t);if(aiMic.live){aiMic.base=aiJoin(aiMic.base,aiMic.live);aiMic.live='';aiMicShow()}aiMicEnd();if(c==='9')return aiMicNote('perm');toast(c==='2'||c==='1'?'التعرّف على الصوت محتاج نت':'حصلت مشكلة في المايك، جرّب تاني')}};
 function aiMemHTML(){const f=aiMem().f,since=+LS.get('daftar_aimemsince')||0,pc=aiChats.filter(c=>c.at>=since&&c.m.some(m=>m.r==='u')).length,fd=n=>new Date(n).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
