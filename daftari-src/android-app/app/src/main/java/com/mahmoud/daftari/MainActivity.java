@@ -110,6 +110,7 @@ public class MainActivity extends Activity {
     final Handler ui = new Handler(Looper.getMainLooper());
     volatile boolean ready = false;
     ValueCallback<Uri[]> fileCb;
+    Uri camUri;
     String pendContacts, pendNotif;
     volatile String pendShortcut;
     OnBackInvokedCallback backCb;
@@ -554,11 +555,33 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCb != null) fileCb.onReceiveValue(null);
                 fileCb = cb;
+                camUri = null;
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
+                Intent chooser = Intent.createChooser(i, "اختار الملف");
+                boolean wantsImage = false;
                 try {
-                    startActivityForResult(Intent.createChooser(i, "اختار الملف"), RC_FILE);
+                    for (String t : p.getAcceptTypes()) if (t != null && t.startsWith("image")) wantsImage = true;
+                } catch (Exception ignored) { }
+                if (wantsImage) {
+                    try {
+                        java.io.File dir = new java.io.File(getCacheDir(), "share");
+                        dir.mkdirs();
+                        java.io.File f = new java.io.File(dir, "cam_" + System.currentTimeMillis() + ".jpg");
+                        f.createNewFile();
+                        camUri = Uri.parse("content://" + ShareProvider.AUTH + "/" + f.getName());
+                        Intent cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                        cam.putExtra(MediaStore.EXTRA_OUTPUT, camUri);
+                        cam.setClipData(android.content.ClipData.newRawUri("", camUri));
+                        cam.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        if (cam.resolveActivity(getPackageManager()) != null)
+                            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cam});
+                        else camUri = null;
+                    } catch (Exception e) { camUri = null; }
+                }
+                try {
+                    startActivityForResult(chooser, RC_FILE);
                 } catch (ActivityNotFoundException e) {
                     fileCb = null;
                     return false;
@@ -732,11 +755,15 @@ public class MainActivity extends Activity {
         if (rc == RC_FILE) {
             if (fileCb != null) {
                 Uri[] r = null;
-                if (result == RESULT_OK && data != null) {
-                    if (data.getClipData() != null && data.getClipData().getItemCount() > 0)
-                        r = new Uri[]{data.getClipData().getItemAt(0).getUri()};
-                    else if (data.getData() != null) r = new Uri[]{data.getData()};
+                if (result == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
+                else if (result == RESULT_OK && data != null && data.getClipData() != null && data.getClipData().getItemCount() > 0
+                        && (camUri == null || !camUri.equals(data.getClipData().getItemAt(0).getUri())))
+                    r = new Uri[]{data.getClipData().getItemAt(0).getUri()};
+                if (r == null && result == RESULT_OK && camUri != null) {
+                    java.io.File f = new java.io.File(new java.io.File(getCacheDir(), "share"), camUri.getLastPathSegment());
+                    if (f.length() > 0) r = new Uri[]{camUri};
                 }
+                camUri = null;
                 fileCb.onReceiveValue(r);
                 fileCb = null;
             }
