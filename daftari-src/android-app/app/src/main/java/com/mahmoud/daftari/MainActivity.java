@@ -696,17 +696,44 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (Build.VERSION.SDK_INT >= 33 && backCb != null)
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCb);
+        micKill();
         web.destroy();
         super.onDestroy();
     }
 
     // ---------- voice input (speech to text, Egyptian Arabic) ----------
+    // Dictation stays open until the user taps stop: on silence or no-match the recognizer is restarted.
+    // The recognizer's own beep is muted while dictating; the page plays its own soft tick.
+    boolean micOn;
+    final java.util.ArrayList<Integer> micMuted = new java.util.ArrayList<>();
+
     void micEv(String ev, String text) {
         js("window.__mic&&window.__mic(" + JSONObject.quote(ev) + "," + JSONObject.quote(text == null ? "" : text) + ")");
     }
 
-    void micKill() {
+    void micMute(boolean on) {
+        if (Build.VERSION.SDK_INT < 23) return;
+        android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am == null) return;
+        if (on) {
+            if (!micMuted.isEmpty()) return;
+            for (int st : new int[]{android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.STREAM_SYSTEM, android.media.AudioManager.STREAM_MUSIC}) {
+                try { if (!am.isStreamMute(st)) { am.adjustStreamVolume(st, android.media.AudioManager.ADJUST_MUTE, 0); micMuted.add(st); } } catch (Exception ignored) { }
+            }
+        } else {
+            for (int st : micMuted) { try { am.adjustStreamVolume(st, android.media.AudioManager.ADJUST_UNMUTE, 0); } catch (Exception ignored) { } }
+            micMuted.clear();
+        }
+    }
+
+    void micDrop() {
         if (mic != null) { try { mic.cancel(); mic.destroy(); } catch (Exception ignored) { } mic = null; }
+    }
+
+    void micKill() {
+        micOn = false;
+        micDrop();
+        micMute(false);
     }
 
     void micStart() {
@@ -718,8 +745,19 @@ public class MainActivity extends Activity {
     }
 
     void micGo() {
-        micKill();
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) { micEv("na", ""); return; }
+        micDrop();
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { micKill(); micEv("na", ""); return; }
+        micOn = true;
+        micMute(true);
+        micListen();
+    }
+
+    void micRestart(long delay) {
+        micDrop();
+        ui.postDelayed(() -> { if (micOn && mic == null) micListen(); }, delay);
+    }
+
+    void micListen() {
         try {
             mic = SpeechRecognizer.createSpeechRecognizer(this);
             mic.setRecognitionListener(new RecognitionListener() {
@@ -732,8 +770,17 @@ public class MainActivity extends Activity {
                 @Override public void onRmsChanged(float v) { }
                 @Override public void onBufferReceived(byte[] b) { }
                 @Override public void onEndOfSpeech() { }
-                @Override public void onError(int code) { micEv("err", String.valueOf(code)); micKill(); }
-                @Override public void onResults(Bundle b) { micEv("final", best(b)); micKill(); }
+                @Override public void onError(int code) {
+                    if (micOn && (code == 5 || code == 6 || code == 7 || code == 8 || code == 11)) { micRestart(code == 8 ? 400 : 120); return; }
+                    boolean was = micOn;
+                    micKill();
+                    if (was) micEv("err", String.valueOf(code)); else micEv("final", "");
+                }
+                @Override public void onResults(Bundle b) {
+                    String t = best(b);
+                    if (micOn) { if (!t.isEmpty()) micEv("seg", t); micRestart(60); }
+                    else { micKill(); micEv("final", t); }
+                }
                 @Override public void onPartialResults(Bundle b) { String t = best(b); if (!t.isEmpty()) micEv("part", t); }
                 @Override public void onEvent(int t, Bundle b) { }
             });
@@ -744,10 +791,18 @@ public class MainActivity extends Activity {
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 4000L);
             mic.startListening(i);
         } catch (Exception e) { micKill(); micEv("err", "0"); }
+    }
+
+    void micStop() {
+        if (!micOn && mic == null) { micMute(false); micEv("final", ""); return; }
+        micOn = false;
+        if (mic != null) { try { mic.stopListening(); } catch (Exception e) { micKill(); micEv("final", ""); } }
+        else { micKill(); micEv("final", ""); }
+        ui.postDelayed(() -> { if (!micOn) micMute(false); }, 1500);
     }
 
     // ---------- helpers ----------
@@ -1067,7 +1122,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void micStart() { ui.post(() -> MainActivity.this.micStart()); }
 
-        @JavascriptInterface public void micStop() { ui.post(() -> { if (mic != null) try { mic.stopListening(); } catch (Exception ignored) { } }); }
+        @JavascriptInterface public void micStop() { ui.post(MainActivity.this::micStop); }
 
         @JavascriptInterface public void micCancel() { ui.post(MainActivity.this::micKill); }
 
