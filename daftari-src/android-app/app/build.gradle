@@ -29,7 +29,7 @@ android {
         minSdk 24
         targetSdk 36
         versionCode 59
-        versionName '2.3.26'
+        versionName '2.4.0'
         resValue 'string', 'upd_json', 'https://mahmoudbassiuoni.github.io/version.json'
     }
 
