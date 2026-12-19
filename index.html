@@ -464,7 +464,7 @@ body.booting #aiFab{display:none}
 <script id="app">
 {
 try{if(!document.getElementById('dfonts')){const l=document.createElement('link');l.id='dfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap';document.head.appendChild(l)}}catch(e){}
-const VER='١٩ ديسمبر - ٧';
+const VER='١٩ ديسمبر - ٨';
 window.addEventListener('error',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.message||e.error)+' — صوّر الرسالة دي';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),12000)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const el=document.getElementById('toast');el.textContent='حصلت مشكلة: '+(e.reason&&e.reason.message||e.reason)+' — صوّر الرسالة دي';el.classList.add('on')}catch(x){}});
 const $=s=>document.getElementById(s);
@@ -1027,30 +1027,34 @@ function aiLP(L){if(!L||L.dataset.lp)return;L.dataset.lp=1;let t=null,x0=0,y0=0;
  L.addEventListener('touchmove',e=>{if(t&&(Math.abs(e.touches[0].clientX-x0)>8||Math.abs(e.touches[0].clientY-y0)>8)){clearTimeout(t);t=null}},{passive:true});
  const c=()=>{clearTimeout(t);t=null};L.addEventListener('touchend',c);L.addEventListener('touchcancel',c);
  L.addEventListener('contextmenu',e=>{const h=bub(e);if(h){e.preventDefault();aiReOpen(h[0],h[1])}})}
-let aiMic=null;
+let aiMic=null,aiAC=null,aiDraft={};
 const aiMicN=()=>!!(window.DaftariNative&&typeof DaftariNative.micStart==='function'),aiMicOk=()=>aiMicN()||!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+function aiClick(on){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;aiAC=aiAC||new AC();const c=aiAC;if(c.state==='suspended')c.resume();const t=c.currentTime+.005,o=c.createOscillator(),g=c.createGain();
+ o.type='sine';o.frequency.setValueAtTime(on?1650:1250,t);o.frequency.exponentialRampToValueAtTime(on?950:700,t+.035);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.055);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.07)}catch(e){}}
 function aiMicUI(){const b=$('aiMicB');if(b){b.classList.toggle('on',!!aiMic);b.innerHTML=ic(aiMic?'stop':'mic');b.setAttribute('aria-label',aiMic?'وقّف التسجيل':'اتكلم بالصوت')}
  const T=$('aiMicT');if(T){T.hidden=!aiMic;if(aiMic){const s=Math.floor((Date.now()-aiMic.t0)/1000);T.textContent=(Math.floor(s/60)+':'+String(s%60).padStart(2,'0')).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}}
- const Q=$('aiQ');if(Q)Q.placeholder=aiMic?'بسمعك… اتكلم':'اسأل عن فلوسك…';const B=Q&&Q.closest('.dc-box');if(B)B.classList.toggle('rec',!!aiMic)}
+ const Q=$('aiQ');if(Q)Q.placeholder=aiMic?'بسمعك… اتكلم، ودوس على المربع لما تخلص':'اسأل عن فلوسك…';const B=Q&&Q.closest('.dc-box');if(B)B.classList.toggle('rec',!!aiMic)}
 function aiMicNote(k){const n=$('aiMicN');if(!n)return;n.hidden=!k;n.innerHTML=k==='blocked'?`<span>إذن المايك مقفول. افتحه من إعدادات التطبيق ← الأذونات ← الميكروفون.</span><button type="button" class="btn sm ghost" data-act="aiMicSet">افتح الإعدادات</button>`:k==='perm'?'<span>محتاج إذن المايك عشان أسمعك. دوس على المايك تاني واختار «سماح».</span>':''}
-function aiMicSetText(t){const Q=$('aiQ');if(!Q||!aiMic)return;Q.value=(aiMic.base?aiMic.base+' ':'')+String(t||'').trim();Q.dispatchEvent(new Event('input'))}
-function aiMicEnd(){if(!aiMic)return;clearInterval(aiMic.tick);clearTimeout(aiMic.to);aiMic=null;aiMicUI()}
-function aiMicCancel(){if(!aiMic)return;try{if(aiMicN())DaftariNative.micCancel();else if(aiMic.r)aiMic.r.abort()}catch(e){}aiMicEnd()}
-function aiMicStart(){if(aiMic)return aiMicStop();if(aiJob())return;const Q=$('aiQ');aiMic={t0:Date.now(),base:Q?Q.value.trim():''};aiMicNote('');aiMicUI();aiMic.tick=setInterval(aiMicUI,500);aiMic.to=setTimeout(()=>aiMicStop(),60000);
- if(aiMicN()){try{DaftariNative.micStart()}catch(e){aiMicEnd();toast('مقدرتش أشغّل المايك')}return}
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){aiMicEnd();return toast('الكلام بالصوت مش متاح على الجهاز ده')}
- try{const r=new SR();r.lang='ar-EG';r.interimResults=true;r.continuous=false;aiMic.r=r;
-  r.onresult=e=>{let t='',fin=false;for(const x of e.results){t+=x[0].transcript;fin=x.isFinal}window.__mic(fin?'final':'part',t)};
-  r.onerror=e=>window.__mic('err',e.error==='not-allowed'||e.error==='service-not-allowed'?'9':e.error==='no-speech'?'7':e.error==='network'?'2':'0');
-  r.onend=()=>window.__mic('done','');r.start()}catch(e){aiMicEnd();toast('مقدرتش أشغّل المايك')}}
-function aiMicStop(){if(!aiMic)return;aiMic.stopping=1;try{if(aiMicN())DaftariNative.micStop();else if(aiMic.r)aiMic.r.stop()}catch(e){}clearTimeout(aiMic.to);aiMic.to=setTimeout(()=>aiMicEnd(),3000)}
-window.__mic=(ev,t)=>{if(ev==='perm'||ev==='blocked'){aiMicEnd();return aiMicNote(ev)}if(ev==='na'){aiMicEnd();return toast('الكلام بالصوت محتاج تطبيق Google على الموبايل')}
+const aiJoin=(a,b)=>[String(a||'').trim(),String(b||'').trim()].filter(Boolean).join(' ');
+function aiMicShow(){const Q=$('aiQ');if(!Q||!aiMic)return;Q.value=aiJoin(aiMic.base,aiMic.live);aiDraft[aiCur||'_']=Q.value;Q.dispatchEvent(new Event('input'))}
+function aiMicEnd(snd){if(!aiMic)return;clearInterval(aiMic.tick);clearTimeout(aiMic.to);aiMic.live='';aiMic=null;aiMicUI();if(snd!==false)aiClick(false)}
+function aiMicCancel(){if(!aiMic)return;try{if(aiMicN())DaftariNative.micCancel();else if(aiMic.r){aiMic.stopping=1;aiMic.r.abort()}}catch(e){}aiMicEnd(false)}
+function aiWebStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,M=aiMic;if(!SR||!M)return false;const r=new SR();r.lang='ar-EG';r.interimResults=true;r.continuous=true;M.r=r;let done=0;
+ r.onresult=e=>{let fin='',live='';for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin=aiJoin(fin,x[0].transcript);else live=aiJoin(live,x[0].transcript)}if(fin)window.__mic('seg',fin);window.__mic('part',live)};
+ r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;done=1;window.__mic('err',e.error==='not-allowed'||e.error==='service-not-allowed'?'9':e.error==='network'?'2':'0')};
+ r.onend=()=>{if(aiMic!==M||done)return;if(M.stopping){window.__mic('final','');return}try{r.start()}catch(x){window.__mic('final','')}};r.start();return true}
+function aiMicStart(){if(aiMic)return aiMicStop();if(aiJob())return;const Q=$('aiQ');aiMic={t0:Date.now(),base:Q?Q.value.trim():'',live:''};aiMicNote('');aiMicUI();aiMic.tick=setInterval(aiMicUI,500);aiMic.to=setTimeout(()=>aiMicStop(),5*60000);aiClick(true);
+ if(aiMicN()){setTimeout(()=>{if(!aiMic)return;try{DaftariNative.micStart()}catch(e){aiMicEnd(false);toast('مقدرتش أشغّل المايك')}},90);return}
+ try{if(!aiWebStart()){aiMicEnd(false);toast('الكلام بالصوت مش متاح على الجهاز ده')}}catch(e){aiMicEnd(false);toast('مقدرتش أشغّل المايك')}}
+function aiMicStop(){if(!aiMic)return;aiMic.stopping=1;try{if(aiMicN())DaftariNative.micStop();else if(aiMic.r)aiMic.r.stop()}catch(e){}clearTimeout(aiMic.to);aiMic.to=setTimeout(()=>aiMicEnd(),2500)}
+window.__mic=(ev,t)=>{if(ev==='perm'||ev==='blocked'){aiMicEnd(false);return aiMicNote(ev)}if(ev==='na'){aiMicEnd(false);return toast('الكلام بالصوت محتاج تطبيق Google على الموبايل')}
  if(!aiMic)return;if(!$('aiQ')){aiMicCancel();return}
  if(ev==='ready'){aiMicNote('');return}
- if(ev==='part'){aiMicSetText(t);return}
- if(ev==='final'){if(t)aiMicSetText(t);aiMicEnd();const Q=$('aiQ');if(Q)Q.focus();return}
+ if(ev==='part'){aiMic.live=t||'';aiMicShow();return}
+ if(ev==='seg'){aiMic.base=aiJoin(aiMic.base,t);aiMic.live='';aiMicShow();return}
+ if(ev==='final'){aiMic.base=aiJoin(aiMic.base,t);aiMic.live='';aiMicShow();aiMicEnd();return}
  if(ev==='done'){aiMicEnd();return}
- if(ev==='err'){const c=String(t);aiMicEnd();if(c==='9')return aiMicNote('perm');toast(c==='7'||c==='6'?'مسمعتش كلام، جرّب تاني':c==='2'||c==='1'?'التعرّف على الصوت محتاج نت':'حصلت مشكلة في المايك، جرّب تاني')}};
+ if(ev==='err'){const c=String(t);if(aiMic.live){aiMic.base=aiJoin(aiMic.base,aiMic.live);aiMic.live='';aiMicShow()}aiMicEnd();if(c==='9')return aiMicNote('perm');toast(c==='2'||c==='1'?'التعرّف على الصوت محتاج نت':'حصلت مشكلة في المايك، جرّب تاني')}};
 function aiMemHTML(){const f=aiMem().f,since=+LS.get('daftar_aimemsince')||0,pc=aiChats.filter(c=>c.at>=since&&c.m.some(m=>m.r==='u')).length,fd=n=>new Date(n).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
  return `<div class="dc-hd"><button type="button" class="dc-hb" data-act="aiMemBack" aria-label="رجوع">${ic('bk2')}</button><div class="dc-tt"><b>ذاكرة المساعد</b><small>محفوظة على الموبايل ده بس</small></div><span class="dc-hb" style="visibility:hidden"></span></div>
  <div class="dc-list dc-mem"><p class="muted">المساعد بيفتكر الحاجات دي في كل محادثة جديدة. قوله «افتكر إن…» وهو يضيفها، أو «انسى…» وهو يشيلها.</p>
@@ -2193,10 +2197,10 @@ function renderSheet(){
   c.innerHTML=`<div class="dc-hd"><button type="button" class="dc-hb" data-act="aiHist" aria-label="المحادثات">${ic('hist')}</button><div class="dc-tt"><b>مساعد دفتري</b><small><i class="dc-on"></i>Gemini</small></div><button type="button" class="dc-hb" id="aiNewB" data-act="aiNew" aria-label="محادثة جديدة">${ic('newc')}</button><button type="button" class="dc-hb" data-act="close" aria-label="قفل">${ic('chev')}</button></div>
   <div id="aiLog" class="dc-log">${aiLogHTML()}</div>
   <form id="fAi" class="dc-in"><div id="aiMicN" class="dc-micn" hidden></div><div id="aiPend" class="dc-pend" hidden></div><div class="dc-box"><button type="submit" class="dc-send" id="aiSend" aria-label="ابعت">${ic('send')}</button><textarea id="aiQ" rows="1" maxlength="2000" enterkeyhint="send" placeholder="اسأل عن فلوسك…"></textarea><span id="aiMicT" class="dc-mict" hidden></span>${aiMicOk()?`<button type="button" class="dc-plus dc-mic" id="aiMicB" data-act="aiMic" aria-label="اتكلم بالصوت">${ic('mic')}</button>`:''}<button type="button" class="dc-plus" data-act="aiAttach" aria-label="إضافة صورة أو ملف">${ic('plus')}</button><input type="file" id="aiFile" multiple accept="image/*,application/pdf,audio/*,video/*,text/*,.csv,.json,.md,.docx,.xlsx,.pptx" hidden></div><small class="dc-note">المساعد ممكن يغلط، راجع الأرقام المهمة.</small></form>`;
-  const L=$('aiLog');L.scrollTop=L.scrollHeight;aiLP(L);if(aiMic)aiMicCancel();aiSendBtn();aiPend2();const Q=$('aiQ'),fit=()=>{Q.style.height='auto';Q.style.height=Math.min(140,Q.scrollHeight)+'px'};
-  Q.addEventListener('input',fit);Q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('fAi').requestSubmit?$('fAi').requestSubmit():$('fAi').dispatchEvent(new Event('submit',{cancelable:true}))}});
+  const L=$('aiLog');L.scrollTop=L.scrollHeight;aiLP(L);if(aiMic){aiMicUI()}aiSendBtn();aiPend2();const Q=$('aiQ'),fit=()=>{Q.style.height='auto';Q.style.height=Math.min(140,Q.scrollHeight)+'px'};
+  Q.addEventListener('input',()=>{fit();aiDraft[aiCur||'_']=Q.value});if(aiDraft[aiCur||'_']){Q.value=aiDraft[aiCur||'_'];fit()}Q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('fAi').requestSubmit?$('fAi').requestSubmit():$('fAi').dispatchEvent(new Event('submit',{cancelable:true}))}});
   $('aiFile').addEventListener('change',async()=>{const F=$('aiFile'),fs=[...(F.files||[])];F.value='';await aiAddFiles(fs)});
-  $('fAi').onsubmit=e=>{e.preventDefault();if(aiMic)aiMicCancel();if(aiJob()){try{aiJob().ctl&&aiJob().ctl.abort()}catch(x){}return}const q=Q.value;if(!q.trim()&&!aiPend.length)return;Q.value='';fit();aiAsk(q)};return}
+  $('fAi').onsubmit=e=>{e.preventDefault();if(aiMic)aiMicCancel();if(aiJob()){try{aiJob().ctl&&aiJob().ctl.abort()}catch(x){}return}const q=Q.value;if(!q.trim()&&!aiPend.length)return;Q.value='';fit();delete aiDraft[aiCur||'_'];aiAsk(q)};return}
  if(k==='settings'){
   setTimeout(()=>{const so=$('secOn');if(so)so.onchange=()=>{LS.set('daftar_secure',so.checked?1:null);try{NAT.setSecure(!!so.checked)}catch(e){}toast(so.checked?'تمام، محتوى دفتري مش هيظهر في الشاشات الأخيرة ولا في سكرين شوت':'اتلغت')}});
   const AC=acct();
