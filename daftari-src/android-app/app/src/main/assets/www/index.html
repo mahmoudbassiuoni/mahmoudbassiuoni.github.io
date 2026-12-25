@@ -367,9 +367,10 @@ body.booting #aiFab{display:none}
 .dc-sug{display:grid;gap:8px;text-align:start}.dc-sug button{display:flex;align-items:center;gap:10px;font:inherit;font-size:14.5px;text-align:start;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;line-height:1.5}.dc-sug .i{width:18px;height:18px;flex:none;color:var(--plus)}
 .dc-sug button:active,.dc-fu button:active{background:var(--soft)}
 .dc-in{flex:none;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
-.dc-box{display:flex;align-items:flex-end;gap:6px;padding:6px;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:0 2px 10px rgb(0 0 0/.06)}
+.dc-box{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:0 2px 10px rgb(0 0 0/.06);cursor:text}
 .dc-box:focus-within{border-color:color-mix(in srgb,var(--hero) 60%,var(--line))}
-.dc-box textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;line-height:1.55;max-height:140px;padding:8px 6px;box-shadow:none;width:auto;min-height:0}
+.dc-box textarea{flex:none;width:100%;box-sizing:border-box;resize:none;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;line-height:1.6;max-height:240px;overflow-y:auto;overscroll-behavior:contain;padding:4px 8px;box-shadow:none;min-height:0;margin:0}
+.dc-row{display:flex;align-items:center;gap:8px;cursor:default}.dc-sp{flex:1}
 .dc-send{flex:none;width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;background:var(--hero);color:#fff}.dc-send .i{width:20px;height:20px;color:#fff;transform:scaleX(-1)}.dc-send.stop .i{transform:none;fill:#fff}
 .dc-plus{flex:none;width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}.dc-plus .i{width:22px;height:22px}
 .dc-note{display:block;text-align:center;color:var(--mute);font-size:11.5px;margin-top:5px}
@@ -405,11 +406,13 @@ body.booting #aiFab{display:none}
 .dc-lb.on{opacity:1;pointer-events:auto}
 .dc-lb img{max-width:100%;max-height:86vh;border-radius:14px;box-shadow:0 10px 40px rgb(0 0 0/.5)}
 .dc-lbx{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline-end:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgb(255 255 255/.15);color:#fff;display:grid;place-items:center}
-.dc-mic.on{background:#e5484d;color:#fff;animation:dcRec 1.4s ease-out infinite}
-@keyframes dcRec{0%{box-shadow:0 0 0 0 rgb(229 72 77/.55)}100%{box-shadow:0 0 0 12px rgb(229 72 77/0)}}
-.dc-box.rec{border-color:#e5484d}
-.dc-mict{align-self:center;flex:none;color:#e5484d;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;padding:0 2px}
-.dc-mict[hidden]{display:none}
+.dc-mic.on{background:var(--hero);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--hero) 30%,transparent)}.dc-mic.on .i{color:#fff;stroke-width:2.6}
+.dc-wave{display:none;flex:1;min-width:0;height:34px;align-items:center;justify-content:flex-end;gap:3px;overflow:hidden;direction:ltr}
+.dc-wave i{flex:none;width:3px;height:3px;border-radius:3px;background:var(--plus);transition:height .09s linear}
+.dc-wave i.q{opacity:.4}
+.dc-mx{display:none}
+.dc-box.rec{border-color:color-mix(in srgb,var(--plus) 55%,var(--line))}
+.dc-box.rec .dc-wave{display:flex}.dc-box.rec .dc-mx{display:grid}.dc-box.rec .dc-att,.dc-box.rec .dc-sp{display:none}
 .dc-micn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,#e5484d 12%,var(--card));color:var(--ink);font-size:13px;line-height:1.5}
 .dc-micn[hidden]{display:none}
 .dc-ab,.dc-ub{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -426,7 +429,7 @@ body.booting #aiFab{display:none}
 .dc-mi span{flex:1;min-width:0;font-size:14px;line-height:1.6}.dc-mi small{display:block;color:var(--mute);font-size:11.5px}
 .dc-empty.sm{padding:14px 6px;font-size:13px}
 .dc-foot.two{display:flex;gap:8px}.dc-foot.two .btn{flex:1;width:auto}
-@media(prefers-reduced-motion:reduce){.dc-caret,.dc-orb,.dc-orb .i,.dc-shim,#aiFab.busy::before,.dc-mic.on,.dc-rebar{animation:none}}
+@media(prefers-reduced-motion:reduce){.dc-caret,.dc-orb,.dc-orb .i,.dc-shim,#aiFab.busy::before,.dc-rebar{animation:none}.dc-wave i{transition:none}}
 </style>
 </head>
 <body>
@@ -708,7 +711,7 @@ function save(which='L'){
 }
 
 /* ---------- auto categories (work offline, learn from your corrections) ---------- */
-Object.assign(IC,{mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',smile:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0"/><path d="M9.3 9.7h.01M14.7 9.7h.01" stroke-width="2.6"/>',mem:'<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',hist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4.5V9h4.5"/><path d="M12 7.5V12l3 2"/>',chev:'<path d="M6 9l6 6 6-6"/>',clip:'<path d="M20.5 11.5l-8.3 8.3a5.3 5.3 0 0 1-7.5-7.5l8.3-8.3a3.5 3.5 0 0 1 5 5l-8.3 8.3a1.8 1.8 0 0 1-2.5-2.5l7.6-7.6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',newc:'<path d="M12 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V12"/><path d="M18.2 3.8a1.9 1.9 0 0 1 2.7 2.7L12.6 14.8 9 15.6l.8-3.6z"/>',retry:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',bk2:'<path d="M9 6l6 6-6 6"/>',send:'<path d="M21 3L3 10.5l7.2 2.3L12.5 20z"/><path d="M21 3L10.2 12.8"/>',key:'<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3M14 8l2 2"/>',spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.4A9 9 0 0 1 20.6 9H15z"/>'});
+Object.assign(IC,{mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',smile:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0"/><path d="M9.3 9.7h.01M14.7 9.7h.01" stroke-width="2.6"/>',mem:'<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',hist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4.5V9h4.5"/><path d="M12 7.5V12l3 2"/>',chev:'<path d="M6 9l6 6 6-6"/>',clip:'<path d="M20.5 11.5l-8.3 8.3a5.3 5.3 0 0 1-7.5-7.5l8.3-8.3a3.5 3.5 0 0 1 5 5l-8.3 8.3a1.8 1.8 0 0 1-2.5-2.5l7.6-7.6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',newc:'<path d="M12 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V12"/><path d="M18.2 3.8a1.9 1.9 0 0 1 2.7 2.7L12.6 14.8 9 15.6l.8-3.6z"/>',retry:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',bk2:'<path d="M9 6l6 6-6 6"/>',send:'<path d="M21 3L3 10.5l7.2 2.3L12.5 20z"/><path d="M21 3L10.2 12.8"/>',key:'<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3M14 8l2 2"/>',spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.4A9 9 0 0 1 20.6 9H15z"/>'});
 const CATS=[
  {id:'food',n:'أكل وشرب',c:'#d0860a',k:'اكل اكلت اكله غدا غداء فطار فطور عشا عشاء مطعم ماركت سوبرماركت سوبر_ماركت بقاله خضار خضروات فاكهه عيش خبز لحمه لحوم فراخ سمك كشري فول طعميه شاورما بيتزا برجر كريب حلويات حلواني ساندوتش سندوتش سندويتش طلبات talabat breadfast بريدفاست ماكدونالدز كنتاكي kfc mcdonald كارفور carrefour هايبر تموين جبنه بيض لبن زبادي رز مكرونه سكر وجبه سناكس شيبسي عصير مياه_معدنيه حواوشي كبده مشويات فطير جزار فرارجي شاي اندومي'},
  {id:'cafe',n:'كافيهات وخروجات',c:'#b24f86',k:'كافيه قهوه كوفي coffee ستاربكس starbucks سينما خروجه فسحه ملاهي بلايستيشن شيشه'},
@@ -1058,31 +1061,36 @@ function aiLP(L){if(!L||L.dataset.lp)return;L.dataset.lp=1;let t=null,x0=0,y0=0;
  L.addEventListener('contextmenu',e=>{const h=bub(e);if(h){e.preventDefault();aiReOpen(h[0],h[1])}})}
 let aiMic=null,aiAC=null,aiDraft={};
 const aiMicN=()=>!!(window.DaftariNative&&typeof DaftariNative.micStart==='function'),aiMicOk=()=>aiMicN()||!!(window.SpeechRecognition||window.webkitSpeechRecognition);
-function aiClick(on){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;aiAC=aiAC||new AC();const c=aiAC;if(c.state==='suspended')c.resume();const t=c.currentTime+.005,o=c.createOscillator(),g=c.createGain();
- o.type='sine';o.frequency.setValueAtTime(on?1650:1250,t);o.frequency.exponentialRampToValueAtTime(on?950:700,t+.035);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.055);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.07)}catch(e){}}
-function aiMicUI(){const b=$('aiMicB');if(b){b.classList.toggle('on',!!aiMic);b.innerHTML=ic(aiMic?'stop':'mic');b.setAttribute('aria-label',aiMic?'وقّف التسجيل':'اتكلم بالصوت')}
- const T=$('aiMicT');if(T){T.hidden=!aiMic;if(aiMic){const s=Math.floor((Date.now()-aiMic.t0)/1000);T.textContent=(Math.floor(s/60)+':'+String(s%60).padStart(2,'0')).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}}
- const Q=$('aiQ');if(Q)Q.placeholder=aiMic?'بسمعك… اتكلم، ودوس على المربع لما تخلص':'اسأل عن فلوسك…';const B=Q&&Q.closest('.dc-box');if(B)B.classList.toggle('rec',!!aiMic)}
+function aiClick(on){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;aiAC=aiAC||new AC();const c=aiAC,go=()=>{const t0=c.currentTime+.01;(on?[[660,0],[990,.075]]:[[880,0],[587,.075]]).forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain(),t=t0+d;o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.12)})};
+ if(c.state==='suspended')c.resume().then(go,()=>{});else go()}catch(e){}}
+const aiClickLater=(on,ms)=>setTimeout(()=>aiClick(on),ms);
+function aiWave(){const W=$('aiWave');if(!W)return;const M=aiMic;if(!M){W.textContent='';return}const n=Math.max(12,Math.min(80,Math.floor(((W.clientWidth||180)+3)/6)));while(W.childElementCount<n)W.appendChild(document.createElement('i'));while(W.childElementCount>n)W.removeChild(W.firstChild);
+ const lv=M.lv,k=W.children;for(let i=0;i<n;i++){const v=lv[lv.length-n+i];k[i].style.height=(3+Math.round((v||0)*27))+'px';k[i].classList.toggle('q',v===undefined)}}
+function aiWaveTick(){const M=aiMic;if(!M)return;let v=M.amp;if(!M.rms&&!M.stopping)v=Math.max(v,.06+Math.random()*.12);M.lv.push(Math.min(1,v));if(M.lv.length>90)M.lv.shift();M.amp*=.6;aiWave()}
+function aiMicUI(){const b=$('aiMicB');if(b){b.classList.toggle('on',!!aiMic);b.innerHTML=ic(aiMic?'check':'mic');b.setAttribute('aria-label',aiMic?'خلصت كلام':'اتكلم بالصوت')}
+ const Q=$('aiQ');if(Q)Q.placeholder=aiMic?'بسمعك…':'اسأل…';const B=Q&&Q.closest('.dc-box');if(B)B.classList.toggle('rec',!!aiMic);aiWave()}
 function aiMicNote(k){const n=$('aiMicN');if(!n)return;n.hidden=!k;n.innerHTML=k==='blocked'?`<span>إذن المايك مقفول. افتحه من إعدادات التطبيق ← الأذونات ← الميكروفون.</span><button type="button" class="btn sm ghost" data-act="aiMicSet">افتح الإعدادات</button>`:k==='perm'?'<span>محتاج إذن المايك عشان أسمعك. دوس على المايك تاني واختار «سماح».</span>':''}
 const aiJoin=(a,b)=>[String(a||'').trim(),String(b||'').trim()].filter(Boolean).join(' ');
 function aiMicShow(){const Q=$('aiQ');if(!Q||!aiMic)return;Q.value=aiJoin(aiMic.base,aiMic.live);aiDraft[aiCur||'_']=Q.value;aiMic.prog=1;try{Q.dispatchEvent(new Event('input'))}finally{aiMic.prog=0}}
 const aiWds=t=>String(t||'').trim().split(/\s+/).filter(Boolean);
 function aiSkip(t){const M=aiMic;if(!M||!M.skip)return String(t||'').trim();const s=M.skip.trim();t=String(t||'').trim();if(t.startsWith(s))return t.slice(s.length).trim();return aiWds(t).slice(aiWds(s).length).join(' ')}
-function aiMicEdit(){const Q=$('aiQ');if(!aiMic||aiMic.prog||!Q)return;aiMic.base=Q.value.trim();aiMic.skip=aiMic.cur||'';aiMic.live=''}
-function aiMicEnd(snd){if(!aiMic)return;if(aiMic.live){aiMic.base=aiJoin(aiMic.base,aiMic.live);aiMic.live='';aiMicShow()}clearInterval(aiMic.tick);clearTimeout(aiMic.to);aiMic.live='';aiMic=null;aiMicUI();if(snd!==false)aiClick(false)}
+function aiMicEdit(){const Q=$('aiQ');if(!aiMic||aiMic.prog||!Q)return;aiMic.base=aiMic.orig=Q.value.trim();aiMic.skip=aiMic.cur||'';aiMic.live=''}
+function aiMicEnd(snd){if(!aiMic)return;if(aiMic.live){aiMic.base=aiJoin(aiMic.base,aiMic.live);aiMic.live='';aiMicShow()}clearInterval(aiMic.tick);clearTimeout(aiMic.to);aiMic.live='';aiMic=null;aiMicUI();if(snd!==false)aiClickLater(false,80)}
 function aiMicCancel(){if(!aiMic)return;try{if(aiMicN())DaftariNative.micCancel();else if(aiMic.r){aiMic.stopping=1;aiMic.r.abort()}}catch(e){}aiMicEnd(false)}
+function aiMicDrop(){if(!aiMic)return;const o=aiMic.orig;aiMic.live='';aiMicCancel();const Q=$('aiQ');if(Q){Q.value=o;Q.dispatchEvent(new Event('input'))}aiDraft[aiCur||'_']=o;aiClickLater(false,150)}
 function aiWebStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,M=aiMic;if(!SR||!M)return false;const r=new SR();r.lang='ar-EG';r.interimResults=true;r.continuous=true;M.r=r;let done=0;
  r.onresult=e=>{let fin='',live='';for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin=aiJoin(fin,x[0].transcript);else live=aiJoin(live,x[0].transcript)}if(fin)window.__mic('seg',fin);window.__mic('part',live)};
  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;done=1;window.__mic('err',e.error==='not-allowed'||e.error==='service-not-allowed'?'9':e.error==='network'?'2':'0')};
  r.onend=()=>{if(aiMic!==M||done)return;if(M.stopping){window.__mic('final','');return}try{r.start()}catch(x){window.__mic('final','')}};r.start();return true}
-function aiMicStart(){if(aiMic)return aiMicStop();if(aiJob())return;const Q=$('aiQ');aiMic={t0:Date.now(),base:Q?Q.value.trim():'',live:''};aiMicNote('');aiMicUI();aiMic.tick=setInterval(aiMicUI,500);aiMic.to=setTimeout(()=>aiMicStop(),5*60000);aiClick(true);
- if(aiMicN()){setTimeout(()=>{if(!aiMic)return;try{DaftariNative.micStart()}catch(e){aiMicEnd(false);toast('مقدرتش أشغّل المايك')}},90);return}
+function aiMicStart(){if(aiMic)return aiMicStop();if(aiJob())return;const Q=$('aiQ');const t=Q?Q.value.trim():'';aiMic={base:t,orig:t,live:'',lv:[],amp:0,rms:0};aiMicNote('');aiMicUI();aiMic.tick=setInterval(aiWaveTick,90);aiMic.to=setTimeout(()=>aiMicStop(),5*60000);aiClick(true);
+ if(aiMicN()){setTimeout(()=>{if(!aiMic)return;try{DaftariNative.micStart()}catch(e){aiMicEnd(false);toast('مقدرتش أشغّل المايك')}},280);return}
  try{if(!aiWebStart()){aiMicEnd(false);toast('الكلام بالصوت مش متاح على الجهاز ده')}}catch(e){aiMicEnd(false);toast('مقدرتش أشغّل المايك')}}
 function aiMicStop(){if(!aiMic)return;aiMic.stopping=1;try{if(aiMicN())DaftariNative.micStop();else if(aiMic.r)aiMic.r.stop()}catch(e){}clearTimeout(aiMic.to);aiMic.to=setTimeout(()=>aiMicEnd(),2500)}
 window.__mic=(ev,t)=>{if(ev==='perm'||ev==='blocked'){aiMicEnd(false);return aiMicNote(ev)}if(ev==='na'){aiMicEnd(false);return toast('الكلام بالصوت محتاج تطبيق Google على الموبايل')}
  if(!aiMic)return;if(!$('aiQ')){aiMicCancel();return}
  if(ev==='ready'){aiMicNote('');return}
- if(ev==='part'){aiMic.cur=t||'';aiMic.live=aiSkip(t);aiMicShow();return}
+ if(ev==='rms'){aiMic.rms=1;aiMic.amp=Math.max(aiMic.amp,Math.max(0,Math.min(1,(Number(t)+1)/10)));return}
+ if(ev==='part'){if(!aiMic.rms)aiMic.amp=.7;aiMic.cur=t||'';aiMic.live=aiSkip(t);aiMicShow();return}
  if(ev==='seg'){aiMic.base=aiJoin(aiMic.base,aiSkip(t));aiMic.live='';aiMic.skip='';aiMic.cur='';aiMicShow();return}
  if(ev==='final'){aiMic.base=aiJoin(aiMic.base,t?aiSkip(t):aiMic.live);aiMic.skip='';aiMic.cur='';aiMic.live='';aiMicShow();aiMicEnd();return}
  if(ev==='done'){aiMicEnd();return}
@@ -2234,11 +2242,12 @@ function renderSheet(){
   if(open.hist){c.innerHTML=aiHist(c);const f=$('fRen');if(f){$('renN').focus();f.onsubmit=e=>{e.preventDefault();const x=aiChats.find(y=>y.id===open.ren),n=$('renN').value.trim();if(x&&n){x.t=n.slice(0,60);x.named=1;aiStore()}open.ren='';renderSheet()}}return}
   c.innerHTML=`<div class="dc-hd"><button type="button" class="dc-hb" data-act="aiHist" aria-label="المحادثات">${ic('hist')}</button><div class="dc-tt"><b>مساعد دفتري</b><small><i class="dc-on"></i>Gemini</small></div><button type="button" class="dc-hb" id="aiNewB" data-act="aiNew" aria-label="محادثة جديدة">${ic('newc')}</button><button type="button" class="dc-hb" data-act="close" aria-label="قفل">${ic('chev')}</button></div>
   <div id="aiLog" class="dc-log">${aiLogHTML()}</div>
-  <form id="fAi" class="dc-in"><div id="aiMicN" class="dc-micn" hidden></div><div id="aiPend" class="dc-pend" hidden></div><div class="dc-box"><button type="submit" class="dc-send" id="aiSend" aria-label="ابعت">${ic('send')}</button><textarea id="aiQ" rows="1" maxlength="2000" enterkeyhint="send" placeholder="اسأل عن فلوسك…"></textarea><span id="aiMicT" class="dc-mict" hidden></span>${aiMicOk()?`<button type="button" class="dc-plus dc-mic" id="aiMicB" data-act="aiMic" aria-label="اتكلم بالصوت">${ic('mic')}</button>`:''}<button type="button" class="dc-plus" data-act="aiAttach" aria-label="إضافة صورة أو ملف">${ic('plus')}</button><input type="file" id="aiFile" multiple accept="image/*,application/pdf,audio/*,video/*,text/*,.csv,.json,.md,.docx,.xlsx,.pptx" hidden></div><small class="dc-note">المساعد ممكن يغلط، راجع الأرقام المهمة.</small></form>`;
-  const L=$('aiLog');L.scrollTop=L.scrollHeight;L._nb=true;L.addEventListener('scroll',()=>{L._nb=L.scrollHeight-L.scrollTop-L.clientHeight<140},{passive:true});aiLP(L);if(aiMic){aiMicUI()}aiSendBtn();aiPend2();const Q=$('aiQ'),fit=()=>{Q.style.height='auto';Q.style.height=Math.min(140,Q.scrollHeight)+'px'};
+  <form id="fAi" class="dc-in"><div id="aiMicN" class="dc-micn" hidden></div><div id="aiPend" class="dc-pend" hidden></div><div class="dc-box"><textarea id="aiQ" rows="1" maxlength="2000" enterkeyhint="send" placeholder="اسأل…"></textarea><div class="dc-row"><button type="submit" class="dc-send" id="aiSend" aria-label="ابعت">${ic('send')}</button>${aiMicOk()?`<button type="button" class="dc-plus dc-mic" id="aiMicB" data-act="aiMic" aria-label="اتكلم بالصوت">${ic('mic')}</button>`:''}<div id="aiWave" class="dc-wave" aria-hidden="true"></div><span class="dc-sp"></span><button type="button" class="dc-plus dc-att" data-act="aiAttach" aria-label="إضافة صورة أو ملف">${ic('plus')}</button><button type="button" class="dc-plus dc-mx" data-act="aiMicX" aria-label="إلغاء التسجيل">${ic('x')}</button></div><input type="file" id="aiFile" multiple accept="image/*,application/pdf,audio/*,video/*,text/*,.csv,.json,.md,.docx,.xlsx,.pptx" hidden></div><small class="dc-note">المساعد ممكن يغلط، راجع الأرقام المهمة.</small></form>`;
+  const L=$('aiLog');L.scrollTop=L.scrollHeight;L._nb=true;L.addEventListener('scroll',()=>{L._nb=L.scrollHeight-L.scrollTop-L.clientHeight<140},{passive:true});aiLP(L);if(aiMic){aiMicUI()}aiSendBtn();aiPend2();const Q=$('aiQ'),fit=()=>{const vh=(window.visualViewport&&visualViewport.height)||window.innerHeight||640,cap=Math.round(Math.max(96,Math.min(240,vh*.34)));Q.style.height='auto';Q.style.height=Math.min(cap,Q.scrollHeight)+'px';if(aiMic)Q.scrollTop=Q.scrollHeight;aiPin()};
+  Q.closest('.dc-box').addEventListener('click',e=>{if(e.target.classList.contains('dc-box'))Q.focus()});
   Q.addEventListener('focus',()=>{aiPin();setTimeout(aiPin,200);setTimeout(aiPin,450)});Q.addEventListener('input',()=>{fit();aiDraft[aiCur||'_']=Q.value;aiMicEdit()});if(aiDraft[aiCur||'_']){Q.value=aiDraft[aiCur||'_'];fit()}Q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('fAi').requestSubmit?$('fAi').requestSubmit():$('fAi').dispatchEvent(new Event('submit',{cancelable:true}))}});
   $('aiFile').addEventListener('change',async()=>{const F=$('aiFile'),fs=[...(F.files||[])];F.value='';await aiAddFiles(fs)});
-  $('fAi').onsubmit=e=>{e.preventDefault();if(aiMic)aiMicCancel();if(aiJob()){try{aiJob().ctl&&aiJob().ctl.abort()}catch(x){}return}const q=Q.value;if(!q.trim()&&!aiPend.length)return;Q.value='';fit();delete aiDraft[aiCur||'_'];aiAsk(q)};return}
+  $('fAi').onsubmit=e=>{e.preventDefault();if(aiMic){aiMicCancel();aiClickLater(false,150)}if(aiJob()){try{aiJob().ctl&&aiJob().ctl.abort()}catch(x){}return}const q=Q.value;if(!q.trim()&&!aiPend.length)return;Q.value='';fit();delete aiDraft[aiCur||'_'];aiAsk(q)};return}
  if(k==='settings'){
   setTimeout(()=>{const so=$('secOn');if(so)so.onchange=()=>{LS.set('daftar_secure',so.checked?1:null);try{NAT.setSecure(!!so.checked)}catch(e){}toast(so.checked?'تمام، محتوى دفتري مش هيظهر في الشاشات الأخيرة ولا في سكرين شوت':'اتلغت')}});
   const AC=acct();
@@ -2472,6 +2481,7 @@ document.addEventListener('click',async e=>{
  if(a==='aiRmAtt'){aiPend.splice(+e.target.closest('[data-act]').dataset.k,1);return aiPend2()}
  if(a==='aiImg'){const im=e.target.closest('[data-act]').querySelector('img');if(im)aiLb(im.getAttribute('src'));return}
  if(a==='aiMic'){aiMicStart();return}
+ if(a==='aiMicX'){aiMicDrop();return}
  if(a==='aiMicSet'){try{DaftariNative.openAppInfo()}catch(x){}return}
  if(a==='aiRe'){const el=e.target.closest('[data-act]');aiReSet(+el.dataset.i,el.dataset.e);return}
  if(a==='aiReB'){const i=+e.target.closest('[data-act]').dataset.i;aiReOpen(i,document.querySelector('.dc-m[data-i="'+i+'"] .dc-ab, .dc-m[data-i="'+i+'"] .dc-ub'));return}

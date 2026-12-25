@@ -705,6 +705,7 @@ public class MainActivity extends Activity {
     // Dictation stays open until the user taps stop: on silence or no-match the recognizer is restarted.
     // The recognizer's own beep is muted while dictating; the page plays its own soft tick.
     boolean micOn, micPlain;
+    long micRmsAt;
     final java.util.ArrayList<Integer> micMuted = new java.util.ArrayList<>();
 
     void micEv(String ev, String text) {
@@ -768,7 +769,10 @@ public class MainActivity extends Activity {
                 }
                 @Override public void onReadyForSpeech(Bundle p) { micEv("ready", ""); }
                 @Override public void onBeginningOfSpeech() { }
-                @Override public void onRmsChanged(float v) { }
+                @Override public void onRmsChanged(float v) {
+                    long now = android.os.SystemClock.uptimeMillis();
+                    if (micOn && now - micRmsAt >= 80) { micRmsAt = now; micEv("rms", String.valueOf(Math.round(v * 10) / 10f)); }
+                }
                 @Override public void onBufferReceived(byte[] b) { }
                 @Override public void onEndOfSpeech() { }
                 @Override public void onError(int code) {
