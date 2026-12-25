@@ -1,17 +1,6 @@
-# Firestore rules (one Firebase project, two apps)
+# Firestore rules (Daftari)
 
-- `firestore.rules` — **Daftari** rules. Edit this file for Daftari.
-- `rasd.rules` — **Rasd** rules. Edit this file for Rasd.
+`firestore.rules` holds Daftari's rules. The workflow `.github/workflows/fs-rules.yml` publishes
+them to the `daftari-515600` project on every push that changes the file.
 
-The workflow `.github/workflows/fs-rules.yml` joins the two files and publishes them
-on every push. Changing either file can never remove the other app's rules, and the
-workflow refuses to publish if either app's rules are missing.
-
-Do not copy Rasd rules into `firestore.rules`, and do not define functions whose names
-start with `rasd` there.
-
-## Rasd moved
-
-Rasd's code now lives in `mahmoudbassiuoni/rasd` and its own Firebase project (`rasd-deab9`).
-`rasd.rules` stays here only until the last Rasd phone on the old project has updated; then remove it
-and the Rasd steps in `fs-rules.yml`.
+Rasd moved to `mahmoudbassiuoni/rasd` and its own Firebase project.
