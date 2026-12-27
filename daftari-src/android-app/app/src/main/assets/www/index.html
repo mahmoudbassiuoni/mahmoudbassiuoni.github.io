@@ -1262,7 +1262,7 @@ function mrepCard(){const pm=monAdd(month(),-1);if(+today().slice(8)>10||LS.get(
 
 /* home-screen widget (Android): the app hands it the figures to show */
 function widgetPush(){try{if(!isNative||!NAT.widget||!walletsSet())return;const hide=HIDE||LS.get('daftar_secure')||(LS.get('daftar_pin')&&!LS.get('daftar_wshow'));
- const j=JSON.stringify({bal:hide?'••••':sfmt(wsum(w=>!w.frozen)-gresAll()),spent:hide?'••••':num(spentOn(today())),date:today()});if(j!==window._wj){window._wj=j;NAT.widget(j)}}catch(e){}}
+ const j=JSON.stringify({bal:hide?'••••':sfmt(wsum(w=>!w.frozen)),spent:hide?'••••':num(spentOn(today())),date:today()});if(j!==window._wj){window._wj=j;NAT.widget(j)}}catch(e){}}
 function widgetBox(){return isNative&&NAT.widgetAdd?`<div class="box" style="padding:14px;margin-bottom:12px"><b>ويدجت الشاشة الرئيسية</b><p class="muted" style="margin:4px 0 10px">رصيدك وزرار «صرفت» و«دخل» من غير ما تفتح دفتري.</p><div class="btns"><button class="btn ghost" data-act="widgetAdd">${ic('plus')}ضيفه على الشاشة</button></div>${LS.get('daftar_pin')?`<label style="display:flex;gap:10px;margin-top:12px;font-weight:600"><input type="checkbox" id="wShow" style="width:22px;height:22px;flex:none" ${LS.get('daftar_wshow')?'checked':''}><span>اعرض الرصيد على الويدجت رغم القفل</span></label>`:''}</div>`:''}
 function aiSetHTML(){const v=LS.get('daftar_voice')==='phone',f=LS.get('daftar_aimode')==='fast',D=aiDict();
  return `<h4>قاموس كلامك</h4><p class="muted">علّمه مرة إن كلمة معينة تعني محفظة أو قسم. أو قوله «الأهلي يعني كارت كذا».</p>
