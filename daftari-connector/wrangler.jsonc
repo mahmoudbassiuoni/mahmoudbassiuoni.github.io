@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "daftari-connector",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // the OAuth sign-in records; created automatically on the first deploy
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  // keep the dashboard's variables and secrets across deploys
+  "keep_vars": true,
+  "observability": { "enabled": false }
+}
