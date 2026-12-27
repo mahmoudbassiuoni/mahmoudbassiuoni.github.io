@@ -4,4 +4,8 @@
     <string name="sc_income">دخل فلوس</string>
     <string name="sc_split">قسّم فاتورة</string>
     <string name="sc_transfer">تحويل</string>
+    <string name="widget_title">معاك متاح</string>
+    <string name="widget_spend">− صرفت</string>
+    <string name="widget_income">+ دخل</string>
+    <string name="widget_desc">رصيدك في دفتري وزرار «صرفت»</string>
 </resources>

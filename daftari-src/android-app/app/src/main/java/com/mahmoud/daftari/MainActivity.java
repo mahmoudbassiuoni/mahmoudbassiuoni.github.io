@@ -660,6 +660,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         micKill();
+        if (rec != null) { recDrop(); micEv("done", ""); }
         NotiL.live = null;
         UpdJob.live = null;
         web.evaluateJavascript("window.__persist&&window.__persist()", null);
@@ -738,7 +739,88 @@ public class MainActivity extends Activity {
         micMute(false);
     }
 
+    // ---------- voice note for the assistant (the recording goes to Gemini with the user's own key) ----------
+    android.media.MediaRecorder rec;
+    boolean pendRec;
+    java.io.File recFile;
+    final Runnable recTick = new Runnable() {
+        @Override public void run() {
+            if (rec == null) return;
+            try {
+                double level = Math.min(10, Math.sqrt(rec.getMaxAmplitude() / 32767.0) * 14 - 1);
+                micEv("rms", String.valueOf(Math.round(level * 10) / 10f));
+            } catch (Exception ignored) { }
+            ui.postDelayed(this, 90);
+        }
+    };
+
+    void recStart() {
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            pendRec = true;
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, RC_MIC);
+            return;
+        }
+        recGo();
+    }
+
+    @SuppressWarnings("deprecation")
+    void recGo() {
+        micKill();
+        recDrop();
+        try {
+            recFile = new java.io.File(getCacheDir(), "voice.aac");
+            android.media.MediaRecorder r = Build.VERSION.SDK_INT >= 31 ? new android.media.MediaRecorder(this) : new android.media.MediaRecorder();
+            rec = r;
+            r.setAudioSource(android.media.MediaRecorder.AudioSource.MIC);
+            r.setOutputFormat(android.media.MediaRecorder.OutputFormat.AAC_ADTS);
+            r.setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC);
+            r.setAudioSamplingRate(16000);
+            r.setAudioChannels(1);
+            r.setAudioEncodingBitRate(32000);
+            r.setMaxDuration(120_000);
+            r.setOnInfoListener((mr, what, extra) -> {
+                if (what == android.media.MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) ui.post(this::recStop);
+            });
+            r.setOutputFile(recFile.getAbsolutePath());
+            r.prepare();
+            r.start();
+            micEv("ready", "");
+            ui.postDelayed(recTick, 90);
+        } catch (Exception e) {
+            recDrop();
+            micEv("err", "0");
+        }
+    }
+
+    void recStop() {
+        if (rec == null) { pendRec = false; micEv("done", ""); return; }
+        try {
+            rec.stop();
+            byte[] b = new byte[(int) recFile.length()];
+            try (java.io.FileInputStream in = new java.io.FileInputStream(recFile)) {
+                int off = 0, n;
+                while (off < b.length && (n = in.read(b, off, b.length - off)) > 0) off += n;
+            }
+            recDrop();
+            micEv("audio", Base64.encodeToString(b, Base64.NO_WRAP));
+        } catch (Exception e) {   // stopped too quickly: nothing was recorded
+            recDrop();
+            micEv("done", "");
+        }
+    }
+
+    void recDrop() {
+        ui.removeCallbacks(recTick);
+        if (rec != null) {
+            try { rec.stop(); } catch (Exception ignored) { }
+            try { rec.release(); } catch (Exception ignored) { }
+            rec = null;
+        }
+        if (recFile != null) { recFile.delete(); recFile = null; }
+    }
+
     void micStart() {
+        pendRec = false;
         if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, RC_MIC);
             return;
@@ -917,7 +999,9 @@ public class MainActivity extends Activity {
             String id = pendContacts; pendContacts = null;
             if (ok) readContacts(id); else cb(id, "null");
         } else if (rc == RC_MIC) {
-            if (ok) micGo();
+            boolean voice = pendRec;
+            pendRec = false;
+            if (ok) { if (voice) recGo(); else micGo(); }
             else if (Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
                     && getSharedPreferences("app", MODE_PRIVATE).getBoolean("askedMic2", false)) micEv("blocked", "");
             else { getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("askedMic2", true).apply(); micEv("perm", ""); }
@@ -1141,6 +1225,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void micStop() { ui.post(MainActivity.this::micStop); }
 
         @JavascriptInterface public void micCancel() { ui.post(MainActivity.this::micKill); }
+        @JavascriptInterface public void recStart() { ui.post(MainActivity.this::recStart); }
+        @JavascriptInterface public void recStop() { ui.post(MainActivity.this::recStop); }
+        @JavascriptInterface public void recCancel() { ui.post(() -> { pendRec = false; recDrop(); }); }
+
+        // ---- home-screen widget ----
+        @JavascriptInterface public void widget(String json) {
+            if (json == null) return;
+            getSharedPreferences("widget", MODE_PRIVATE).edit().putString("data", json).apply();
+            BalanceWidget.refresh(MainActivity.this);
+        }
+
+        @JavascriptInterface public String widgetAdd() {
+            if (Build.VERSION.SDK_INT < 26) return "no";
+            android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(MainActivity.this);
+            if (!m.isRequestPinAppWidgetSupported()) return "no";
+            return m.requestPinAppWidget(new android.content.ComponentName(MainActivity.this, BalanceWidget.class), null, null) ? "ok" : "no";
+        }
 
         @JavascriptInterface public void haptic() {
             ui.post(() -> { try { web.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM >= 0 && Build.VERSION.SDK_INT >= 30 ? android.view.HapticFeedbackConstants.CONFIRM : android.view.HapticFeedbackConstants.KEYBOARD_TAP); } catch (Exception ignored) { } });
