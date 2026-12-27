@@ -927,7 +927,7 @@ async function aiStream(body,onText,J,strong){const key=aiKey(),T0=Date.now();le
   for(let tries=0;tries<2;tries++){if(Date.now()-T0>AI_T.all){last=last||new Error('slow');break}
    const b={...body,generationConfig:{...body.generationConfig}};const th=aiThink(mdl,lv);if(th)b.generationConfig.thinkingConfig=th;else delete b.generationConfig.thinkingConfig;
    const t1=Date.now(),c=aiLink(J);let tmo='',timer=null;const arm=(ms,why)=>{clearTimeout(timer);timer=setTimeout(()=>{tmo=why;try{c&&c.abort()}catch(x){}},ms)};
-   arm(last1||slow?AI_T.head2:AI_T.head,'head');let r;
+   arm(last1?AI_T.head2:slow?8000:AI_T.head,'head');let r;
    try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(b),signal:c?c.signal:undefined})}
    catch(e){clearTimeout(timer);if(tmo){tr.push({m:mdl,w:'slow',ms:Date.now()-t1});aiMarkSlow(mdl);last=new Error('slow');all429=false;if(J)J.note='الموديل ده بطيء، بجرّب موديل أسرع…';break}
     if(e&&e.name==='AbortError')throw e;tr.push({m:mdl,w:'net',ms:Date.now()-t1});last=new Error('net');all429=false;if(tries<1){await aiWait(800,J);continue}break}
@@ -938,10 +938,10 @@ async function aiStream(body,onText,J,strong){const key=aiKey(),T0=Date.now();le
     if(r.status===429||r.status>=500){last=e;if(r.status!==429)all429=false;if(J)J.note=tries<1?'سيرفر جوجل مشغول، بحاول تاني…':'بجرّب موديل تاني…';if(tries<1){await aiWait(r.status===429?1500:700,J);continue}break}
     throw e}
    if(J)J.note='';
-   try{if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';arm(last1||slow?AI_T.first2:AI_T.first,'first');
+   try{if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';arm(last1?AI_T.first2:slow?11000:AI_T.first,'first');
      for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const k=buf.lastIndexOf('\n');if(k>=0){aiSSE(buf.slice(0,k),onPart);buf=buf.slice(k+1)}if(text||calls.length)arm(AI_T.gap,'gap')}
      aiSSE(buf,onPart)}
-    else{arm(last1||slow?AI_T.first2:AI_T.first,'first');aiSSE(await r.text(),onPart)}}
+    else{arm(last1?AI_T.first2:slow?11000:AI_T.first,'first');aiSSE(await r.text(),onPart)}}
    catch(e){clearTimeout(timer);if(tmo){tr.push({m:mdl,w:'slow',ms:Date.now()-t1});aiMarkSlow(mdl);if(text||calls.length){keep(mdl);return {text,calls,model:mdl,cut:1}}last=new Error('slow');all429=false;if(J)J.note='الموديل ده بطيء، بجرّب موديل أسرع…';break}throw e}
    clearTimeout(timer);tr.push({m:mdl,w:'ok',ms:Date.now()-t1});keep(mdl);return {text,calls,model:mdl}}}
  if(last&&last.st===429&&all429){last.message='quota'}throw last||new Error('model')}
@@ -1136,7 +1136,7 @@ function aiWave(){const W=$('aiWave');if(!W)return;const M=aiMic;if(!M){W.textCo
  const lv=M.lv,k=W.children;for(let i=0;i<n;i++){const v=lv[lv.length-n+i];k[i].style.height=(3+Math.round((v||0)*27))+'px';k[i].classList.toggle('q',v===undefined)}}
 function aiWaveTick(){const M=aiMic;if(!M)return;let v=M.amp;if(!M.rms&&!M.stopping)v=Math.max(v,.06+Math.random()*.12);M.lv.push(Math.min(1,v));if(M.lv.length>90)M.lv.shift();M.amp*=.6;aiWave()}
 function aiMicUI(){const b=$('aiMicB');if(b){b.classList.toggle('on',!!aiMic);b.innerHTML=ic(aiMic?'check':'mic');b.setAttribute('aria-label',aiMic?'خلصت كلام':'اتكلم بالصوت')}
- const Q=$('aiQ');if(Q)Q.placeholder=aiMic?'بسمعك…':'اسأل…';const B=Q&&Q.closest('.dc-box');if(B)B.classList.toggle('rec',!!aiMic);if(Q&&Q._fit)Q._fit();aiWave()}
+ const Q=$('aiQ');if(Q)Q.placeholder=aiMic?(aiMic.rec?'بسجّل… دوس ✓ لما تخلص':'بسمعك…'):'اسأل…';const B=Q&&Q.closest('.dc-box');if(B)B.classList.toggle('rec',!!aiMic);if(Q&&Q._fit)Q._fit();aiWave()}
 function aiMicNote(k){const n=$('aiMicN');if(!n)return;n.hidden=!k;n.innerHTML=k==='hear'?'<span>بفهم صوتك…</span>':k==='hearErr'?'<span>مقدرتش أفهم التسجيل دلوقتي.</span><button type="button" class="btn sm ghost" data-act="aiHearRetry">حاول تاني</button>':k==='blocked'?`<span>إذن المايك مقفول. افتحه من إعدادات التطبيق ← الأذونات ← الميكروفون.</span><button type="button" class="btn sm ghost" data-act="aiMicSet">افتح الإعدادات</button>`:k==='perm'?'<span>محتاج إذن المايك عشان أسمعك. دوس على المايك تاني واختار «سماح».</span>':''}
 const aiJoin=(a,b)=>[String(a||'').trim(),String(b||'').trim()].filter(Boolean).join(' ');
 function aiMicShow(){const Q=$('aiQ');if(!Q||!aiMic)return;Q.value=aiJoin(aiMic.base,aiMic.live);aiDraft[aiCur||'_']=Q.value;aiMic.prog=1;try{Q.dispatchEvent(new Event('input'))}finally{aiMic.prog=0}}
@@ -1174,7 +1174,7 @@ function aiKeyHTML(){const has=!!aiKey();return `<div class="box" style="padding
  <p class="muted" style="margin:4px 0 6px">المساعد بيستخدم Gemini من جوجل، ومحتاج مفتاح مجاني مرة واحدة:</p>
  <ol class="muted" style="margin:0 0 10px;padding-inline-start:20px;line-height:1.9"><li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:inherit"><b>صفحة مفاتيح Google AI Studio</b></a> وادخل بحساب جوجل بتاعك.</li><li>دوس «Create API key» وانسخ المفتاح.</li><li>الصقه هنا ودوس «احفظ».</li></ol>
  <p id="aiKErr" hidden style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--minus) 12%,transparent);font-size:14px;line-height:1.7"></p><form id="fAiK" class="form"><input id="aiK" dir="ltr" autocomplete="off" spellcheck="false" placeholder="${has?'المفتاح محفوظ، الصق واحد جديد لو عايز تغيّره':'AIza...'}"><div class="btns" style="margin-top:8px"><button class="btn">احفظ</button>${has?'<button type="button" class="btn ghost" data-act="aiBack">رجوع</button><button type="button" class="btn danger" data-act="aiKeyDel">امسح المفتاح</button>':''}</div></form>
- <p class="muted" style="font-size:13px;margin:10px 0 0">ولو كلمته بالصوت، التسجيل نفسه بيتبعت لجوجل عشان يتفهم. المفتاح بيتحفظ على الموبايل ده بس، ومش بيدخل في النسخة الاحتياطية ولا المزامنة. لما تسأل، دفتري بيبعت لجوجل ملخص حساباتك (المصاريف وأقسامها، أرصدة المحافظ، وأسماء الناس وأرصدتهم) وذاكرة المساعد عشان يقدر يرد. أسئلة الرصيد والمصاريف البسيطة بيرد عليها من غير ما يبعت حاجة. المساعد مش بيغيّر أي حاجة غير لما توافق بزرار.</p></div>`}
+ <p class="muted" style="font-size:13px;margin:10px 0 0">ولو اخترت إن المساعد يسمع التسجيل بنفسه، التسجيل بيتبعت لجوجل. المفتاح بيتحفظ على الموبايل ده بس، ومش بيدخل في النسخة الاحتياطية ولا المزامنة. لما تسأل، دفتري بيبعت لجوجل ملخص حساباتك (المصاريف وأقسامها، أرصدة المحافظ، وأسماء الناس وأرصدتهم) وذاكرة المساعد عشان يقدر يرد. أسئلة الرصيد والمصاريف البسيطة بيرد عليها من غير ما يبعت حاجة. المساعد مش بيغيّر أي حاجة غير لما توافق بزرار.</p></div>`}
 /* ---------- assistant 2: voice to Gemini, review before saving, asking when unsure, his words ---------- */
 // wallets money can go in or out of
 function aiWs(){return S.wallets.filter(w=>leafW(w)&&w.t!=='app'&&!isUSD(w.id))}
@@ -1222,13 +1222,15 @@ function aiHard(m){if(LS.get('daftar_aimode')==='fast'||!m)return false;const q=
 
 /* voice: the recording goes to Gemini, which knows the names he uses */
 let aiHeard=null,aiHearing=false;
-function aiUseRec(){return aiMicN()&&typeof DaftariNative.recStart==='function'&&!!aiKey()&&LS.get('daftar_voice')!=='phone'}
+function aiUseRec(){return aiMicN()&&typeof DaftariNative.recStart==='function'&&!!aiKey()&&LS.get('daftar_voice')==='ai'}
 function aiPut(text,chat,send){const Q=$('aiQ'),here=Q&&aiCur===chat;if(here){Q.value=aiJoin(Q.value,text);Q.dispatchEvent(new Event('input'));if(send&&!aiJob()){const t=Q.value;Q.value='';Q.dispatchEvent(new Event('input'));delete aiDraft[chat||'_'];aiAsk(t)}}else aiDraft[chat||'_']=aiJoin(aiDraft[chat||'_']||'',text)}
 async function aiTranscribe(b64){
  const names=[...aiWs().map(w=>w.name),...S.people.slice(0,60).map(p=>p.name),...(S.funds||[]).map(f=>f.name),...aiDict().map(d=>d.word)].filter(Boolean).join('، ');
  const body={contents:[{role:'user',parts:[{inlineData:{mimeType:'audio/aac',data:b64}},{text:'اكتب اللي اتقال في التسجيل ده بالعربي زي ما اتقال بالعامية المصرية (الكلمات الإنجليزي زي ما هي). الأرقام اكتبها أرقام. من غير أي شرح أو إضافة. أسماء ممكن تيجي في الكلام: '+names+'. لو مفيش كلام واضح رد بسطر فاضي.'}]}],generationConfig:{temperature:0}};
- let last=null;for(const mdl of aiOrder(await aiModels(false),true)){let r;try{r=await aiFetchT('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify(body)},30000)}catch(e){last=new Error(e&&e.tmo?'slow':'net');continue}
-  const j=await r.json().catch(()=>({}));if(!r.ok){last=aiE(r.status,j);if(r.status===429||r.status>=500||r.status===404)continue;throw last}
+ let last=null;for(const mdl of aiOrder(await aiModels(false)).slice(0,2)){let r,j,th=aiThink(mdl,0);
+  for(let k=0;k<2;k++){try{r=await aiFetchT('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify({...body,generationConfig:th?{temperature:0,thinkingConfig:th}:{temperature:0}})},12000)}catch(e){r=null;last=new Error(e&&e.tmo?'slow':'net');break}
+   j=await r.json().catch(()=>({}));if(r.status===400&&th&&/think/i.test(JSON.stringify(j))){th=null;continue}break}
+  if(!r)continue;if(!r.ok){last=aiE(r.status,j);if(r.status===429||r.status>=500||r.status===404)continue;throw last}
   return ((((j.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought&&p.text).map(p=>p.text).join('').trim()}
  throw last||new Error('model')}
 async function aiHear(){const h=aiHeard;if(!h||aiHearing)return;aiHearing=true;aiMicNote('hear');
@@ -1264,13 +1266,13 @@ function mrepCard(){const pm=monAdd(month(),-1);if(+today().slice(8)>10||LS.get(
 function widgetPush(){try{if(!isNative||!NAT.widget||!walletsSet())return;const hide=HIDE||LS.get('daftar_secure')||(LS.get('daftar_pin')&&!LS.get('daftar_wshow'));
  const j=JSON.stringify({bal:hide?'••••':sfmt(wsum(w=>!w.frozen)),spent:hide?'••••':num(spentOn(today())),date:today()});if(j!==window._wj){window._wj=j;NAT.widget(j)}}catch(e){}}
 function widgetBox(){return isNative&&NAT.widgetAdd?`<div class="box" style="padding:14px;margin-bottom:12px"><b>ويدجت الشاشة الرئيسية</b><p class="muted" style="margin:4px 0 10px">رصيدك وزرار «صرفت» و«دخل» من غير ما تفتح دفتري.</p><div class="btns"><button class="btn ghost" data-act="widgetAdd">${ic('plus')}ضيفه على الشاشة</button></div>${LS.get('daftar_pin')?`<label style="display:flex;gap:10px;margin-top:12px;font-weight:600"><input type="checkbox" id="wShow" style="width:22px;height:22px;flex:none" ${LS.get('daftar_wshow')?'checked':''}><span>اعرض الرصيد على الويدجت رغم القفل</span></label>`:''}</div>`:''}
-function aiSetHTML(){const v=LS.get('daftar_voice')==='phone',f=LS.get('daftar_aimode')==='fast',D=aiDict();
+function aiSetHTML(){const v=LS.get('daftar_voice')!=='ai',f=LS.get('daftar_aimode')==='fast',D=aiDict();
  return `<h4>قاموس كلامك</h4><p class="muted">علّمه مرة إن كلمة معينة تعني محفظة أو قسم. أو قوله «الأهلي يعني كارت كذا».</p>
  ${D.map((d,k)=>`<div class="dc-mi"><span>«${esc(d.word)}»<small>${esc([d.w?wn(d.w):'',d.cat&&catValid(d.cat)?catInfo(d.cat).n:''].filter(Boolean).join(' · '))}</small></span><button type="button" class="dc-hb" data-act="dictDel" data-k="${k}" aria-label="امسح">${ic('trash')}</button></div>`).join('')}
  <form id="fDict" class="form"><input id="dcW" maxlength="30" placeholder="الكلمة (مثلًا: الأهلي)"><select id="dcWl"><option value="">المحفظة (اختياري)</option>${aiWs().map(w=>`<option value="${esc(w.id)}">${esc(wn(w.id))}</option>`).join('')}</select><select id="dcC"><option value="">القسم (اختياري)</option>${catList().map(c=>`<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('')}</select><button class="btn sm">ضيف</button></form>
- <h4>الصوت والذكاء</h4><form class="form"><label>فهم الصوت</label><select id="aiVoiceS"><option value="ai"${v?'':' selected'}>المساعد يسمعني بنفسه (أدق، والتسجيل بيتبعت لجوجل)</option><option value="phone"${v?' selected':''}>الموبايل يحوّله لنص وأنا بتكلم</option></select><label>الموديل</label><select id="aiModeS"><option value="auto"${f?'':' selected'}>الأقوى للأوامر والسريع للأسئلة</option><option value="fast"${f?' selected':''}>السريع دايمًا</option></select></form>`}
+ <h4>الصوت والذكاء</h4><form class="form"><label>فهم الصوت</label><select id="aiVoiceS"><option value="phone"${v?' selected':''}>الكلام يتكتب وأنا بتكلم (الأسرع)</option><option value="ai"${v?'':' selected'}>المساعد يسمع التسجيل بعد ما أخلص (تجريبي، بيتبعت لجوجل)</option></select><label>الموديل</label><select id="aiModeS"><option value="auto"${f?'':' selected'}>الأقوى للأوامر والسريع للأسئلة</option><option value="fast"${f?' selected':''}>السريع دايمًا</option></select></form>`}
 function aiSetBind(){const f=$('fDict');if(f)f.onsubmit=e=>{e.preventDefault();const word=$('dcW').value.trim(),w=$('dcWl').value,cat=$('dcC').value;if(!word||(!w&&!cat))return toast('اكتب الكلمة واختار محفظة أو قسم');aiRunMore({type:'learnWord',word,wallet:w,cat});renderSheet()};
- const v=$('aiVoiceS');if(v)v.onchange=()=>{LS.set('daftar_voice',v.value==='phone'?'phone':null);toast('اتغيّر')};const m=$('aiModeS');if(m)m.onchange=()=>{LS.set('daftar_aimode',m.value==='fast'?'fast':null);toast('اتغيّر')}}
+ const v=$('aiVoiceS');if(v)v.onchange=()=>{LS.set('daftar_voice',v.value==='ai'?'ai':null);toast('اتغيّر')};const m=$('aiModeS');if(m)m.onchange=()=>{LS.set('daftar_aimode',m.value==='fast'?'fast':null);toast('اتغيّر')}}
 
 /* ---------- views ---------- */
 let wExp=new Set(),wAnim=null;
