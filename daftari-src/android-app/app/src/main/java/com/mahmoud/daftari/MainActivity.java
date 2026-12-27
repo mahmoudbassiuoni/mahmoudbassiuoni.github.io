@@ -676,6 +676,7 @@ public class MainActivity extends Activity {
         // app on screen: record bank messages the moment they arrive
         NotiL.live = () -> ui.post(() -> { if (web != null) web.evaluateJavascript("window.__bankPull&&window.__bankPull()", null); });
         NotiL.clearNote(this);
+        try { NotiL.rebind(this); } catch (Throwable ignored) { }
         if (BuildConfig.SELF_UPDATE) UpdJob.live = () -> ui.post(() -> { appPrefs(); maybeBlockForUpdate(); });
         if (BuildConfig.SELF_UPDATE && updPendingPermission && (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls())) {
             updPendingPermission = false;
@@ -1167,7 +1168,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void bankSet(boolean on) {
-            NotiL.prefs(MainActivity.this).edit().putBoolean("on", on).apply();
+            NotiL.prefs(MainActivity.this).edit().putBoolean("on", on).putLong("alive", on ? System.currentTimeMillis() : 0).apply();
             if (on && !NotiL.granted(MainActivity.this)) ui.post(() -> {
                 try {
                     Intent i;
@@ -1204,6 +1205,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String takeShare() { String t = pendShare; pendShare = null; return t == null ? "" : t; }
 
         @JavascriptInterface public String bankTake() { return NotiL.take(MainActivity.this); }
+        @JavascriptInterface public String bankMissed() { return NotiL.prefs(MainActivity.this).getString("miss", "[]"); }
+        @JavascriptInterface public void bankMissedDrop(String id) { NotiL.dropMiss(MainActivity.this, id == null ? "" : id); }
 
         @JavascriptInterface public void notifPerm(String id) {
             ui.post(() -> {
