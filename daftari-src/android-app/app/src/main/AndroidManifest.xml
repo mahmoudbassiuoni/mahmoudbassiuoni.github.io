@@ -54,6 +54,13 @@
         </receiver>
 
 
+        <receiver android:name=".BalanceWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_balance" />
+        </receiver>
+
         <service
             android:name=".NotiL"
             android:label="@string/app_name"

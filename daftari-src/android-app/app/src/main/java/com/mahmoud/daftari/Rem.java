@@ -76,6 +76,7 @@ public class Rem {
                 JSONObject it = items.getJSONObject(i);
                 String d = it.optString("d", "");
                 if (d.length() < 10 || d.compareTo(today) < 0) continue;
+                if (it.optInt("on") == 1 && !d.startsWith(today)) continue;   // only on the day itself (monthly report)
                 Calendar due = parse(d);
                 if (due == null) continue;
                 Integer hit = null;
