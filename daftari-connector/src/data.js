@@ -79,19 +79,24 @@ const ckey = (s) => cnorm(s).replace(/[\d٠-٩۰-۹]+/g, ' ').replace(/\s+/g, ' 
 export const catList = (S) => [...CATS, ...arr(S, 'catX')];
 const catValid = (S, id) => !!id && catList(S).some((c) => c.id === id);
 export const catName = (S, id) => (catList(S).find((c) => c.id === id) || CATS[CATS.length - 1]).n;
-const CATKW = CATS.flatMap((c) => c.k.split(/\s+/).filter(Boolean).map((w) => [cnorm(w.replace(/_/g, ' ')), c.id])).sort((a, b) => b[0].length - a[0].length);
+// Same matching as the app's catGuess, prepared once: the free hosting plan allows only a few milliseconds of work per request.
+const CATKW = CATS.flatMap((c) => c.k.split(/\s+/).filter(Boolean).map((w) => [cnorm(w.replace(/_/g, ' ')), c.id]))
+  .sort((a, b) => b[0].length - a[0].length)
+  .map(([w, id]) => ({ w, id, whole: w.length <= 3 || /^[a-z]+$/.test(w), phrase: w.includes(' ') }));
 const PRE = ['', 'ال', 'و', 'ب', 'ل', 'لل', 'وال', 'بال', 'فال', 'ف', 'على'];
+const guessed = new Map();
 function catGuess(note) {
   const t = ckey(note);
   if (!t) return '';
-  const toks = t.split(' ');
+  let hit = guessed.get(t);
+  if (hit !== undefined) return hit;
   const T = ' ' + t + ' ';
-  for (const [w, id] of CATKW) {
-    if (w.length <= 3 || /^[a-z]+$/.test(w)) {
-      if (w.includes(' ') ? T.includes(' ' + w + ' ') : toks.some((x) => PRE.some((p) => x === p + w))) return id;
-    } else if (T.includes(w)) return id;
-  }
-  return '';
+  const words = new Set();
+  for (const x of t.split(' ')) for (const p of PRE) if (x.startsWith(p)) words.add(x.slice(p.length));
+  hit = CATKW.find((k) => (k.whole ? (k.phrase ? T.includes(' ' + k.w + ' ') : words.has(k.w)) : T.includes(k.w)))?.id || '';
+  if (guessed.size > 500) guessed.clear();
+  guessed.set(t, hit);
+  return hit;
 }
 function catLearned(S, note) {
   const L = S.catL && typeof S.catL === 'object' ? S.catL : {};

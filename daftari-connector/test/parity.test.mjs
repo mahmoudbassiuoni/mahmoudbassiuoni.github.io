@@ -114,3 +114,14 @@ test('search and people never include phone numbers', () => {
   assert.equal(D.listEntries(S, { person: 'فهمي' }).matched, 2);
   assert.equal(D.listEntries(S, { wallet: 'كاش', type: 'expense' }).matched, 2);
 });
+
+test('category guessing matches the app for every built-in keyword, with Arabic prefixes', async () => {
+  const { CATS } = await import('../src/cats.js');
+  const S = fixture();
+  const words = CATS.flatMap((c) => c.k.split(/\s+/).filter(Boolean).map((w) => w.replace(/_/g, ' ')));
+  const notes = words.flatMap((w) => [w, 'ال' + w, 'وال' + w + ' امبارح', 'دفعت على ' + w, 'x' + w + 'ز']);
+  S.exp = notes.map((note, i) => ({ id: 'n' + i, fid: '', amt: 1, date: D.today(), note, w: 'cash' }));
+  const A = inApp(S);
+  const off = S.exp.filter((e, i) => D.catOf(S, e) !== app.t.catOf(A.exp[i])).map((e) => e.note);
+  assert.deepEqual(off, []);
+});
