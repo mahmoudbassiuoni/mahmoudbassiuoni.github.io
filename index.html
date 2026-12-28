@@ -1129,7 +1129,9 @@ function aiLP(L){if(!L||L.dataset.lp)return;L.dataset.lp=1;let t=null,x0=0,y0=0;
  const c=()=>{clearTimeout(t);t=null};L.addEventListener('touchend',c);L.addEventListener('touchcancel',c);
  L.addEventListener('contextmenu',e=>{const h=bub(e);if(h){e.preventDefault();aiReOpen(h[0],h[1])}})}
 let aiMic=null,aiAC=null,aiDraft={};
-const aiMicN=()=>!!(window.DaftariNative&&typeof DaftariNative.micStart==='function'),aiMicOk=()=>aiMicN()||!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+const aiMicN=()=>!!(window.DaftariNative&&typeof DaftariNative.micStart==='function'),aiMicOk=()=>aiMicN()||aiRecW()||!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+// Edge's own speech recognition ignores Arabic (returns empty or English text), so there we record and let Gemini transcribe
+const aiEdge=!isNative&&/ Edg\//.test(navigator.userAgent),aiRecW=()=>!isNative&&!!(window.MediaRecorder&&window.OfflineAudioContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 function aiClick(on){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;aiAC=aiAC||new AC();const c=aiAC,go=()=>{const t0=c.currentTime+.01;(on?[[660,0],[990,.075]]:[[880,0],[587,.075]]).forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain(),t=t0+d;o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.12)})};
  if(c.state==='suspended')c.resume().then(go,()=>{});else go()}catch(e){}}
 const aiClickLater=(on,ms)=>setTimeout(()=>aiClick(on),ms);
@@ -1145,16 +1147,35 @@ const aiWds=t=>String(t||'').trim().split(/\s+/).filter(Boolean);
 function aiSkip(t){const M=aiMic;if(!M||!M.skip)return String(t||'').trim();const s=M.skip.trim();t=String(t||'').trim();if(t.startsWith(s))return t.slice(s.length).trim();return aiWds(t).slice(aiWds(s).length).join(' ')}
 function aiMicEdit(){const Q=$('aiQ');if(!aiMic||aiMic.prog||!Q)return;aiMic.base=aiMic.orig=Q.value.trim();aiMic.skip=aiMic.cur||'';aiMic.live=''}
 function aiMicEnd(snd){if(!aiMic)return;if(aiMic.live){aiMic.base=aiJoin(aiMic.base,aiMic.live);aiMic.live='';aiMicShow()}clearInterval(aiMic.tick);clearTimeout(aiMic.to);aiMic.live='';aiMic=null;aiMicUI();if(snd!==false)aiClickLater(false,80)}
-function aiMicCancel(){if(!aiMic)return;try{if(aiMic.rec)DaftariNative.recCancel();else if(aiMicN())DaftariNative.micCancel();else if(aiMic.r){aiMic.stopping=1;aiMic.r.abort()}}catch(e){}aiMicEnd(false)}
+function aiMicCancel(){if(!aiMic)return;try{if(aiMic.rec&&!aiMicN())aiRecOff(aiMic);else if(aiMic.rec)DaftariNative.recCancel();else if(aiMicN())DaftariNative.micCancel();else if(aiMic.r){aiMic.stopping=1;aiMic.r.abort()}}catch(e){}aiMicEnd(false)}
 function aiMicDrop(){if(!aiMic)return;const o=aiMic.orig;aiMic.live='';aiMicCancel();const Q=$('aiQ');if(Q){Q.value=o;Q.dispatchEvent(new Event('input'))}aiDraft[aiCur||'_']=o;aiClickLater(false,150)}
 function aiWebStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,M=aiMic;if(!SR||!M)return false;const r=new SR();r.lang='ar-EG';r.interimResults=true;r.continuous=true;M.r=r;let done=0;
  r.onresult=e=>{let fin='',live='';for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin=aiJoin(fin,x[0].transcript);else live=aiJoin(live,x[0].transcript)}if(fin)window.__mic('seg',fin);window.__mic('part',live)};
  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;done=1;window.__mic('err',e.error==='not-allowed'||e.error==='service-not-allowed'?'9':e.error==='network'?'2':'0')};
  r.onend=()=>{if(aiMic!==M||done)return;if(M.stopping){window.__mic('final','');return}try{r.start()}catch(x){window.__mic('final','')}};r.start();return true}
+function aiRecOff(M){clearInterval(M.lvT);if(M.st)M.st.getTracks().forEach(t=>t.stop());if(M.ac)M.ac.close().catch(()=>{});M.st=M.ac=null}
+async function aiWebRec(M){try{
+  const st=await navigator.mediaDevices.getUserMedia({audio:true});if(aiMic!==M){st.getTracks().forEach(t=>t.stop());return}
+  M.st=st;M.ac=new AudioContext();const an=M.ac.createAnalyser(),buf=new Float32Array(an.fftSize);M.ac.createMediaStreamSource(st).connect(an);
+  M.rms=1;M.lvT=setInterval(()=>{an.getFloatTimeDomainData(buf);let q=0;for(const v of buf)q+=v*v;M.amp=Math.max(M.amp,Math.min(1,Math.sqrt(q/buf.length)*6))},60);
+  const ch=[],mr=new MediaRecorder(st);mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+  mr.onstop=async()=>{const live=()=>aiMic===M;if(!live())return aiRecOff(M);M.stopping=1;clearTimeout(M.to);M.to=setTimeout(()=>{if(live()){aiMicEnd();toast('حصلت مشكلة في المايك، جرّب تاني')}},3e4);
+   try{const a=await M.ac.decodeAudioData(await new Blob(ch).arrayBuffer());aiRecOff(M);const w=await aiWav(a);if(!live())return;
+    if(w.peak<.01){aiMicEnd();return toast('المايك مش جايب أي صوت. اتأكد من المايك المختار في إعدادات الصوت')}M.mime='audio/wav';window.__mic('audio',w.b64)}
+   catch(e){aiRecOff(M);if(live())window.__mic('err','0')}};
+  mr.start();M.mr=mr;clearTimeout(M.to);M.to=setTimeout(()=>aiMicStop(),12e4)}
+ catch(e){aiRecOff(M);if(aiMic!==M)return;const n=e&&e.name;if(n==='NotFoundError'){aiMicEnd(false);return toast('مفيش مايك متوصل بالجهاز')}window.__mic('err',n==='NotAllowedError'?'9':'0')}}
+// 16 kHz mono WAV: small, and a format Gemini accepts (browser recordings are webm)
+async function aiWav(a){const R=16000,o=new OfflineAudioContext(1,Math.max(1,Math.ceil(a.duration*R)),R),n=o.createBufferSource();n.buffer=a;n.connect(o.destination);n.start();
+ const d=(await o.startRendering()).getChannelData(0),b=new Uint8Array(44+d.length*2),v=new DataView(b.buffer),T=(p,t)=>{for(let i=0;i<t.length;i++)b[p+i]=t.charCodeAt(i)};let peak=0;
+ T(0,'RIFF');v.setUint32(4,36+d.length*2,true);T(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);T(36,'data');v.setUint32(40,d.length*2,true);
+ for(let i=0;i<d.length;i++){const x=Math.max(-1,Math.min(1,d[i]));if(Math.abs(x)>peak)peak=Math.abs(x);v.setInt16(44+i*2,x*32767,true)}
+ let t='';for(let i=0;i<b.length;i+=32768)t+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return{b64:btoa(t),peak}}
 function aiMicStart(){if(aiMic)return aiMicStop();if(aiJob()||aiHearing)return;const Q=$('aiQ');const t=Q?Q.value.trim():'';aiMic={base:t,orig:t,live:'',lv:[],amp:0,rms:0,rec:aiUseRec()?1:0};aiMicNote('');aiMicUI();aiMic.tick=setInterval(aiWaveTick,90);aiMic.to=setTimeout(()=>aiMicStop(),5*60000);aiClick(true);
  if(aiMicN()){setTimeout(()=>{if(!aiMic)return;try{aiMic.rec?DaftariNative.recStart():DaftariNative.micStart()}catch(e){aiMicEnd(false);toast('مقدرتش أشغّل المايك')}},280);return}
+ if(aiMic.rec){const M=aiMic;setTimeout(()=>{if(aiMic===M)aiWebRec(M)},280);return}
  try{if(!aiWebStart()){aiMicEnd(false);toast('الكلام بالصوت مش متاح على الجهاز ده')}}catch(e){aiMicEnd(false);toast('مقدرتش أشغّل المايك')}}
-function aiMicStop(){if(!aiMic)return;aiMic.stopping=1;try{if(aiMic.rec)DaftariNative.recStop();else if(aiMicN())DaftariNative.micStop();else if(aiMic.r)aiMic.r.stop()}catch(e){}if(!aiMic)return;clearTimeout(aiMic.to);aiMic.to=setTimeout(()=>aiMicEnd(),aiMic.rec?8000:2500)}
+function aiMicStop(){if(!aiMic)return;aiMic.stopping=1;try{if(aiMic.rec&&!aiMicN()){if(aiMic.mr)aiMic.mr.stop();else{aiMicEnd();return}}else if(aiMic.rec)DaftariNative.recStop();else if(aiMicN())DaftariNative.micStop();else if(aiMic.r)aiMic.r.stop()}catch(e){}if(!aiMic)return;clearTimeout(aiMic.to);aiMic.to=setTimeout(()=>aiMicEnd(),aiMic.rec?8000:2500)}
 window.__mic=(ev,t)=>{if(ev==='perm'||ev==='blocked'){aiMicEnd(false);return aiMicNote(ev)}if(ev==='na'){aiMicEnd(false);return toast('الكلام بالصوت محتاج تطبيق Google على الموبايل')}
  if(!aiMic)return;if(!$('aiQ')){aiMicCancel();return}
  if(ev==='ready'){aiMicNote('');return}
@@ -1163,7 +1184,7 @@ window.__mic=(ev,t)=>{if(ev==='perm'||ev==='blocked'){aiMicEnd(false);return aiM
  if(ev==='seg'){aiMic.base=aiJoin(aiMic.base,aiSkip(t));aiMic.live='';aiMic.skip='';aiMic.cur='';aiMicShow();return}
  if(ev==='final'){aiMic.base=aiJoin(aiMic.base,t?aiSkip(t):aiMic.live);aiMic.skip='';aiMic.cur='';aiMic.live='';aiMicShow();aiMicEnd();return}
  if(ev==='done'){aiMicEnd();return}
- if(ev==='audio'){const send=aiMic.send;aiMicEnd();aiHeard={b64:String(t),chat:aiCur,send};aiHear();return}
+ if(ev==='audio'){const send=aiMic.send,mime=aiMic.mime;aiMicEnd();aiHeard={b64:String(t),chat:aiCur,send,mime};aiHear();return}
  if(ev==='err'){const c=String(t);if(aiMic.live){aiMic.base=aiJoin(aiMic.base,aiMic.live);aiMic.live='';aiMicShow()}aiMicEnd();if(c==='9')return aiMicNote('perm');toast(c==='2'||c==='1'?'التعرّف على الصوت محتاج نت':'حصلت مشكلة في المايك، جرّب تاني')}};
 function aiMemHTML(){const f=aiMem().f,since=+LS.get('daftar_aimemsince')||0,pc=aiChats.filter(c=>c.at>=since&&c.m.some(m=>m.r==='u')).length,fd=n=>new Date(n).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
  return `<div class="dc-hd"><button type="button" class="dc-hb" data-act="aiMemBack" aria-label="رجوع">${ic('bk2')}</button><div class="dc-tt"><b>الذاكرة والإعدادات</b><small>ذاكرة المساعد وقاموسك</small></div><span class="dc-hb" style="visibility:hidden"></span></div>
@@ -1175,7 +1196,7 @@ function aiKeyHTML(){const has=!!aiKey();return `<div class="box" style="padding
  <p class="muted" style="margin:4px 0 6px">المساعد بيستخدم Gemini من جوجل، ومحتاج مفتاح مجاني مرة واحدة:</p>
  <ol class="muted" style="margin:0 0 10px;padding-inline-start:20px;line-height:1.9"><li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:inherit"><b>صفحة مفاتيح Google AI Studio</b></a> وادخل بحساب جوجل بتاعك.</li><li>دوس «Create API key» وانسخ المفتاح.</li><li>الصقه هنا ودوس «احفظ».</li></ol>
  <p id="aiKErr" hidden style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--minus) 12%,transparent);font-size:14px;line-height:1.7"></p><form id="fAiK" class="form"><input id="aiK" dir="ltr" autocomplete="off" spellcheck="false" placeholder="${has?'المفتاح محفوظ، الصق واحد جديد لو عايز تغيّره':'AIza...'}"><div class="btns" style="margin-top:8px"><button class="btn">احفظ</button>${has?'<button type="button" class="btn ghost" data-act="aiBack">رجوع</button><button type="button" class="btn danger" data-act="aiKeyDel">امسح المفتاح</button>':''}</div></form>
- <p class="muted" style="font-size:13px;margin:10px 0 0">ولو اخترت إن المساعد يسمع التسجيل بنفسه، التسجيل بيتبعت لجوجل. المفتاح بيتحفظ على الموبايل ده بس، ومش بيدخل في النسخة الاحتياطية ولا المزامنة. لما تسأل، دفتري بيبعت لجوجل ملخص حساباتك (المصاريف وأقسامها، أرصدة المحافظ، وأسماء الناس وأرصدتهم) وذاكرة المساعد عشان يقدر يرد. أسئلة الرصيد والمصاريف البسيطة بيرد عليها من غير ما يبعت حاجة. المساعد مش بيغيّر أي حاجة غير لما توافق بزرار.</p></div>`}
+ <p class="muted" style="font-size:13px;margin:10px 0 0">لو اتكلمت بالصوت من متصفح Edge، أو اخترت إن المساعد يسمع التسجيل بنفسه، التسجيل بيتبعت لجوجل. المفتاح بيتحفظ على الموبايل ده بس، ومش بيدخل في النسخة الاحتياطية ولا المزامنة. لما تسأل، دفتري بيبعت لجوجل ملخص حساباتك (المصاريف وأقسامها، أرصدة المحافظ، وأسماء الناس وأرصدتهم) وذاكرة المساعد عشان يقدر يرد. أسئلة الرصيد والمصاريف البسيطة بيرد عليها من غير ما يبعت حاجة. المساعد مش بيغيّر أي حاجة غير لما توافق بزرار.</p></div>`}
 /* ---------- assistant 2: voice to Gemini, review before saving, asking when unsure, his words ---------- */
 // wallets money can go in or out of
 function aiWs(){return S.wallets.filter(w=>leafW(w)&&w.t!=='app'&&!isUSD(w.id))}
@@ -1223,19 +1244,19 @@ function aiHard(m){if(LS.get('daftar_aimode')==='fast'||!m)return false;const q=
 
 /* voice: the recording goes to Gemini, which knows the names he uses */
 let aiHeard=null,aiHearing=false;
-function aiUseRec(){return aiMicN()&&typeof DaftariNative.recStart==='function'&&!!aiKey()&&LS.get('daftar_voice')==='ai'}
+function aiUseRec(){if(!aiKey())return false;const ai=LS.get('daftar_voice')==='ai';return aiMicN()?typeof DaftariNative.recStart==='function'&&ai:aiRecW()&&(aiEdge||ai)}
 function aiPut(text,chat,send){const Q=$('aiQ'),here=Q&&aiCur===chat;if(here){Q.value=aiJoin(Q.value,text);Q.dispatchEvent(new Event('input'));if(send&&!aiJob()){const t=Q.value;Q.value='';Q.dispatchEvent(new Event('input'));delete aiDraft[chat||'_'];aiAsk(t)}}else aiDraft[chat||'_']=aiJoin(aiDraft[chat||'_']||'',text)}
-async function aiTranscribe(b64){
+async function aiTranscribe(b64,mime){
  const names=[...aiWs().map(w=>w.name),...S.people.slice(0,60).map(p=>p.name),...(S.funds||[]).map(f=>f.name),...aiDict().map(d=>d.word)].filter(Boolean).join('، ');
- const body={contents:[{role:'user',parts:[{inlineData:{mimeType:'audio/aac',data:b64}},{text:'اكتب اللي اتقال في التسجيل ده بالعربي زي ما اتقال بالعامية المصرية (الكلمات الإنجليزي زي ما هي). الأرقام اكتبها أرقام. من غير أي شرح أو إضافة. أسماء ممكن تيجي في الكلام: '+names+'. لو مفيش كلام واضح رد بسطر فاضي.'}]}],generationConfig:{temperature:0}};
+ const body={contents:[{role:'user',parts:[{inlineData:{mimeType:mime||'audio/aac',data:b64}},{text:'اكتب اللي اتقال في التسجيل ده بالعربي زي ما اتقال بالعامية المصرية (الكلمات الإنجليزي زي ما هي). الأرقام اكتبها أرقام. من غير أي شرح أو إضافة. أسماء ممكن تيجي في الكلام: '+names+'. لو مفيش كلام واضح رد بسطر فاضي.'}]}],generationConfig:{temperature:0}};
  let last=null;for(const mdl of aiOrder(await aiModels(false)).slice(0,2)){let r,j,th=aiThink(mdl,0);
-  for(let k=0;k<2;k++){try{r=await aiFetchT('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify({...body,generationConfig:th?{temperature:0,thinkingConfig:th}:{temperature:0}})},12000)}catch(e){r=null;last=new Error(e&&e.tmo?'slow':'net');break}
+  for(let k=0;k<2;k++){try{r=await aiFetchT('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify({...body,generationConfig:th?{temperature:0,thinkingConfig:th}:{temperature:0}})},mime?30000:12000)}catch(e){r=null;last=new Error(e&&e.tmo?'slow':'net');break}
    j=await r.json().catch(()=>({}));if(r.status===400&&th&&/think/i.test(JSON.stringify(j))){th=null;continue}break}
   if(!r)continue;if(!r.ok){last=aiE(r.status,j);if(r.status===429||r.status>=500||r.status===404)continue;throw last}
   return ((((j.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought&&p.text).map(p=>p.text).join('').trim()}
  throw last||new Error('model')}
 async function aiHear(){const h=aiHeard;if(!h||aiHearing)return;aiHearing=true;aiMicNote('hear');
- try{const t=await aiTranscribe(h.b64);aiHearing=false;aiMicNote('');if(aiHeard===h)aiHeard=null;if(!t)return toast('ما سمعتش كلام واضح، جرّب تاني');aiPut(t,h.chat,h.send)}
+ try{const t=await aiTranscribe(h.b64,h.mime);aiHearing=false;aiMicNote('');if(aiHeard===h)aiHeard=null;if(!t)return toast('ما سمعتش كلام واضح، جرّب تاني');aiPut(t,h.chat,h.send)}
  catch(e){aiHearing=false;aiMicNote('hearErr');toast(aiErr(e&&e.message))}}
 
 /* bank message balance against the app's balance */
@@ -1271,7 +1292,7 @@ function aiSetHTML(){const v=LS.get('daftar_voice')!=='ai',f=LS.get('daftar_aimo
  return `<h4>قاموس كلامك</h4><p class="muted">علّمه مرة إن كلمة معينة تعني محفظة أو قسم. أو قوله «الأهلي يعني كارت كذا».</p>
  ${D.map((d,k)=>`<div class="dc-mi"><span>«${esc(d.word)}»<small>${esc([d.w?wn(d.w):'',d.cat&&catValid(d.cat)?catInfo(d.cat).n:''].filter(Boolean).join(' · '))}</small></span><button type="button" class="dc-hb" data-act="dictDel" data-k="${k}" aria-label="امسح">${ic('trash')}</button></div>`).join('')}
  <form id="fDict" class="form"><input id="dcW" maxlength="30" placeholder="الكلمة (مثلًا: الأهلي)"><select id="dcWl"><option value="">المحفظة (اختياري)</option>${aiWs().map(w=>`<option value="${esc(w.id)}">${esc(wn(w.id))}</option>`).join('')}</select><select id="dcC"><option value="">القسم (اختياري)</option>${catList().map(c=>`<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('')}</select><button class="btn sm">ضيف</button></form>
- <h4>الصوت والذكاء</h4><form class="form"><label>فهم الصوت</label><select id="aiVoiceS"><option value="phone"${v?' selected':''}>الكلام يتكتب وأنا بتكلم (الأسرع)</option><option value="ai"${v?'':' selected'}>المساعد يسمع التسجيل بعد ما أخلص (تجريبي، بيتبعت لجوجل)</option></select><label>الموديل</label><select id="aiModeS"><option value="auto"${f?'':' selected'}>الأقوى للأوامر والسريع للأسئلة</option><option value="fast"${f?' selected':''}>السريع دايمًا</option></select></form>`}
+ <h4>الصوت والذكاء</h4><form class="form"><label>فهم الصوت</label><select id="aiVoiceS">${aiEdge?'':`<option value="phone"${v?' selected':''}>الكلام يتكتب وأنا بتكلم (الأسرع)</option>`}<option value="ai"${v?'':' selected'}>المساعد يسمع التسجيل بعد ما أخلص (تجريبي، بيتبعت لجوجل)</option></select><label>الموديل</label><select id="aiModeS"><option value="auto"${f?'':' selected'}>الأقوى للأوامر والسريع للأسئلة</option><option value="fast"${f?' selected':''}>السريع دايمًا</option></select></form>`}
 function aiSetBind(){const f=$('fDict');if(f)f.onsubmit=e=>{e.preventDefault();const word=$('dcW').value.trim(),w=$('dcWl').value,cat=$('dcC').value;if(!word||(!w&&!cat))return toast('اكتب الكلمة واختار محفظة أو قسم');aiRunMore({type:'learnWord',word,wallet:w,cat});renderSheet()};
  const v=$('aiVoiceS');if(v)v.onchange=()=>{LS.set('daftar_voice',v.value==='ai'?'ai':null);toast('اتغيّر')};const m=$('aiModeS');if(m)m.onchange=()=>{LS.set('daftar_aimode',m.value==='fast'?'fast':null);toast('اتغيّر')}}
 
