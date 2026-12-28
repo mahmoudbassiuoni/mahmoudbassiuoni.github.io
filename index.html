@@ -1809,7 +1809,7 @@ function logRun(){const cur=logIndex();if(!logPrev){logPrev=cur;return}const E=[
 let syncAsk=null;
 function toastOnce(m){if(Date.now()-(window._tOnce||0)>20000){window._tOnce=Date.now();toast(m)}}
 function syncSoon(){if(!gAuto()||gBusy||open||document.hidden)return;if(gtok())return driveBackup(false);if(isNative)natToken(false).then(ok=>ok&&driveBackup(false));else if(isDesktop&&Date.now()-(+LS.get('daftar_gsil')||0)>50*6e4&&Date.now()-(+LS.get('daftar_gsilfail')||0)>36e5){LS.set('daftar_gsil',Date.now());gAuth(true)}}
-setInterval(()=>syncSoon(),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(syncSoon,700)});
+setInterval(()=>syncSoon(),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(syncSoon,gtok()?50:700)});
 function bkStates(){const sa=LS.get('daftar_savedAt'),lb=LS.get('daftar_gbk'),dirty=!!LS.get('daftar_gdirty'),on=gAuto(),er=LS.get('daftar_gerr');
  const row=(ok,t,s)=>`<div class="bks"><i class="${ok===1?'g':ok===0?'r':'b'}"></i><span><b>${t}</b><small>${s}</small></span></div>`;
  const ls=LS.get('daftar_lastSync');
@@ -2858,9 +2858,9 @@ function gAuth(silent,man){if(isNative){natToken(!silent).then(ok=>{if(ok){toast
 async function gfetch(u,o={}){const t=gtok();if(!t){gNeed=true;throw new Error('auth')}
  const r=await fetch(u,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+t}});if(r.status===401||r.status===403&&!o.noAuthReset){if(r.status===401){LS.set('daftar_gtok',null);gNeed=true;throw new Error('auth')}}if(!r.ok)throw new Error('http '+r.status);return r}
 async function gList(){const r=await gfetch(GAPI+'/drive/v3/files?spaces=appDataFolder&pageSize=60&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime,size)');return (await r.json()).files||[]}
-async function gPut(name,data,id){if(id)return gfetch(GAPI+'/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:data});
+async function gPut(name,data,id){if(id)return gfetch(GAPI+'/upload/drive/v3/files/'+id+'?uploadType=media&fields=id,modifiedTime',{method:'PATCH',headers:{'Content-Type':'application/json'},body:data});
  const b='dftr'+uid(),body='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name,parents:['appDataFolder']})+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+data+'\r\n--'+b+'--';
- return gfetch(GAPI+'/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})}
+ return gfetch(GAPI+'/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})}
 async function driveBackup(manual){if(!gOK()||!gcid())return;if(!gtok()){gNeed=true;if(manual)gAuth(false);else render();return}
  if(gBusy){gAgain=true;return}gBusy=true;gAgain=false;bkIcon();if(manual)toast('بيحفظ على Drive…');const rev0=gRev;let okUp=false;
  try{let files=await gList();const sf=files.find(f=>f.name==='daftar-sync.json');
@@ -2871,10 +2871,14 @@ async function driveBackup(manual){if(!gOK()||!gcid())return;if(!gtok()){gNeed=t
    if(first&&hasData(S)&&hasData(remote)&&sf){syncAsk={remote,t:sf.modifiedTime};gBusy=false;if(!open||open.kind!=='syncFirst')show({kind:'syncFirst'});return}
    const base=first&&!hasData(S)?bkNorm(remote):mergeS(S,bkNorm(remote));
    if(!(first&&!hasData(S))){const ls=syncLoss(S,base);if(ls.n>=5&&ls.n>=ls.of*0.2){syncAsk={remote,t:(sf||src).modifiedTime,guard:ls};gBusy=false;if(!open||open.kind!=='syncFirst')show({kind:'syncFirst'});return}}if(first&&!hasData(S)&&Array.isArray(remote.contacts)&&!C.length){C=remote.contacts;LS.set('daftar_contacts',C)}
-   if(canon(base)!==canon(S)){S=base;ensureW();LS.set('daftar',S);trPrev=trIndex();pcache&&(_pc.tx=null);if(!open)render();toastOnce('اتحدّثت البيانات من جهازك التاني 🔄')}}
+   if(canon(base)!==canon(S)){S=base;ensureW();LS.set('daftar',S);trPrev=trIndex();pcache&&(_pc.tx=null);if(!open)render();toastOnce('اتحدّثت البيانات من جهازك التاني 🔄');widgetPush();window.__persist()}}
   LS.set('daftar_synced',1);
   const data=JSON.stringify({...S,contacts:C,v:2,savedAt:Date.now()}),dn='daftar-'+today()+'.json';
-  if(!remote||!sf||canon(bkNorm(remote))!==canon(S)||src!==sf)await gPut('daftar-sync.json',data,(sf||{}).id);
+  let seen=(sf||{}).modifiedTime;
+  if(!remote||!sf||src!==sf||(LS.get('daftar_gdirty')?canon(bkNorm(remote))!==canon(S):syncSig(bkNorm(remote))!==syncSig(S))){
+   if(sf){const m=(await (await gfetch(GAPI+'/drive/v3/files/'+sf.id+'?fields=modifiedTime')).json()).modifiedTime;if(m!==sf.modifiedTime){okUp=true;gAgain=true;return}}
+   const up=await gPut('daftar-sync.json',data,(sf||{}).id);try{seen=(await up.json()).modifiedTime}catch(x){seen=''}}
+  syncSeen=seen||'';
   LS.set('daftar_lastSync',Date.now());
   if(!LS.get('daftar_gdirty')&&!manual&&new Date(LS.get('daftar_gbk')||0).toDateString()===new Date().toDateString()){okUp=true;gRetry=0;LS.set('daftar_gerr',null);gNeed=false;return}
   await gPut('daftar-backup.json',data,(files.find(f=>f.name==='daftar-backup.json')||{}).id);
@@ -2885,6 +2889,17 @@ async function driveBackup(manual){if(!gOK()||!gcid())return;if(!gtok()){gNeed=t
  catch(e){if(e.message==='auth'){gNeed=true;if(manual)gAuth(false)}else{LS.set('daftar_gerr',Date.now());if(manual)toast('مقدرتش أوصل لـ Drive، اتأكد من النت');if(gRetry<6){const w=[30,60,120,300,600,900][gRetry++]*1000;clearTimeout(timers.gr);timers.gr=setTimeout(()=>{if(LS.get('daftar_gdirty'))driveBackup(false)},w)}}}
  finally{gBusy=false;if(gAgain&&okUp){gAgain=false;gSchedule(1500)}render()}}
 const gAuto=()=>gOK()&&!!gcid()&&!!LS.get('daftar_gauto');
+/* while the app is on screen: ask Drive every 1.5s whether the sync file changed (one tiny request), and pull only if it did */
+let syncSeen='',peekM='',peekAt=0;
+const syncSig=o=>{const c={};for(const k of Object.keys(o))if(!NOSYNC.has(k)||k==='_mt'||k==='_del')c[k]=SYNCK.includes(k)&&Array.isArray(o[k])?[...o[k]].sort((a,b)=>String(a&&a.id).localeCompare(String(b&&b.id))):o[k];
+ return JSON.stringify(c,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v)};
+async function syncPeek(){if(!gAuto()||gBusy||open||syncAsk||document.hidden||navigator.onLine===false)return;
+ if(!gtok())return; /* web: a new token can mean leaving the page for Google, so that stays with the 60s syncSoon */
+ const r=await gfetch(GAPI+'/drive/v3/files?spaces=appDataFolder&pageSize=1&orderBy=modifiedTime%20desc&q='+encodeURIComponent("name='daftar-sync.json'")+'&fields=files(modifiedTime)');
+ const m=(((await r.json()).files||[])[0]||{}).modifiedTime;if(!m||m===syncSeen)return;
+ if(m===peekM&&Date.now()-peekAt<10000)return;peekM=m;peekAt=Date.now();await driveBackup(false)}
+const peekLoop=ms=>setTimeout(async()=>{let next=1500;try{await syncPeek()}catch(e){next=10000}peekLoop(next)},ms);
+peekLoop(1500);
 function bkIcon(){const d=$('bkDot');if(!d)return;const st=bkStatus(),on=gAuto(),dt=!!LS.get('daftar_gdirty');d.className=gBusy?'b':on?(dt||!st.ok?'r':'g'):(st.ok?'g':LS.get('daftar_lastbk')||LS.get('daftar_gbk')?'r':'');$('bkBtn').title=st.t+' · '+st.s}
 function gAutoRenew(){try{if(navigator.onLine===false||!gAuto()||gtok()||!LS.get('daftar_gdirty')||/access_token=|error=/.test(location.hash))return false;
  const now=Date.now(),f=+LS.get('daftar_gsilfail')||0,t=+LS.get('daftar_gsil')||0,lb=+LS.get('daftar_gbk')||0;if(now-f<6*36e5||now-t<12*36e5||now-lb<12*36e5)return false;LS.set('daftar_gsil',now);gAuth(true);return true}catch(e){return false}}
@@ -3058,7 +3073,7 @@ if(isNative){
 const STORE=!!document.querySelector('link[rel=manifest]');
 if(STORE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const l=LS.get('daftar');if(l&&Array.isArray(l.people)){S=Object.assign(S,l);if(!Array.isArray(S.mv))S.mv=[]}
-skin=LS.get('daftar_skin')||S.skin||'auto';applySkin();HIDE=!!LS.get('daftar_hide');ensureW();if(runRec())save();setTimeout(notifyOpen,1500);setTimeout(remSnap,2000);setTimeout(()=>{if(gAuto()&&new Date(LS.get('daftar_gbk')||0).toDateString()!==new Date().toDateString())driveBackup(false)},5000);
+skin=LS.get('daftar_skin')||S.skin||'auto';applySkin();HIDE=!!LS.get('daftar_hide');ensureW();if(runRec())save();setTimeout(notifyOpen,1500);setTimeout(remSnap,2000);if(gtok())setTimeout(syncSoon,0);setTimeout(()=>{if(gAuto()&&new Date(LS.get('daftar_gbk')||0).toDateString()!==new Date().toDateString())driveBackup(false)},5000);
 const lc=LS.get('daftar_contacts');if(Array.isArray(lc))C=lc;
 if(!trPrev)trPrev=trIndex();if(dropVcph())save();
 // ask once for notifications (update alerts + reminders) on the phone app
