@@ -842,9 +842,22 @@ let aiCur=(()=>{const c=LS.get('daftar_aicur');return aiChats.some(x=>x.id===c)?
 let aiMsgs=(aiChats.find(x=>x.id===aiCur)||{m:[]}).m,aiJobs={},aiPend=[],aiUnread=false,aiTick=null;
 const aiJob=()=>aiJobs[aiCur]||null;
 function aiEnsure(){let c=aiChats.find(x=>x.id===aiCur);if(!c){c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:'',at:Date.now(),m:aiMsgs};aiChats.unshift(c);aiCur=c.id}return c}
-function aiStore(){const strip=c=>({...c,m:c.m.map(m=>m.att?{...m,att:m.att.map(a=>({n:a.n,mime:a.mime,th:a.th,sz:a.sz}))}:m)});LS.set('daftar_aichats',aiChats.slice(0,40).map(strip));LS.set('daftar_aicur',aiCur)}
+/* chats are shared between the user's devices (see chatSync). Each message gets a sortable id (i) and, when it changes later, a time (u);
+   ids that disappear from a chat are remembered in rm so another device does not bring them back */
+let aiSeen=new Map(),aiRev=1,aiIdN=0,aiIdT=0;
+const aiCmp=(a,b)=>a<b?-1:a>b?1:0;
+const aiCanon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const aiPub=m=>{const o={...m};if(m.att)o.att=m.att.map(a=>({n:a.n,mime:a.mime,sz:a.sz}));if(m.acts)o.acts=m.acts.map(({edit,...a})=>a);return o};
+const aiBody=m=>{const o=aiPub(m);delete o.u;return aiCanon(o)};
+function aiMid(){const t=Date.now();if(t>aiIdT){aiIdT=t;aiIdN=0}return aiIdT.toString(36)+(aiIdN++).toString(36).padStart(3,'0')+Math.random().toString(36).slice(2,5)}
+function aiMark(c){const old=aiSeen.get(c.id),now=new Map();
+ for(const m of c.m){if(!m.i)m.i=aiMid();const b=aiBody(m),was=old&&old.get(m.i);if(was!==undefined&&was!==b)m.u=Date.now();now.set(m.i,b)}
+ if(old){const first=c.m.length>=80?c.m[0].i:'',rm=new Set(c.rm||[]);for(const i of old.keys())if(!now.has(i)&&i>=first)rm.add(i);if(rm.size)c.rm=[...rm].sort().slice(-100)}
+ aiSeen.set(c.id,now)}
+function aiStore(){aiChats.forEach(aiMark);aiRev++;chatSoon(1200);aiPersist()}
+function aiPersist(){const strip=c=>({...c,m:c.m.map(m=>m.att?{...m,att:m.att.map(a=>({n:a.n,mime:a.mime,th:a.th,sz:a.sz}))}:m)});LS.set('daftar_aichats',aiChats.slice(0,40).map(strip));LS.set('daftar_aicur',aiCur)}
 function aiSave(chat){const c=chat||(aiMsgs.length?aiEnsure():null);if(c){if(c.m.length>80)c.m.splice(0,c.m.length-80);if(!c.named)c.t=aiTitle(c.m);c.at=Date.now();aiChats.sort((a,b)=>b.at-a.at)}aiChats=aiChats.slice(0,40);aiStore()}
-const aiNew=()=>{aiCur='';aiMsgs=[];aiPend=[];LS.set('daftar_aicur','')};
+const aiNew=()=>{LS.set('daftar_ainewat',Date.now());aiCur='';aiMsgs=[];aiPend=[];LS.set('daftar_aicur','')};
 const aiOpenChat=id=>{const c=aiChats.find(x=>x.id===id);if(!c)return;aiCur=id;aiMsgs=c.m;aiPend=[];LS.set('daftar_aicur',id)};
 const aiMem=()=>{const m=LS.get('daftar_aimem');return {f:(m&&Array.isArray(m.f))?m.f.filter(x=>x&&x.t):[]}};
 const aiMemSave=m=>LS.set('daftar_aimem',{f:m.f.slice(-40)});
@@ -1060,7 +1073,7 @@ function aiPend2(){const P=$('aiPend');if(!P)return;P.hidden=!aiPend.length;cons
 function aiPaint(){aiFab();const L=$('aiLog');if(!L||!open||open.kind!=='ai'||open.hist)return;L.innerHTML=aiLogHTML();L._nb=true;L.scrollTop=L.scrollHeight;aiSendBtn();const n=$('aiNewB');if(n)n.disabled=!aiMsgs.length&&!aiCur}
 function aiPaintLive(){const el=$('aiLive'),L=$('aiLog');if(!el||!L||!open||open.kind!=='ai')return aiPaint();const near=L.scrollHeight-L.scrollTop-L.clientHeight<160;el.innerHTML=aiLiveHTML();if(near)L.scrollTop=L.scrollHeight}
 function aiHist(c){const fe=n=>{const d=new Date(n);return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})};
- return `<div class="dc-hd"><button type="button" class="dc-hb" data-act="aiHistBack" aria-label="رجوع">${ic('bk2')}</button><div class="dc-tt"><b>المحادثات</b><small>محفوظة على الموبايل ده</small></div><button type="button" class="dc-hb" data-act="aiNew" aria-label="محادثة جديدة">${ic('newc')}</button></div>
+ return `<div class="dc-hd"><button type="button" class="dc-hb" data-act="aiHistBack" aria-label="رجوع">${ic('bk2')}</button><div class="dc-tt"><b>المحادثات</b><small>${gAuto()?'مشتركة بين أجهزتك':'محفوظة على الجهاز ده'}</small></div><button type="button" class="dc-hb" data-act="aiNew" aria-label="محادثة جديدة">${ic('newc')}</button></div>
  <div class="dc-list">${aiChats.length?aiChats.map(x=>open.ren===x.id?`<form class="dc-ci on" id="fRen"><input id="renN" maxlength="60" value="${esc(x.t)}"><button class="btn sm">حفظ</button></form>`:`<div class="dc-ci${x.id===aiCur?' on':''}"><button type="button" class="dc-cio" data-act="aiOpen" data-id="${esc(x.id)}"><b>${aiJobs[x.id]?'<i class="dc-live"></i>':''}${esc(x.t||'محادثة')}</b><small>${aiJobs[x.id]?'بيرد دلوقتي…':fe(x.at)+' · '+x.m.length.toLocaleString('ar-EG')+' رسالة'}</small></button><button type="button" class="dc-hb" data-act="aiRen" data-id="${esc(x.id)}" aria-label="غيّر الاسم">${ic('edit')}</button><button type="button" class="dc-hb${open.delAsk===x.id?' dc-sure':''}" data-act="aiDel" data-id="${esc(x.id)}" aria-label="مسح">${open.delAsk===x.id?'امسح؟':ic('trash')}</button></div>`).join(''):'<div class="dc-empty">لسه مفيش محادثات. ابدأ واحدة جديدة.</div>'}</div>
  <div class="dc-foot two"><button type="button" class="btn ghost" data-act="aiMem">${ic('mem')}الذاكرة والإعدادات</button><button type="button" class="btn ghost" data-act="aiKeySet">${ic('key')}مفتاح Gemini</button></div>`}
 async function aiGo(){const chat=aiEnsure(),msgs=chat.m,J={t0:Date.now(),live:'',note:'',ctl:typeof AbortController!=='undefined'?new AbortController():null};aiJobs[chat.id]=J;aiSave(chat);aiPaint();
@@ -2468,7 +2481,7 @@ function renderSheet(){
     LS.set(AIK,v);LS.set('daftar_aimodel',null);LS.set('daftar_aimodels2',null);open={kind:'ai'};renderSheet();toast(ok?'المفتاح شغّال ✅ اسأل اللي انت عايزه':'اتحفظ المفتاح. مقدرتش أجرّبه دلوقتي (النت؟)')};return}
   aiUnread=false;aiFab();aiDrag(c);
   if(open.mem){c.innerHTML=aiMemHTML();aiSetBind();return}
-  if(open.hist){c.innerHTML=aiHist(c);const f=$('fRen');if(f){$('renN').focus();f.onsubmit=e=>{e.preventDefault();const x=aiChats.find(y=>y.id===open.ren),n=$('renN').value.trim();if(x&&n){x.t=n.slice(0,60);x.named=1;aiStore()}open.ren='';renderSheet()}}return}
+  if(open.hist){c.innerHTML=aiHist(c);const f=$('fRen');if(f){$('renN').focus();f.onsubmit=e=>{e.preventDefault();const x=aiChats.find(y=>y.id===open.ren),n=$('renN').value.trim();if(x&&n){x.t=n.slice(0,60);x.named=1;x.tu=Date.now();aiStore()}open.ren='';renderSheet()}}return}
   c.innerHTML=`<div class="dc-hd"><button type="button" class="dc-hb" data-act="aiHist" aria-label="المحادثات">${ic('hist')}</button><div class="dc-tt"><b>مساعد دفتري</b><small><i class="dc-on"></i>Gemini</small></div><button type="button" class="dc-hb" id="aiNewB" data-act="aiNew" aria-label="محادثة جديدة">${ic('newc')}</button><button type="button" class="dc-hb" data-act="close" aria-label="قفل">${ic('chev')}</button></div>
   <div id="aiLog" class="dc-log">${aiLogHTML()}</div>
   <form id="fAi" class="dc-in"><div id="aiMicN" class="dc-micn" hidden></div><div id="aiPend" class="dc-pend" hidden></div><div class="dc-box"><textarea id="aiQ" rows="1" maxlength="2000" enterkeyhint="send" placeholder="اسأل…"></textarea><div class="dc-row"><button type="submit" class="dc-send" id="aiSend" aria-label="ابعت">${ic('send')}</button>${aiMicOk()?`<button type="button" class="dc-plus dc-mic" id="aiMicB" data-act="aiMic" aria-label="اتكلم بالصوت">${ic('mic')}</button>`:''}<div id="aiWave" class="dc-wave" aria-hidden="true"></div><span class="dc-sp"></span><button type="button" class="dc-plus dc-att" data-act="aiAttach" aria-label="إضافة صورة أو ملف">${ic('plus')}</button><button type="button" class="dc-plus dc-mx" data-act="aiMicX" aria-label="إلغاء التسجيل">${ic('x')}</button></div><input type="file" id="aiFile" multiple accept="image/*,application/pdf,audio/*,video/*,text/*,.csv,.json,.md,.docx,.xlsx,.pptx" hidden></div><small class="dc-note">المساعد ممكن يغلط، راجع الأرقام المهمة.</small></form>`;
@@ -2674,7 +2687,7 @@ document.addEventListener('click',async e=>{
  const ds=e.target.closest('[data-dayset]');if(ds){dayV=ds.dataset.dayset;render();return}
  const dr=e.target.closest('[data-delrec]');if(dr){snap();S.rec=S.rec.filter(r=>r.id!==dr.dataset.delrec);save();renderSheet();toast('اتمسحت',true);return}
  const del=e.target.closest('[data-del]');if(del){snap();const id=del.dataset.del;S.tx=S.tx.filter(t=>t.id!==id);S.exp=S.exp.filter(x=>x.id!==id&&x.of!==id);{const g=S.mv.find(x=>x.id===id);S.mv=S.mv.filter(x=>x.id!==id&&!(g&&g.pr&&x.pr===g.pr))}for(const x of S.mv)if(x.rf===id)delete x.rf;save();render();toast('اتمسح',true);return}
- if(e.target.closest('#fab')){show({kind:'quick'});return}if(e.target.closest('#aiFab')){show({kind:'ai'});return}
+ if(e.target.closest('#fab')){show({kind:'quick'});return}if(e.target.closest('#aiFab')){show({kind:'ai'});chatSoon(50);return}
  if(e.target.closest('#gear')){show({kind:'settings'});return}
  if(e.target.closest('#bell')){show({kind:'rems'});return}
  if(e.target.closest('#bkBtn')){show({kind:'bkSheet'});return}
@@ -2704,7 +2717,7 @@ document.addEventListener('click',async e=>{
  if(a==='aiHistBack'){open.hist=0;return renderSheet()}
  if(a==='aiOpen'){aiOpenChat(e.target.closest('[data-act]').dataset.id);open.hist=0;return renderSheet()}
  if(a==='aiRen'){open.ren=e.target.closest('[data-act]').dataset.id;return renderSheet()}
- if(a==='aiDel'){const id=e.target.closest('[data-act]').dataset.id;if(open.delAsk!==id){open.delAsk=id;return renderSheet()}if(aiJobs[id]){try{aiJobs[id].ctl&&aiJobs[id].ctl.abort()}catch(x){}}aiChats=aiChats.filter(x=>x.id!==id);if(aiCur===id)aiNew();open.delAsk='';aiStore();renderSheet();return toast('اتمسحت المحادثة')}
+ if(a==='aiDel'){const id=e.target.closest('[data-act]').dataset.id;if(open.delAsk!==id){open.delAsk=id;return renderSheet()}if(aiJobs[id]){try{aiJobs[id].ctl&&aiJobs[id].ctl.abort()}catch(x){}}aiChats=aiChats.filter(x=>x.id!==id);{const d=LS.get('daftar_aichdel')||{};d[id]=Date.now();LS.set('daftar_aichdel',d)}if(aiCur===id)aiNew();open.delAsk='';aiStore();renderSheet();return toast('اتمسحت المحادثة')}
  if(a==='aiCopy'){const m=aiMsgs[+e.target.closest('[data-act]').dataset.i];if(m)aiCopy(m.t+((m.acts||[]).length?'\n'+m.acts.map(aiActDesc).join('\n'):''));return}
  if(a==='aiRegen'||a==='aiRetry'){if(aiJob())return;while(aiMsgs.length&&aiMsgs[aiMsgs.length-1].r==='a')aiMsgs.pop();if(!aiMsgs.length)return;return aiGo()}
  if(a==='aiAttach'){const f=$('aiFile');if(f)f.click();return}
@@ -2921,6 +2934,53 @@ async function syncPeek(){if(!gAuto()||gBusy||open||syncAsk||document.hidden||na
  if(m===peekM&&Date.now()-peekAt<10000)return;peekM=m;peekAt=Date.now();await driveBackup(false)}
 const peekLoop=ms=>setTimeout(async()=>{let next=1500;try{await syncPeek()}catch(e){next=10000}peekLoop(next)},ms);
 peekLoop(1500);
+/* ---------- assistant chats, shared between devices: their own Drive file, merged message by message, apart from the money data.
+   The name must not start with "daftar-": the restore list shows every file that does. ---------- */
+const CHF='dftr-chats.json';
+let chSeen='',chRev=0,chBusy=false,chTok=0,chAt=0,chNow=0;
+const chPack=(L,del)=>({v:1,del,chats:L.map(c=>({id:c.id,t:c.t||'',named:c.named?1:0,tu:c.tu||0,at:c.at||0,rm:c.rm||[],m:c.m.filter(m=>m.i&&!m.err).map(aiPub)})).filter(c=>c.m.length).sort((a,b)=>b.at-a.at||aiCmp(a.id,b.id)).slice(0,40)});
+// the same message on two devices: the later change wins, and a confirmed or refused action never goes back to waiting
+function chMsg(a,b){const w=(b.u||0)>(a.u||0)||(b.u||0)===(a.u||0)&&aiBody(b)>aiBody(a)?b:a,o=w===a?b:a,r={...w};
+ if(w.acts)r.acts=w.acts.map((x,j)=>{const y=(o.acts||[])[j];return !x.done&&y&&y.done?y:x});return r}
+function chMerge(R){aiChats.forEach(aiMark);const del={...(LS.get('daftar_aichdel')||{})};for(const k in (R.del||{}))if(!(del[k]>=R.del[k]))del[k]=R.del[k];
+ const old=Date.now()-120*864e5;for(const k in del)if(del[k]<old)delete del[k];LS.set('daftar_aichdel',del);
+ const by=new Map(aiChats.map(c=>[c.id,c])),hit=new Set();
+ for(const r of Array.isArray(R.chats)?R.chats:[]){if(!r||!r.id||!Array.isArray(r.m))continue;let c=by.get(r.id);const isNew=!c;
+  if(!c){c={id:r.id,t:'',at:0,m:[]};by.set(r.id,c)}const before=aiCanon([c.t,c.at,c.m]);
+  const rm=new Set([...(c.rm||[]),...(r.rm||[])]),M=new Map(c.m.filter(m=>m.i).map(m=>[m.i,m]));
+  for(const m of r.m){if(!m||!m.i)continue;const l=M.get(m.i);if(!l){M.set(m.i,m);continue}
+   const w=chMsg(l,m);if(aiCanon(aiPub(w))===aiCanon(aiPub(l)))continue;const att=l.att;for(const k in l)delete l[k];Object.assign(l,w);if(att)l.att=att}
+  const m=[...M.values()].filter(x=>!rm.has(x.i)).sort((a,b)=>aiCmp(a.i,b.i)).slice(-80);
+  c.m.splice(0,c.m.length,...m); /* in place: a reply on its way holds this array */
+  if(rm.size)c.rm=[...rm].sort().slice(-100);
+  if(isNew||(r.tu||0)>(c.tu||0)){c.tu=r.tu;c.named=r.named;c.t=r.t}
+  if(!c.named)c.t=aiTitle(c.m);c.at=Math.max(c.at||0,r.at||0);
+  if(before!==aiCanon([c.t,c.at,c.m]))hit.add(c.id)}
+ for(const c of by.values())if(del[c.id]&&del[c.id]>=c.at&&!aiJobs[c.id]){by.delete(c.id);aiSeen.delete(c.id);hit.add(c.id)}
+ aiChats=[...by.values()].sort((a,b)=>b.at-a.at||aiCmp(a.id,b.id)).slice(0,40);
+ for(const c of aiChats)aiSeen.set(c.id,new Map(c.m.filter(m=>m.i).map(m=>[m.i,aiBody(m)])));
+ if(!hit.size)return;
+ if(aiCur&&!by.has(aiCur)){aiCur='';aiMsgs=[]}
+ // carry on with the latest chat, unless he is in the middle of something here
+ const top=aiChats[0],cur=by.get(aiCur),shown=open&&open.kind==='ai',base=cur?cur.at:+LS.get('daftar_ainewat')||0;
+ if(top&&top.id!==aiCur&&hit.has(top.id)&&top.at>base&&!(shown&&aiMsgs.length)&&!aiJob()&&!aiMic&&!aiHearing&&!aiPend.length&&!aiDraft[aiCur||'_']){aiCur=top.id;aiMsgs=top.m}
+ aiPersist();if(!shown||open.mem||open.key||open.ren)return;
+ if(open.hist)renderSheet();else if(hit.has(aiCur)||!aiCur){const L=$('aiLog'),st=L?L.scrollTop:0,end=!L||L.scrollHeight-st-L.clientHeight<160;aiPaint();if(L&&!end)L.scrollTop=st}}
+async function chatSync(){if(chBusy||!gAuto()||document.hidden||navigator.onLine===false)return;
+ if(!gtok()){if(isNative&&Date.now()-chTok>60000){chTok=Date.now();if(!window.__tokWait)await natToken(false)}if(!gtok())return}
+ chBusy=true;try{
+  const meta=async()=>((await (await gfetch(GAPI+'/drive/v3/files?spaces=appDataFolder&pageSize=1&orderBy=modifiedTime%20desc&q='+encodeURIComponent("name='"+CHF+"'")+'&fields=files(id,modifiedTime)')).json()).files||[])[0];
+  const f=await meta(),rev=aiRev;if(f?f.modifiedTime===chSeen&&rev===chRev:!aiChats.length)return;
+  let R=null;if(f){R=await (await gfetch(GAPI+'/drive/v3/files/'+f.id+'?alt=media')).json();if(!R||R.v!==1)return;/* a newer format: leave it alone */chMerge(R)}
+  const P=chPack(aiChats,LS.get('daftar_aichdel')||{});
+  if(R&&aiCanon(P)===aiCanon(R)){chSeen=f.modifiedTime;chRev=rev;return}
+  const g=await meta();if((g&&g.modifiedTime)!==(f&&f.modifiedTime)){chNow=1;return} /* the other device just wrote: merge that first */
+  const up=await (await gPut(CHF,JSON.stringify(P),f&&f.id)).json();chSeen=up.modifiedTime||'';chRev=rev}
+ finally{chBusy=false}}
+// every 3s while the assistant is open, every 20s otherwise; opening it is noticed within a second
+function chatSoon(ms,idle){clearTimeout(timers.ch);timers.ch=setTimeout(async()=>{const ago=Date.now()-chAt;if(idle&&ago<(open&&open.kind==='ai'?3000:20000))return chatSoon(1000,1);chAt=Date.now();try{await chatSync()}catch(e){return chatSoon(30000)}if(chNow){chNow=0;return chatSoon(400)}chatSoon(1000,1)},ms)}
+aiChats.forEach(aiMark);aiPersist();chatSoon(2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chatSoon(300)});
 function bkIcon(){const d=$('bkDot');if(!d)return;const st=bkStatus(),on=gAuto(),dt=!!LS.get('daftar_gdirty');d.className=gBusy?'b':on?(dt||!st.ok?'r':'g'):(st.ok?'g':LS.get('daftar_lastbk')||LS.get('daftar_gbk')?'r':'');$('bkBtn').title=st.t+' · '+st.s}
 function gAutoRenew(){try{if(navigator.onLine===false||!gAuto()||gtok()||!LS.get('daftar_gdirty')||/access_token=|error=/.test(location.hash))return false;
  const now=Date.now(),f=+LS.get('daftar_gsilfail')||0,t=+LS.get('daftar_gsil')||0,lb=+LS.get('daftar_gbk')||0;if(now-f<6*36e5||now-t<12*36e5||now-lb<12*36e5)return false;LS.set('daftar_gsil',now);gAuth(true);return true}catch(e){return false}}
@@ -3092,7 +3152,9 @@ if(isNative){
 }
 /* ---------- load ---------- */
 const STORE=!!document.querySelector('link[rel=manifest]');
-if(STORE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(STORE&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
+ /* the page opens from the saved copy: when a new version arrives, switch to it as soon as nothing is open, not only next time */
+ if(navigator.serviceWorker.controller){let once=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(once++)return;const t=setInterval(()=>{const a=document.activeElement;if(open||aiMic||aiHearing||gBusy||chBusy||Object.keys(aiJobs).length||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;clearInterval(t);location.reload()},700)})}}
 const l=LS.get('daftar');if(l&&Array.isArray(l.people)){S=Object.assign(S,l);if(!Array.isArray(S.mv))S.mv=[]}
 skin=LS.get('daftar_skin')||S.skin||'auto';applySkin();HIDE=!!LS.get('daftar_hide');ensureW();if(runRec())save();setTimeout(notifyOpen,1500);setTimeout(remSnap,2000);if(gtok())setTimeout(syncSoon,0);setTimeout(()=>{if(gAuto()&&new Date(LS.get('daftar_gbk')||0).toDateString()!==new Date().toDateString())driveBackup(false)},5000);
 const lc=LS.get('daftar_contacts');if(Array.isArray(lc))C=lc;
