@@ -8,8 +8,10 @@ import { fixture } from './fixture.mjs';
 
 const BASE = 'https://daftari.test';
 const CLAUDE_CB = 'https://claude.ai/api/mcp/auth_callback';
-const ENV = { GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gsecret', ALLOWED_EMAIL: 'me@example.com' };
-let email = ENV.ALLOWED_EMAIL;
+// pasted the way people paste them: with quotes, a comma, spaces
+const ENV = { GOOGLE_CLIENT_ID: ' "gid",\n', GOOGLE_CLIENT_SECRET: '"gsecret" ', ALLOWED_EMAIL: ' me@example.com ' };
+let googleSecret = 'gsecret';
+let email = 'me@example.com';
 
 // fake Google: token endpoint + the app's private Drive folder
 const files = new Map([['f1', { name: 'daftar-sync.json', version: 1, data: fixture() }]]);
@@ -18,6 +20,8 @@ async function google(req) {
   const u = new URL(req.url);
   if (u.host === 'oauth2.googleapis.com') {
     const p = new URLSearchParams(await req.text());
+    assert.equal(p.get('client_id'), 'gid');
+    if (p.get('client_secret') !== googleSecret) return json({ error: 'invalid_client' }, 401);
     const claims = { iss: 'https://accounts.google.com', aud: 'gid', sub: '42', email, email_verified: true };
     return json({ access_token: 'at', expires_in: 3600, scope: 'openid email https://www.googleapis.com/auth/drive.appdata', ...(p.get('grant_type') === 'authorization_code' ? { refresh_token: 'rt-secret', id_token: 'x.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.y' } : {}) });
   }
@@ -77,7 +81,7 @@ async function connect() {
   assert.equal(g.host, 'accounts.google.com');
   assert.match(g.searchParams.get('scope'), /drive\.appdata/);
   const back = await get('/callback?code=c&state=' + encodeURIComponent(g.searchParams.get('state')), { headers: { Cookie: cookiesOf(toGoogle) } });
-  if (back.status !== 302) return { status: back.status };
+  if (back.status !== 302) return { status: back.status, text: await back.text() };
   const to = new URL(back.headers.get('location'));
   assert.equal(to.origin + to.pathname, CLAUDE_CB);
   const tok = await (await get('/token', form({ grant_type: 'authorization_code', code: to.searchParams.get('code'), client_id: client.client_id, redirect_uri: CLAUDE_CB, code_verifier: verifier }))).json();
@@ -113,7 +117,16 @@ test('only Claude can ask for access', async () => {
 test('another Google account is turned away', async () => {
   email = 'someone@else.com';
   assert.equal((await connect()).status, 403);
-  email = ENV.ALLOWED_EMAIL;
+  email = 'me@example.com';
+});
+
+test('a rejected secret says which way it failed, without showing any value', async () => {
+  googleSecret = 'something-else';
+  const r = await connect();
+  assert.equal(r.status, 502);
+  assert.match(r.text, /invalid_client/);
+  assert.ok(!r.text.includes('gsecret'));
+  googleSecret = 'gsecret';
 });
 
 test('the owner connects and reads', async () => {

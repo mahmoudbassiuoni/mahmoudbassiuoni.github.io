@@ -9,7 +9,9 @@ const GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 
-const allowed = (env) => String(env.ALLOWED_EMAIL || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
+// A value copied out of the downloaded JSON often brings its quotes, a comma or a line break with it.
+const setting = (env, name) => String(env[name] || '').trim().replace(/,$/, '').replace(/^["']+|["']+$/g, '').trim();
+const allowed = (env) => setting(env, 'ALLOWED_EMAIL').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
 
 // Access may only be handed to Claude's own callback, or to an app on the user's own computer (Claude Code).
 export function redirectAllowed(uri) {
@@ -61,7 +63,7 @@ async function authorize(request, env) {
     const up = await oauth.beginUpstream(approved.request, { headers: approved.headers });
     const to = new URL(GOOGLE_AUTH);
     to.search = new URLSearchParams({
-      client_id: env.GOOGLE_CLIENT_ID,
+      client_id: setting(env, 'GOOGLE_CLIENT_ID'),
       redirect_uri: callbackUrl(request),
       response_type: 'code',
       scope: `openid email ${DRIVE_SCOPE}`,
@@ -85,9 +87,15 @@ async function callback(request, env) {
   const r = await fetch(GOOGLE_TOKEN, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: callbackUrl(request), grant_type: 'authorization_code' }),
+    body: new URLSearchParams({ code, client_id: setting(env, 'GOOGLE_CLIENT_ID'), client_secret: setting(env, 'GOOGLE_CLIENT_SECRET'), redirect_uri: callbackUrl(request), grant_type: 'authorization_code' }),
   });
-  if (!r.ok) return stop('جوجل رفض تسجيل الدخول. راجع GOOGLE_CLIENT_ID و GOOGLE_CLIENT_SECRET في إعدادات السيرفر.', 502);
+  if (!r.ok) {
+    // Only Google's short error code is shown, never a setting's value.
+    const code = String((await r.json().catch(() => ({}))).error || '');
+    const why = code === 'invalid_client' ? 'قيمة GOOGLE_CLIENT_SECRET أو GOOGLE_CLIENT_ID غلط، أو الـ secret ده متعطّل.' : 'راجع GOOGLE_CLIENT_ID و GOOGLE_CLIENT_SECRET في إعدادات السيرفر.';
+    console.error('google token', code);
+    return stop(`جوجل رفض تسجيل الدخول. ${why} (${/^[a-z_]{1,40}$/.test(code) ? code : r.status})`, 502);
+  }
   const tok = await r.json();
   // The id token came straight from Google over TLS, so its claims can be read without checking the signature again.
   let who = {};
@@ -97,7 +105,7 @@ async function callback(request, env) {
   } catch { return stop('رد جوجل ناقص.', 502); }
   const email = String(who.email || '').toLowerCase();
   const issuerOk = who.iss === 'https://accounts.google.com' || who.iss === 'accounts.google.com';
-  if (!issuerOk || who.aud !== env.GOOGLE_CLIENT_ID || who.email_verified !== true || !allowed(env).includes(email)) return stop('الحساب ده مش مسموح له يدخل على السيرفر ده.');
+  if (!issuerOk || who.aud !== setting(env, 'GOOGLE_CLIENT_ID') || who.email_verified !== true || !allowed(env).includes(email)) return stop('الحساب ده مش مسموح له يدخل على السيرفر ده.');
   if (!String(tok.scope || '').split(' ').includes(DRIVE_SCOPE)) return stop('لازم تعلّم على صلاحية بيانات التطبيق في Drive وإنت بتسجّل الدخول. ابدأ الربط من تاني.');
   if (!tok.refresh_token) return stop('جوجل مبعتش تصريح دائم. شيل صلاحية التطبيق من حسابك وابدأ من تاني.', 502);
   const { redirectTo } = await oauth.completeAuthorization({
@@ -118,7 +126,7 @@ async function googleToken(env, refreshToken) {
   const r = await fetch(GOOGLE_TOKEN, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, refresh_token: refreshToken, grant_type: 'refresh_token' }),
+    body: new URLSearchParams({ client_id: setting(env, 'GOOGLE_CLIENT_ID'), client_secret: setting(env, 'GOOGLE_CLIENT_SECRET'), refresh_token: refreshToken, grant_type: 'refresh_token' }),
   });
   if (!r.ok) throw new UserError('Google sign-in expired or was revoked. Reconnect the Daftari connector in Claude.');
   const t = await r.json();
